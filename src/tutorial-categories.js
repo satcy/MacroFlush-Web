@@ -38,6 +38,12 @@ export const tutorialCategories = [
     lessons: ["audio-reactive", "stem-reactive", "feedback-pointer", "feedback-sampling", "feedback-editor", "osc-sequencer", "command-line-launch"]
   },
   {
+    id: "music", name: "音楽", english: "Music",
+    description: "Instrument・Score・Piano Rollで、Timeline上に音をつくる。",
+    englishDescription: "Make sound on the Timeline with Instruments, Scores and the Piano Roll.",
+    lessons: ["music-beat"]
+  },
+  {
     id: "delivery", name: "書き出しと公開", english: "Export & publishing",
     description: "透明な素材と、操作できるWebページとして作品を届ける。",
     englishDescription: "Deliver transparent assets and an interactive web player.",

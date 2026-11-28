@@ -23,6 +23,181 @@ const item = (kind, scope, ja, en) => ({ kind, scope, ja, en });
 
 export const releases = [
   {
+    version: "0.4.6",
+    headline: {
+      ja: "MIDIファイルの取り込みと、MIDIキーボードの演奏・録音ができるようになりました。",
+      en: "You can now import MIDI files and play and record a MIDI keyboard."
+    },
+    items: [
+      item("new", "editors",
+        "**File > Import MIDI...**（Projectパネルの音楽ボタンにも同じ項目）で、Standard MIDI File（`.mid` / `.midi`、フォーマット0・1）を読み込めます。何かを変える前に、最初のテンポと拍子、Scoreごとのノート数、無視されるイベント、ノートの警告を確認ウィンドウで見られます。ノートがあるトラックとチャンネルごとに1つのScoreができ（最大64）、ノートは960 tick / 拍の位置のまま入ります。Instrument Clipへの配置は手で行います。取り込みは1回のUndoです。",
+        "**File > Import MIDI...** (also in the Project panel's music button) reads a Standard MIDI File (`.mid` / `.midi`, format 0 or 1). Before anything changes, a confirmation window shows the first tempo and time signature, the note count of each Score, the events that are ignored and the note warnings. Each track and channel that holds notes becomes one Score (up to 64), with notes kept at their positions at 960 ticks per beat. Placing them on Instrument Clips is still done by hand. The import is one Undo step."),
+      item("new", "editors",
+        "取り込みでは、CompositionのBPMと拍子は変わりません。**Apply the file's first tempo to the Composition BPM** をOnにすると、ファイルの最初のテンポをBPMに反映できます（明示のテンポがあるときだけ。既存のInstrument Clipの鳴るフレームが変わると警告します）。8 MiB・128トラック・100,000ノートなどの上限を超えるファイルや、フォーマット2・SMPTE分解能のファイルは、理由つきで断られ、プロジェクトは変わりません。",
+        "The import leaves the Composition's BPM and time signature alone. Turn on **Apply the file's first tempo to the Composition BPM** to use the file's first tempo (only when the file has an explicit tempo; it warns that existing Instrument Clips will sound at different frames). A file over limits such as 8 MiB, 128 tracks or 100,000 notes, or a format 2 or SMPTE-division file, is refused with a reason and the project does not change."),
+      item("new", "editors",
+        "Piano Rollの **MIDI** ボタンで、MIDIキーボードをつないで演奏できます。**Connect** を押したときだけブラウザにMIDIアクセスを求め（SysExは使いません）、入力ポートとチャンネルを選ぶと、弾いた音がPiano Rollが試聴しているInstrumentで鳴ります。接続はPiano Rollを閉じる、別のClipのロールを開く、別のドキュメントを開くと切れます。デバイス名はプロジェクトにも保存領域にも残りません。",
+        "The Piano Roll's **MIDI** button lets you connect a MIDI keyboard and play. Only when you press **Connect** does it ask the browser for MIDI access (never with SysEx); pick an input port and a channel, and what you play sounds the Instrument the Piano Roll is auditioning. The connection drops when you close the Piano Roll, open another Clip's roll or open another document. Device names are not saved in the project or in storage."),
+      item("new", "editors",
+        "Timelineの再生ボタンの隣の **Rec** で、弾いた演奏をScoreに録音できます。Instrument Clipを選び、MIDI入力をつないで再生すると、再生ヘッドの位置から録音が始まります。Stopでテイクが閉じ、再生は続きます。ノートの時刻はオーディオクロックから決まります。一時停止・シーク・ループ・速度やテンポの変更・Clipの外に出たときなどは、そこまでの録音を残して自動で止まります。",
+        "**Rec**, next to Play on the Timeline, records what you play into a Score. Select an Instrument Clip, connect a MIDI input and play, and recording starts at the playhead. Stop closes the take and playback goes on. A note's time comes from the audio clock. Recording stops by itself, keeping what was captured, on a pause, seek, loop, speed or tempo change, or when the playhead leaves the Clip."),
+      item("new", "editors",
+        "Timelineの **Take** ボタンで **Review MIDI Take** を開き、録音されたノートと、範囲外・長さ0・停止で閉じたノートの数を確認してから **Apply** で既存のScoreに追加します（1回のUndo。Scoreは置き換えません）。**Quantize**（Off・1/4・1/8・1/16）はApplyのときに一度だけかかり、テイク自体は変わりません。**MIDI Recording Settings** には、4拍の **Count-in** と **Metronome**（どちらも既定でOff）があり、クリックはScore・プロジェクト・書き出しに入りません。",
+        "The Timeline's **Take** button opens **Review MIDI Take**: check the recorded notes and the counts of notes outside the range, rounded to zero length or closed at stop, then **Apply** adds them to the existing Score (one Undo step; the Score is not replaced). **Quantize** (Off, 1/4, 1/8, 1/16) is applied once at Apply and never changes the take itself. **MIDI Recording Settings** has a 4-beat **Count-in** and a **Metronome** (both Off by default); the clicks never become part of a Score, the project or an export."),
+      item("fixed", "app",
+        "ウィンドウが低いとき、Fileメニューの下の項目がTimelineの行の下に隠れてクリックできないことがありました。Fileメニューが前面に出て、見える高さに収まります。",
+        "On a short window, the File menu's lower items could sit under the Timeline's rows and could not be clicked. The File menu now stays on top and fits the visible height.")
+    ],
+    notes: {
+      ja: "聴感での確認は行っていません。MIDIの取り込みはChromeと配布版のmacOSアプリで確認し、MIDI入力・録音は、実際のMIDI機器やIACバスを使わず、Chromeを疑似のMIDIAccessで操作して確認しました。録音の実際のタイミング誤差は測っておらず（目標は95%のノートが10 ms以内）、Safari・Windowsは確認していません。ファイルのテンポの変化・プログラム・コントローラー・ピッチベンドは取り込まれず、録音されるのはノートだけです。",
+      en: "Not listened to. The import was driven in Chrome and the packaged macOS app; MIDI input and recording were driven in Chrome with a simulated MIDIAccess, with no physical MIDI device or IAC bus. The real timing error of a recording is not measured (the goal is 95% of notes within 10 ms), and Safari and Windows were not exercised. The file's tempo changes, programs, controllers and pitch bend are not imported, and only notes are recorded."
+    }
+  },
+  {
+    version: "0.4.5",
+    headline: {
+      ja: "Patchで、ノート番号ごとに音源を選べるようになりました。",
+      en: "A patch can now choose its sound by note number."
+    },
+    items: [
+      item("new", "editors",
+        "Patchで `byNote()` が使えます。たとえば `byNote([[36, kick], [[48, 59], bass]], fallback)` のように書くと、鳴らすノートの番号に応じて音源が切り替わります。キーは0〜127の整数か、その範囲です。重なり、入れ子、指定のない番号に既定がない場合はエラーになります。1つの音色の中に、キック・スネア・ハイハットのようなドラムキットをまとめられます。",
+        "Patches can use `byNote()`. Write something like `byNote([[36, kick], [[48, 59], bass]], fallback)` and the sound switches with the number of the note being played. Keys are integers from 0 to 127, or ranges of them. Overlaps, nesting, and uncovered notes without a fallback are errors. One Instrument can now hold a whole drum kit of kick, snare and hi-hat."),
+      item("new", "editors",
+        "Patchエディタの **Preset** に **Note Kit** を追加。ノート36でキック、38でスネア、42でハイハットが鳴ります。エディタは `byNote()` の補完と説明を表示します。",
+        "The Patch editor's **Preset** menu gains **Note Kit**: note 36 plays a kick, 38 a snare and 42 a hi-hat. The editor completes `byNote()` and shows its documentation."),
+      item("improved", "app",
+        "MCPの `get_instrument_diagnostics` が、`byNote()` のキーの重なり、指定のない範囲、上限の超過を、ソースの位置つきで知らせます。",
+        "MCP `get_instrument_diagnostics` reports overlapping `byNote()` keys, uncovered ranges and exceeded limits with source positions."),
+      item("changed", "editors",
+        "`byNote()` を使わないPatchは、これまでと同じ結果になります。Patchのコンパイラが新しくなるため、コンパイル済みの内部キャッシュだけが最初に1回作り直されます。保存したPatchは変わりません。",
+        "A patch that does not use `byNote()` gives the same result as before. Because the patch compiler is new, only the internal compiled cache is rebuilt once; saved patches do not change.")
+    ],
+    notes: {
+      ja: "聴感での確認は行っていません。Safari、Windows、配布版のアプリでの `byNote()` は確認していません。",
+      en: "Listening checks were not done, and `byNote()` was not tried in Safari, on Windows or in packaged builds."
+    }
+  },
+  {
+    version: "0.4.4",
+    headline: {
+      ja: "音楽に、配置ごとのパラメータとオートメーション、ミキサー（Pan・Solo）が加わりました。",
+      en: "Music gains per-placement parameters and automation, plus a mixer with Pan and Solo."
+    },
+    items: [
+      item("new", "editors",
+        "Instrument Clipが、InstrumentのPatchで宣言した数値（`params()`）を、配置ごとに上書きできます。同じInstrumentを、Patchを複製せずに別の音で使えます。Inspectorでパラメータごとに値を入力し、Resetで既定に戻せます。Patchを編集して残った値は **Undeclared values** に並び、1つずつ消せます。",
+        "An Instrument Clip can override the numbers an Instrument's patch declares with `params()`, so one Instrument sounds different in each placement without copying the patch. Enter a value per parameter in the Inspector and Reset to return to the default. Values left over after the patch changes are listed under **Undeclared values** and can be cleared one by one."),
+      item("new", "editors",
+        "配置の `gain` とフィルターの `cutoff` を、キーフレームでオートメーションできます。Timelineにパラメータごとの細いレーンが出て、**Open in Curve** で全面のCurveビューで編集できます。キーは整数フレームで、Step・Linear・イージング・Bezierを使えます。再生・試聴・動画書き出しは同じ計画で動くので、シークやループのあとも正しい値から始まります。自動化できない項目は、理由つきで拒否されます。",
+        "A placement's `gain` and filter `cutoff` can be automated with keyframes. The Timeline shows a compact lane per parameter, and **Open in Curve** edits it in the full Curve view. Keys sit on whole frames and use Step, Linear, easings or Bezier. Playback, auditioning and the movie export share one plan, so values are right after a seek or a loop. Controls that cannot be automated are refused with a reason."),
+      item("new", "editors",
+        "Patchに、数値の比較と `select(条件, a, b)`、`.gain(level).env(adsr(...))` の短い書き方、ノートオフで短くフェードする `releaseFade`、`voice()` の中で `raw()` を混ぜる書き方、`.softClip(drive)` が加わりました。使わないPatchは、これまでと同じ結果です。",
+        "Patches gain numeric comparisons and `select(cond, a, b)`, the short form `.gain(level).env(adsr(...))`, `releaseFade` for a short fade at note-off, a way to mix a `raw()` branch inside `voice()`, and `.softClip(drive)`. A patch that uses none of them gives the same result as before."),
+      item("new", "editors",
+        "ミキサーを追加。Music Layerに **Pan**（−1〜1）と **Solo**、Instrument Clipに **Pan** が加わりました。Timelineの行にM・S・Pan、InspectorにLayer mixとClip mixが出ます。Soloを使うと、Soloのレイヤーだけが鳴ります（Muteが優先）。動画書き出しは、除かれたレイヤーを一覧します。Panを使わないプロジェクトは、これまでと同じ音で書き出されます。",
+        "A mixer is added. A Music Layer gains **Pan** (-1 to 1) and **Solo**, and an Instrument Clip gains **Pan**. The Timeline row shows M, S and Pan, and the Inspector shows Layer mix and Clip mix. With Solo, only soloed layers sound (Mute wins), and a movie export lists the layers that were left out. A project that does not use Pan exports with the same sound as before."),
+      item("new", "app",
+        "MCPに `get_instrument_clip_automation` と `edit_instrument_clip_automation` を追加。AIクライアントが、配置のキーを読み、まとめて編集できます。`set_music_layer` と `set_instrument_clip` は `pan` を、`set_music_layer` は `solo` も受け取ります。",
+        "MCP gains `get_instrument_clip_automation` and `edit_instrument_clip_automation`, so an AI client can read and batch-edit a placement's keys. `set_music_layer` and `set_instrument_clip` take `pan`, and `set_music_layer` also takes `solo`."),
+      item("new", "app",
+        "相対パスのメディアが、プロジェクトのフォルダから読み込まれるようになりました。画像・動画・フォント・音声ステムのURLが `media/icon.png` のような相対パスでも、**File > Open** や `--project` で開けば解決されます。以前は、そうしたアセットがすべて読み込めませんでした。フォルダの外を指すパスは拒否されます。別のフォルダへのSave Asは、メディアが付いてこないため、書き込む前に拒否されます。",
+        "Relative media paths now load from the project's folder. A project whose image, video, font or audio-stem URLs are relative, such as `media/icon.png`, resolves them when opened with **File > Open** or `--project`. Before, every such asset failed to load. Paths that point outside the folder are rejected, and Save As to a different folder is refused before anything is written because the media would not follow."),
+      item("fixed", "",
+        "読み込めない画像や動画があると、再生ヘッドがループしたあとにプレビューが止まり、音だけが続くことがありました。確定した失敗はそのClipの問題として知らされ、プレビューは最後の正常なフレームを保ち、そのClipの範囲を離れると描画が戻ります。0.4.3以前にもあった問題です。",
+        "When an image or video could not be loaded, the preview could freeze after the playhead looped while the audio kept playing. A confirmed failure is now reported for the Clip that needs it, the preview keeps the last good frame, and drawing resumes once the playhead leaves that Clip. The problem also existed in 0.4.3 and earlier."),
+      item("changed", "",
+        "0.4.4より前のEditorは、中立でないPanやSoloを持つプロジェクトを、無視せずに拒否します。配置のパラメータ・オートメーション・Pan・Soloを使わないプロジェクトは、これまでと同じに保存されます。",
+        "Editors from before 0.4.4 reject a project with a non-neutral Pan or Solo instead of ignoring it. A project that uses none of placement parameters, automation, Pan or Solo is saved as before.")
+    ],
+    notes: {
+      ja: "聴感での確認と物理的な音と映像の同期は測っていません。SafariとWindowsでの音楽と相対パスのメディアは確認していません。音楽の公開Player対応、MIDI、サンプルのInstrument、AudioクリップのPan・Soloは、このバージョンには含まれません。",
+      en: "Listening checks and physical audio/video sync were not measured, and music and relative media were not tried in Safari or on Windows. Music in the public Player, MIDI, sample Instruments and Pan / Solo for Audio Clips are not part of this release."
+    }
+  },
+  {
+    version: "0.4.3",
+    headline: {
+      ja: "音楽機能が加わりました。Instrument・Score・Piano Rollで、MacroFlushが自分で合成する音を鳴らせます。",
+      en: "Music arrives: play sound that MacroFlush synthesizes itself with Instruments, Scores and a Piano Roll."
+    },
+    items: [
+      item("new", "editors",
+        "音楽機能を追加。**Instrument**（音色のPatch）と**Score**（ノート）を作り、Timelineの **Music Layer** に置く **Instrument Clip** で参照します。Projectパネルの音楽ボタンまたはCompositionメニューから作成し、レイヤーを右クリックして **Add Instrument Clip...** を選ぶか、ProjectのInstrumentやScoreをMusic Layerへドラッグします。Music LayerにはInstrument Clipだけを置け、muteとgainがあり、マスクやエフェクトなど映像の処理には関わりません。",
+        "Music is here. Create an **Instrument** (a patch) and a **Score** (notes), then reference them from an **Instrument Clip** on a **Music Layer** in the Timeline. Create them from the Project panel's music button or the Composition menu, then right-click a layer and choose **Add Instrument Clip...**, or drag an Instrument or Score from Project onto a Music Layer. A Music Layer holds Instrument Clips only, has mute and gain, and is kept apart from visual processing such as masks and effects."),
+      item("new", "editors",
+        "Timelineに **Piano Roll** を追加。表示は All・Visual・Music で切り替えます。ノートの追加・移動・リサイズ・削除、スナップ、ベロシティ、矢印キーでの編集ができ、ドラッグは1回のUndoです。1つのScoreには最大100,000ノートを置けます。InstrumentとScoreは使うすべての配置で共有されるので、1つだけ変えたいときはScoreを複製して付け替えます。",
+        "The Timeline gains a **Piano Roll**; switch the view between All, Visual and Music. Add, move, resize and delete notes, snap, set velocity and edit with the arrow keys; one drag is one Undo step. A Score holds up to 100,000 notes. An Instrument or Score is shared by every placement that uses it, so duplicate the Score and reassign it when you want to change just one."),
+      item("new", "editors",
+        "Instrumentの音色は、小さな専用言語のPatchで書きます。サイン波・三角波・ノコギリ波・矩形波、フィルター（lp・hp・bp）、gain、mix、ADSRに加えて、ノイズ（`noise()`）、周波数のスイープ（`sweep()`）、余韻まで鳴り切るワンショット（`oneShot`）が使えます。作れない音色のための制限つきの `raw()` もあります。JavaScriptとしては実行されず、隔離された環境で検証されます。Applyで保存し、再生中は次の拍で切り替わります。新しい版が失敗しても、前の正常な版が鳴り続けます。",
+        "An Instrument's sound is written as a patch in a small dedicated language. It offers sine, triangle, saw and square waves, filters (lp, hp, bp), gain, mix and ADSR, plus noise (`noise()`), frequency sweeps (`sweep()`) and one-shots that ring out in full (`oneShot`), and a restricted `raw()` for voices the graph cannot express. It is not run as JavaScript and is validated in an isolated environment. Apply saves it, and playback switches to it on the next beat. If the new version fails, the previous good one keeps playing."),
+      item("new", "editors",
+        "Patchエディタに **Preset** メニューを追加。**Drums**（Kick・Snare・Hand Clap・Cowbell・Closed / Open Hi-Hat・Crash Cymbal・Tom Low / Mid / High・Rim Shot）は、サンプルを使わないオリジナルのPatchです。選んでもApplyを押すまで反映されず、Undoで元の本文に戻せます。どのドラムも短いノートで余韻まで鳴ります。",
+        "The Patch editor gains a **Preset** menu. **Drums** (Kick, Snare, Hand Clap, Cowbell, Closed / Open Hi-Hat, Crash Cymbal, Tom Low / Mid / High and Rim Shot) are original patches that use no samples. Choosing one takes effect only when you press Apply, and Undo restores your text. Every drum rings out in full even from a short note."),
+      item("new", "editors",
+        "Instrument ClipがTimelineと一緒に鳴ります。再生・一時停止・シーク・Cueジャンプ・ループ・速度変更・編集に追従し、同時に鳴る声数には上限があり（32声＋リリース8声）、共通のリミッターを通ります。最初のPlayはクリックなどの操作で始まり、先頭のノートが欠けないよう、最大約0.4秒待ってから鳴り始めます。Piano Rollのキーボードで音色を試聴することもできます。",
+        "Instrument Clips play along with the Timeline. They follow play, pause, seek, Cue jumps, loops, speed changes and edits, with a cap on simultaneous voices (32 plus 8 releasing) and a shared limiter. The first Play starts from a click or similar gesture and waits up to about 0.4 seconds so the first notes are not dropped. You can also audition an Instrument on the Piano Roll keyboard."),
+      item("new", "editors",
+        "動画の書き出しで **Include audio** を選ぶと、Instrument Clipがコンポジションのオーディオクリップと一緒に混ぜられます（H.264/AAC・ProRes。ProResはアプリ版専用）。入れ子のCompositionの中のInstrument Clipは混ぜられず、警告が出ます。音声オフの書き出しとPNG連番は、音楽に触れません。",
+        "With **Include audio** on, a movie export mixes Instrument Clips with the composition's audio clips (H.264/AAC and ProRes; ProRes is desktop app only). Instrument Clips inside nested Compositions are not mixed and a warning says so. Audio-off exports and PNG sequences never touch music."),
+      item("changed", "",
+        "音楽を使うプロジェクトだけ、新しいV6形式で保存されます。音楽を取り除けば、次の保存はこれまでの形式に戻ります。V6のファイルは、0.4.2以前のEditorと公開Playerでは開けません（Playerは \"Music projects are not supported by this Player version.\" を返します）。つまり、音楽はPlayerでは再生できません。Export Embedded V2 も、音楽があるプロジェクトではできません。",
+        "Only projects that use music are saved in the new V6 format; remove the music and the next save returns to the usual format. A V6 file cannot be opened by 0.4.2 and earlier Editors or the public Player (the Player reports \"Music projects are not supported by this Player version.\"), so music cannot play in the Player. Export Embedded V2 is also unavailable for a project with music."),
+      item("new", "app",
+        "MCPに音楽のツールを11個追加。Instrumentの作成・Patchの取得と保存・診断の確認、Scoreの作成とノートの取得・一括編集、Music LayerとInstrument Clipの作成と設定を、AIクライアントから行えます。ノートの編集は、1つでも不正があると全体を取り消し、問題のノートを示します。音はMCPからは鳴り始めず、最初のPlayは画面での操作が必要です。",
+        "MCP gains 11 music tools. An AI client can create Instruments, read and save patches and check diagnostics, create Scores and read and batch-edit notes, and create and set Music Layers and Instrument Clips. A note edit is rejected as a whole, naming the offending note, if anything is invalid. MCP cannot start audio, so the first Play needs a gesture in the app window."),
+      item("improved", "editors",
+        "Projectパネルが、幅の決まっていない場所に置かれても、アセットの操作ボタンに手が届く幅を保つようになりました。",
+        "The Project panel keeps its full width even when placed without a sized parent, so its asset actions stay reachable.")
+    ],
+    notes: {
+      ja: "実際の書き出しの確認はアプリ版で行いました。物理的な音と映像の同期、出力デバイスの遅延、聴感での確認は測っていません。SafariとWindowsでの音楽の再生も確認していません。音楽の公開Playerへの対応と、オーディオクリップの同じクロックでの再生、パラメータのオートメーション、MIDIの読み書き、サンプルのInstrumentは、このバージョンには含まれません。",
+      en: "Real exports were checked in the desktop app. Physical audio/video sync, output-device latency and listening checks were not measured, and music was not tried in Safari or on Windows. Music in the public Player, audio clips on the same clock, parameter automation, MIDI import/export and sample Instruments are not part of this release."
+    }
+  },
+  {
+    version: "0.4.2",
+    headline: {
+      ja: "Playerが、読み込みの進み具合をイベントで知らせるようになりました。",
+      en: "The Player now reports loading progress through events."
+    },
+    items: [
+      item("new", "player",
+        "`createClipPlayer()` が返すplayerが `loadstart`・`progress`・`load`・`canplay`・`error` のイベントを受け取れます。`progress` は、リンクされたメディアと音声ステムの取得の進み具合を、標準の `ProgressEvent` で伝えます。すべてのファイルが `Content-Length` を返すときだけ、全体の大きさ（`total`）が分かります。",
+        "The player that `createClipPlayer()` returns now receives `loadstart`, `progress`, `load`, `canplay` and `error` events. `progress` reports how far linked media and audio stems have been fetched, as a standard `ProgressEvent`. The total (`total`) is known only when every file reports a `Content-Length`."),
+      item("new", "player",
+        "`load` は `player.ready` が解決したときに発火します。`canplay` は、最初のフレームの画像・動画・音声が使える状態になると、その後に最大1回発火します。失敗したメディアは待たずに `event.failed` に並び、時間切れの場合は `event.timedOut` が `true` になります。`canplay` は再生や描画を始めません。必要なら、そのあとで `tick` してください。",
+        "`load` fires when `player.ready` resolves. `canplay` fires at most once afterwards, when the images, videos and audio of the first frame are usable. Failed media do not block it and are listed in `event.failed`, and `event.timedOut` is `true` after a timeout. `canplay` never starts playback or drawing, so call `tick` afterwards if you need to."),
+      item("changed", "player",
+        "`setProject()` や `openComposition()` は新しい読み込みを始め、前の読み込みのイベントは破棄されます。最初の読み込みのイベントを受けるには、`createClipPlayer()` の直後にリスナーを追加してください。",
+        "`setProject()` and `openComposition()` start a new load and discard the previous one's events. To see the first load's events, add your listeners right after `createClipPlayer()`.")
+    ]
+  },
+  {
+    version: "0.4.1",
+    headline: {
+      ja: "1つのHTML Clipに、複数のJavaScriptファイルを持たせられるようになりました。",
+      en: "One HTML Clip can now hold several JavaScript files."
+    },
+    items: [
+      item("new", "editors",
+        "コードエディタのJSタブに **JavaScript file** セレクターを追加。ファイルの追加・名前変更・上下の移動・削除ができます。MacroFlushは、並んだ順に、ファイルを1つのスクリプトとして実行するので、関数や変数、`setup` や `onFrame` は共有され、トップレベルの初期化は順に動きます。",
+        "The JS tab of the code editor gains a **JavaScript file** selector to add, rename, move and remove files. MacroFlush runs them in the listed order as one script, so functions, variables, `setup` and `onFrame` are shared and top-level initialization runs in order."),
+      item("improved", "editors",
+        "ファイルごとに、エディタ・Undo履歴・診断が分かれます。エラーはファイル名と元の行・列つきで表示され、補完は同じClipのほかのファイルの関数・クラス・変数も、由来のファイル名つきで提案します。",
+        "Each file has its own editor, Undo history and diagnostics. Errors show the file name with the original line and column, and completion also suggests functions, classes and variables from the Clip's other files, labelled with their file."),
+      item("changed", "",
+        "2つ以上のファイルを持つClipを含むプロジェクトだけ、V5形式で保存されます。0.4.0以前は、V5を1つに結合して実行せず、拒否します。PlayerとすべてのExportはV5を読めます。",
+        "Only a project with a Clip that has two or more files is saved as V5. 0.4.0 and earlier reject V5 instead of running it as one merged script. The Player and every export read V5."),
+      item("changed", "editors",
+        "**File > Export Embedded V2...** は、ファイルを1つの `source.js` に結合します。ダウンロードの前に確認のダイアログで伝え、キャンセルすると何も保存されません。編集中のClipの順序と名前は、そのままです。",
+        "**File > Export Embedded V2...** combines the files into one `source.js`. A confirmation dialog says so before the download, and Cancel saves nothing. The Clip you are editing keeps its order and names."),
+      item("new", "app",
+        "MCPで、複数ファイルのClipを扱えるようになりました。`get_clip_source`・`update_html_clip_source`・`update_html_clip_sources`・`patch_html_clip_source` が `fileId` を受け取り、`list_html_clip_javascript_files` と `edit_html_clip_javascript_files` が加わりました。",
+        "MCP can now work with multi-file Clips. `get_clip_source`, `update_html_clip_source`, `update_html_clip_sources` and `patch_html_clip_source` accept `fileId`, and `list_html_clip_javascript_files` and `edit_html_clip_javascript_files` are new.")
+    ]
+  },
+  {
     version: "0.4.0",
     headline: {
       ja: "3DのScriptが、書いた変更を保ったまま動かせるようになりました。",
