@@ -23,6 +23,34 @@ const item = (kind, scope, ja, en) => ({ kind, scope, ja, en });
 
 export const releases = [
   {
+    version: "0.4.7",
+    headline: {
+      ja: "HTML ClipがScoreのノートに反応でき、コードからInstrumentを鳴らし、ノートからScoreを作れるようになりました。",
+      en: "An HTML Clip can now react to Score notes, sound an Instrument from code and create a Score from a note list."
+    },
+    items: [
+      item("new", "editors",
+        "HTML Clipで `onNote(callback)` または `onNote(filter, callback)` を使うと、Scoreのノートに合わせて絵を動かせます。ClipのJavaScriptのトップレベルに最大8件まで登録でき、EditorのプレビューとInclude audioの書き出しで、`onFrame()` より先に呼ばれます。コールバックは、そのフレームのノートオンとオフ（`onsets` / `releases`）、鳴っているノート（`active`）、`phase`（`advance` か `snapshot`）、取りこぼした行の数（`dropped`）を受け取ります。シークや逆再生の後は `active` から描き直し、一度だけの演出は `phase === \"advance\"` のときの `onsets` で行います。Score・Instrument・Layer・音域（`minPitch` / `maxPitch`）で絞り込め、既定では聴こえる配置だけが対象です。",
+        "In an HTML Clip, `onNote(callback)` or `onNote(filter, callback)` lets the picture follow the Score's notes. Register up to eight at the top level of the Clip's JavaScript; in the Editor preview and in an Include audio export they run before `onFrame()`. The callback receives the frame's note-ons and note-offs (`onsets` / `releases`), the notes being held (`active`), `phase` (`advance` or `snapshot`) and the number of rows it could not deliver (`dropped`). After a seek or reverse playback, redraw from `active`; run a one-shot effect from `onsets` when `phase === \"advance\"`. Filter by Score, Instrument, Layer or pitch range (`minPitch` / `maxPitch`); by default only audible placements count."),
+      item("new", "editors",
+        "`onNote()` の受け取る行は、保存済みのScoreが元です。ライブのMIDI入力や、音声エンジンが実際に鳴らした声は反映されません。入れ子のComposition、インスタンス、3Dオブジェクトの子、p5のisolated replay、リモートリソースを持つClipは対象外で、警告が出ます。古いEditorと公開Playerでは使えません。保存形式は変わりません。",
+        "The rows `onNote()` delivers come from the saved Score, so live MIDI input and the voices the audio engine actually sounds are not reflected. Clips in a nested Composition, an instance, a child of a 3D object, isolated p5 replay or with remote resources are not supported and get a warning. Older Editors and the public Player cannot use it. The project format does not change."),
+      item("new", "editors",
+        "ルートのHTML Clipを選んだInspectorの **Live sound** で、別名（alias）とInstrument・Music Layerを結び、そのセッションの許可を与えると、コードから `instrument(\"bass\").trigger({ note: 48, vel: 96, durationTicks: 240 })` で試しに鳴らせます。同期の `onFrame()` の中で、通常速度の前向き再生中だけ使えます。同時に鳴るのは最大8声で、Scoreのノートが優先されます。許可はセッション内だけで、コードの編集では維持され、プロジェクトを開き直すと再設定が必要です。試験音は書き出しには入らず、対象の配置があると書き出しの前に確認と警告が出ます。",
+        "In the Inspector's **Live sound** for a root HTML Clip, map an alias to an Instrument and a Music Layer and grant permission for the session, and the code can sound it as a trial with `instrument(\"bass\").trigger({ note: 48, vel: 96, durationTicks: 240 })`. It works from a synchronous `onFrame()`, only during forward playback at normal speed. Up to eight voices sound at once, and Score notes have priority. The permission lasts for the session and survives code edits; reopening the project requires setting it again. The trial sound is not part of an export, and an export asks and warns first when affected placements exist."),
+      item("new", "editors",
+        "HTML ClipのJavaScriptに、リテラルの `scoreNotes({ name, lengthTicks, notes })` を1件書き、編集を適用してから **Create Score from JS** を選ぶと、コードを実行せずに宣言を読み、確認の後でScoreとInstrument Clipを作ります。ノートの位置は1拍960 tickで、診断にはファイル名・行・列が付きます。生成は1回のUndoで、もう一度作ると別のScoreができます。",
+        "Write one literal `scoreNotes({ name, lengthTicks, notes })` in an HTML Clip's JavaScript, apply your edits and choose **Create Score from JS**: the Editor reads the declaration without running the code and, after you confirm, creates a Score and an Instrument Clip. Notes sit on a 960-tick quarter note, and diagnostics carry the file name, line and column. Generation is one Undo step, and running it again creates a separate Score."),
+      item("fixed", "editors",
+        "Inspectorでパラメータの行を選ぶと、選択行の背景のせいでスクロールの幅が親より5pxほど広がっていました。見た目は変えずに、レイアウトの幅が広がらないようにしました。",
+        "Selecting a parameter row in the Inspector could widen its scroll area by about 5 px because of the selected row's background. It looks the same now, and the layout width no longer grows.")
+    ],
+    notes: {
+      ja: "聴感での確認は行っていません。Chromeでの操作確認が中心で、SafariとWindows、配布版のアプリは確認していません。ライブ発音は、物理的な音と遅延を確認していません。逆再生での `onNote()` はNodeでの確認です。",
+      en: "Not listened to. Checks were mostly in Chrome; Safari, Windows and the packaged app were not exercised. For live sound, physical sound and latency were not verified. `onNote()` during reverse playback was checked in Node only."
+    }
+  },
+  {
     version: "0.4.6",
     headline: {
       ja: "MIDIファイルの取り込みと、MIDIキーボードの演奏・録音ができるようになりました。",

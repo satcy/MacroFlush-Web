@@ -18,7 +18,7 @@
         "layers": [
           {
             "id": "title-layer",
-            "name": "Title",
+            "name": "Visual",
             "kind": "chromium",
             "visible": true,
             "clips": [
@@ -148,7 +148,7 @@
                 "source": {
                   "html": "<canvas id=\"stage\"></canvas>",
                   "css": "html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{width:100%;height:100%;display:block}",
-                  "js": "clip.use(\"centi\");\nsetup(() => {\n  size(720, 406);\n  bg(0, 0);\n});\nonFrame(() => {\n  clear();\n  col(\"white\");\n  font(\"sans-serif\", 52, true);\n  getContext().textAlign = \"center\";\n  getContext().textBaseline = \"middle\";\n  fill();\n  text(\"MAKE SOME NOISE.\", 360, 203);\n});"
+                  "js": "clip.use(\"centi\");\nsetup(() => {\n  size(720, 406);\n  bg(\"#090e2c\");\n});\n\nlet kick = 0;\nlet snare = 0;\nlet hat = 0;\n\nonNote({ minPitch: 36, maxPitch: 42 }, ({ active, onsets, compTime }) => {\n  kick = 0;\n  snare = 0;\n  hat = 0;\n\n  for (const note of [...active, ...onsets]) {\n    const age = max(0, compTime - note.startTime);\n    const hit = (note.velocity / 127) * max(0, 1 - age / 0.18);\n    if (note.pitch === 36) kick = max(kick, hit);\n    if (note.pitch === 38) snare = max(snare, hit);\n    if (note.pitch === 42) hat = max(hat, hit);\n  }\n});\n\nonFrame(() => {\n  clear();\n  col(snare > 0.12 ? \"#ff6c9a\" : \"white\");\n  font(\"sans-serif\", 52 + 16 * kick + 4 * hat, true);\n  getContext().textAlign = \"center\";\n  getContext().textBaseline = \"middle\";\n  fill();\n  text(\"MAKE SOME NOISE.\", 360, 203 - 24 * snare);\n});"
                 },
                 "keyframeTracks": {}
               }
@@ -306,7 +306,7 @@
         "source": {
           "html": "<canvas id=\"stage\"></canvas>",
           "css": "html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{width:100%;height:100%;display:block}",
-          "js": "clip.use(\"centi\");\nsetup(() => {\n  size(720, 406);\n  bg(0, 0);\n});\nonFrame(() => {\n  clear();\n  col(\"white\");\n  font(\"sans-serif\", 52, true);\n  getContext().textAlign = \"center\";\n  getContext().textBaseline = \"middle\";\n  fill();\n  text(\"MAKE SOME NOISE.\", 360, 203);\n});"
+          "js": "clip.use(\"centi\");\nsetup(() => {\n  size(720, 406);\n  bg(\"#090e2c\");\n});\n\nlet kick = 0;\nlet snare = 0;\nlet hat = 0;\n\nonNote({ minPitch: 36, maxPitch: 42 }, ({ active, onsets, compTime }) => {\n  kick = 0;\n  snare = 0;\n  hat = 0;\n\n  for (const note of [...active, ...onsets]) {\n    const age = max(0, compTime - note.startTime);\n    const hit = (note.velocity / 127) * max(0, 1 - age / 0.18);\n    if (note.pitch === 36) kick = max(kick, hit);\n    if (note.pitch === 38) snare = max(snare, hit);\n    if (note.pitch === 42) hat = max(hat, hit);\n  }\n});\n\nonFrame(() => {\n  clear();\n  col(snare > 0.12 ? \"#ff6c9a\" : \"white\");\n  font(\"sans-serif\", 52 + 16 * kick + 4 * hat, true);\n  getContext().textAlign = \"center\";\n  getContext().textBaseline = \"middle\";\n  fill();\n  text(\"MAKE SOME NOISE.\", 360, 203 - 24 * snare);\n});"
         },
         "keyframeTracks": {}
       }

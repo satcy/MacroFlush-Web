@@ -3,21 +3,21 @@
 // one Score (8-beat, one bar), one Music Layer and one Instrument Clip. Run: node scripts/generate-music-tutorial.mjs
 import { mkdir, writeFile } from "node:fs/promises";
 import { composition, project, html, layer } from "./tutorial-project-utils.mjs";
-import { noteKitPatch, beatNotes, titleCode } from "../src/music-beat-code.js";
+import { noteKitPatch, beatNotes, titleCode, beatVisualCode } from "../src/music-beat-code.js";
 
 const id = "tutorial-music-beat";
 const frames = 120; // 2 s at 60 fps = 4 beats at 120 BPM = one bar
 const dir = "projects/tutorials/music-beat";
 await mkdir(dir, { recursive: true });
-const make = () => {
+const make = (visualCode) => {
   const p = project(id, frames);
   const comp = p.assets[0];
   Object.assign(comp, composition(id, frames, 720, 406), { name: "8 Beat", id });
-  layer(p, html(p, "title", "Title", titleCode));
+  layer(p, html(p, "title", "Title", visualCode), { name: "Visual" });
   return p;
 };
-const start = make();
-const complete = make();
+const start = make(titleCode);
+const complete = make(beatVisualCode);
 complete.clipFormatVersion = 6;
 complete.assets.push(
   { id: "music-beat-instrument", kind: "instrument", name: "Instrument1", source: noteKitPatch },

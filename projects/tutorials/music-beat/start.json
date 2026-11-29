@@ -18,7 +18,7 @@
         "layers": [
           {
             "id": "title-layer",
-            "name": "Title",
+            "name": "Visual",
             "kind": "chromium",
             "visible": true,
             "clips": [
@@ -148,7 +148,7 @@
                 "source": {
                   "html": "<canvas id=\"stage\"></canvas>",
                   "css": "html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{width:100%;height:100%;display:block}",
-                  "js": "clip.use(\"centi\");\nsetup(() => {\n  size(720, 406);\n  bg(0, 0);\n});\nonFrame(() => {\n  clear();\n  col(\"white\");\n  font(\"sans-serif\", 52, true);\n  getContext().textAlign = \"center\";\n  getContext().textBaseline = \"middle\";\n  fill();\n  text(\"MAKE SOME NOISE.\", 360, 203);\n});"
+                  "js": "clip.use(\"centi\");\nsetup(() => {\n  size(720, 406);\n  bg(\"#090e2c\");\n});\nonFrame(() => {\n  clear();\n  col(\"white\");\n  font(\"sans-serif\", 52, true);\n  getContext().textAlign = \"center\";\n  getContext().textBaseline = \"middle\";\n  fill();\n  text(\"MAKE SOME NOISE.\", 360, 203);\n});"
                 },
                 "keyframeTracks": {}
               }
@@ -289,7 +289,7 @@
         "source": {
           "html": "<canvas id=\"stage\"></canvas>",
           "css": "html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{width:100%;height:100%;display:block}",
-          "js": "clip.use(\"centi\");\nsetup(() => {\n  size(720, 406);\n  bg(0, 0);\n});\nonFrame(() => {\n  clear();\n  col(\"white\");\n  font(\"sans-serif\", 52, true);\n  getContext().textAlign = \"center\";\n  getContext().textBaseline = \"middle\";\n  fill();\n  text(\"MAKE SOME NOISE.\", 360, 203);\n});"
+          "js": "clip.use(\"centi\");\nsetup(() => {\n  size(720, 406);\n  bg(\"#090e2c\");\n});\nonFrame(() => {\n  clear();\n  col(\"white\");\n  font(\"sans-serif\", 52, true);\n  getContext().textAlign = \"center\";\n  getContext().textBaseline = \"middle\";\n  fill();\n  text(\"MAKE SOME NOISE.\", 360, 203);\n});"
         },
         "keyframeTracks": {}
       }
