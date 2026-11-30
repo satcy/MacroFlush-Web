@@ -3,7 +3,7 @@ import { referenceGuide } from "./reference-guides.js";
 import { heroWorkspace } from "./hero-markup.js";
 import { api as originalApi, groups as originalGroups, lessons as originalLessons } from "./content.js";
 import { apiDescriptions, groupDescriptions, lessonTranslations } from "./content-en.js";
-import { translate, translateHtml } from "./locale.js";
+import { decodeHtml, translate, translateHtml } from "./locale.js";
 import { tutorialCategories, beginnerCategories } from "./tutorial-categories.js";
 import { examples as projectExamples, editorProjects } from "./examples.js";
 import { releases, kindLabels, scopeLabels, intro as releaseIntro, outro as releaseOutro } from "./release-notes.js";
@@ -15,7 +15,36 @@ export const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&"
 const arrow = '<span aria-hidden="true">↗</span>';
 const link = (href, text, cls = "text-link") => `<a class="${cls}" href="${href}">${text} ${arrow}</a>`;
 const repositoryLink = (path, text, cls = "text-link") => showRepositoryLinks ? link(`${repo}${path}`, text, cls) : "";
-const codeBlock = (code, label = "JavaScript") => `<div class="code-block"><div class="panel-bar"><span>${label}</span><button class="copy-button" type="button">Copy</button></div><pre><code>${escape(code)}</code></pre></div>`;
+const codeBlock = (code, label = "JavaScript") => {
+  const language = label.startsWith("GLSL") ? "glsl"
+    : /^(JavaScript\b|Instrument patch\b|Cues\b|set_clip_p5_playback\b)/.test(label) ? "js" : "";
+  const syntax = language ? ` data-highlight="${language}"` : "";
+  return `<div class="code-block"><div class="panel-bar"><span>${label}</span><button class="copy-button" type="button">Copy</button></div><pre><code${syntax}>${escape(code)}</code></pre></div>`;
+};
+
+// Highlight localized snippets at build time. The spans preserve the code's text for Copy.
+const codeTokens = /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|(?<string>"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`)|(?<directive>^[ \t]*#[a-z]+[^\n]*)|(?<number>(?<![\w$.])(?:0[xX][\da-fA-F]+|0[bB][01]+|0[oO][0-7]+|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\w$]))|(?<word>[A-Za-z_$][\w$]*)/gm;
+const codeKeywords = new Set("async await break case catch class const continue default do else export false for function if import in let new null return switch this throw true try typeof undefined var void while yield".split(" "));
+const shaderKeywords = new Set("attribute bool discard float highp int lowp mat2 mat3 mat4 mediump out precision sampler2D struct uniform varying vec2 vec3 vec4".split(" "));
+
+function highlightCodeBlocks(html) {
+  return html.replace(/<code data-highlight="(js|glsl)">([\s\S]*?)<\/code>/g, (_, language, encoded) => {
+    const source = decodeHtml(encoded);
+    let offset = 0;
+    let result = "";
+    for (const { 0: value, index, groups } of source.matchAll(codeTokens)) {
+      let type = Object.keys(groups).find(name => groups[name] !== undefined);
+      if (type === "word") {
+        const keyword = codeKeywords.has(value) || (language === "glsl" && shaderKeywords.has(value));
+        type = keyword ? "keyword" : /^\s*\(/.test(source.slice(index + value.length)) ? "function" : "";
+      }
+      result += escape(source.slice(offset, index));
+      result += type ? `<span class="syntax-${type}">${escape(value)}</span>` : escape(value);
+      offset = index + value.length;
+    }
+    return `<code>${result}${escape(source.slice(offset))}</code>`;
+  });
+}
 const heading = (num, title, subtitle) => `<header class="page-heading"><p class="eyebrow"><span class="tiny-square"></span> ${num} / ${title.toUpperCase()}</p><h1>${title}</h1><p class="page-intro">${subtitle}</p></header>`;
 const sectionTitle = (num, title, href, label) => `<div class="section-heading"><h2><span class="section-index">${num}</span>${title}</h2>${href ? link(href, label) : ""}</div>`;
 const demoCard = (demo) => `<article class="demo-card" data-category="${demo.category}"><button class="demo-open" data-demo="${demo.id}" aria-label="${demo.title}のプレビューとコードを開く"><div class="demo-visual" data-player-surface><canvas width="720" height="405" data-project="${demo.id}" aria-label="${demo.title}のアニメーション"></canvas><span class="player-status" role="status">Projectを読み込み中…</span><span class="preview-badge">PREVIEW ${arrow}</span></div><div class="demo-caption"><span class="demo-number">${demo.number}</span><h3>${demo.title}</h3><span class="tag">${demo.category}</span></div></button><div class="demo-card-actions"><a class="text-link" href="/online-editor/?example=${demo.id}" aria-label="${demo.title}のプロジェクトをEditorで開く">Editorで開く ${arrow}</a></div></article>`;
@@ -34,9 +63,44 @@ function about() {
   <section class="section">${sectionTitle("01", "How it works")}<div class="feature-rows"><article><span class="section-index">01 / WRITE</span><h3>ライブなClipを書く</h3><p>HTML、CSS、JavaScriptで表現をつくります。Canvas2DのCentiヘルパーや、ライブラリを使った表現にも対応します。</p></article><article><span class="section-index">02 / COMPOSE</span><h3>レイヤーで組み立てる</h3><p>ClipやメディアをTimelineへ配置。変形、透明度、ブレンド、マスクを使ってコンポジションを構成します。</p></article><article><span class="section-index">03 / ANIMATE</span><h3>時間から動きをつくる</h3><p>onFrame()が受け取る時間で描画し、公開パラメータをキーフレームでアニメーション。CurveとCueで進行を調整します。</p></article><article><span class="section-index">04 / OUTPUT</span><h3>映像やWebへ出力する</h3><p>ブラウザ版Editorとアプリ版からPNG連番とH.264動画を、アプリ版からはProResも書き出し。スタンドアロンPlayerをWebページへ組み込むこともできます。</p></article></div></section>
   ${editionOverview()}<section class="section about-bottom"><div><p class="eyebrow">THE HOST OWNS TIME</p><h2>時間は、ひとつ。</h2><p>Clipは独自のループを持たず、ホストからフレームを受け取ります。時間から状態を計算するコードなら、再生だけでなく、シークやフレーム単位の制作にも扱いやすくなります。</p></div>${codeBlock('onFrame(({ time, frame, compTime }) => {\n  // Clipの時間から、今のかたちを計算\n  mesh.rotation.y = time * clip.speed;\n});')}</section><div class="page-callout"><span>使い方とAPIを、もう少し詳しく。</span>${link("/reference/", "Referenceを開く")}${repositoryLink("", "Source on GitHub")}</div>`;
 }
+const referenceNavGroups = [
+  ["Clipの基本", ["lifecycle", "parameters", "runtime-objects", "events"]],
+  ["描画API", ["canvas", "centi-shapes", "centi-color", "centi-transform", "centi-math", "centi-text", "p5", "three-d-assets", "shaders"]],
+  ["入力・音楽", ["feedback", "music"]],
+  ["書き出し・連携", ["export", "desktop", "player"]],
+];
+
+const sidebarContentsToggle = id => `<button class="button sidebar-contents-toggle" type="button" aria-expanded="false" aria-controls="${id}" hidden><span>目次を開く</span><span aria-hidden="true">▾</span></button>`;
+
+function referenceNavigation(groups, api) {
+  const groupById = new Map(groups.map(group => [group.id, group]));
+  const assignedIds = referenceNavGroups.flatMap(([, ids]) => ids);
+  if (assignedIds.length !== groups.length || new Set(assignedIds).size !== groups.length || assignedIds.some(id => !groupById.has(id))) {
+    throw new Error("Every Reference category must belong to a navigation group.");
+  }
+  const navigation = referenceNavGroups.map(([label, ids]) => {
+    const categories = ids.map(id => {
+      const entries = api.filter(entry => entry.group === id);
+      const name = escape(groupById.get(id).name);
+      return `<details class="reference-nav-category"><summary><span class="reference-nav-category-title"><span>${name}</span><span class="reference-nav-count" aria-hidden="true">${entries.length}</span></span></summary><a class="reference-nav-overview" href="#${id}">カテゴリの概要</a><ul>${entries.map(entry => `<li><a href="#${entry.id}">${escape(entry.name)}</a></li>`).join("")}</ul></details>`;
+    }).join("");
+    return `<details class="reference-nav-group"><summary>${label}</summary>${categories}</details>`;
+  }).join("");
+  return `<a class="reference-environments-link" href="#reference-environments">対応環境</a>${sidebarContentsToggle("reference-nav")}<nav id="reference-nav" class="sidebar-contents reference-nav" aria-label="リファレンスのカテゴリ">${navigation}</nav>`;
+}
+function referenceProse(text) {
+  const paragraphs = text.split("\n\n");
+  return paragraphs.map((paragraph, index) => {
+    if (paragraph.startsWith("### ")) {
+      const [heading, body] = paragraph.slice(4).split("\n");
+      return `<h4>${inlineText(heading)}</h4><p>${inlineText(body)}</p>`;
+    }
+    return `<p${index === 0 && paragraphs.length > 1 ? ' class="api-lead"' : ""}>${inlineText(paragraph)}</p>`;
+  }).join("");
+}
 function reference({ api, groups, language }) {
   return `${heading("02", "Reference", "Clipを書くためのAPIと、時間・パラメータの基本。")}
-  <div class="docs-layout"><aside class="docs-sidebar"><label class="search-box"><span aria-hidden="true">⌕</span><input id="reference-search" type="search" placeholder="APIを検索…" aria-label="APIを検索"><kbd>/</kbd></label><nav aria-label="リファレンスのカテゴリ"><a href="#reference-environments">対応環境</a>${groups.map(g => `<a href="#${g.id}">${g.name}<span>${api.filter(a => a.group === g.id).length}</span></a>`).join("")}</nav><p class="sidebar-note">MacroFlush 0.4.7の<br>アプリドキュメントに基づく<br>入門リファレンス。</p>${repositoryLink("/blob/main/docs/README.md", "完全なドキュメント")}</aside><div class="docs-content">${editionOverview({ compact: true })}<p class="notice"><span class="status-dot"></span> Centiの例は <code>clip.use("centi")</code> と <code>setup(() =&gt; size(720, 405))</code> の設定後に使用。p5.jsはLibrariesの追加とInspectorの <code>p5.js global mode</code> 有効化が必要です。</p><p class="search-result" id="search-result" role="status"></p>${groups.map(g => `<section class="api-group" id="${g.id}"><div class="api-group-heading"><h2>${g.name}</h2><p>${g.description}</p></div>${referenceGuide(g.id)}${api.filter(a => a.group === g.id).map(a => `<article class="api-entry" id="${a.id}" data-search="${escape(`${a.name} ${a.text} ${g.name} ${entryEnvironments(a).join(" ")} ${entryEnvironments(a).map(id => translate(({"browser-editor": "ブラウザEditor", app: "アプリ版", player: "Player"})[id], language)).join(" ")}`.toLowerCase())}"><h3><a href="#${a.id}">${escape(a.name)}<span aria-hidden="true">#</span></a></h3>${availabilityBadges(a)}<p>${escape(a.text)}</p>${a.code ? codeBlock(a.code, a.label || (g.id === "player" ? "JavaScript / Host page" : a.id === "cue" ? "Cues" : "JavaScript")) : ""}</article>`).join("")}</section>`).join("")}</div></div>`;
+  <div class="docs-layout"><aside class="docs-sidebar"><label class="search-box"><span aria-hidden="true">⌕</span><input id="reference-search" type="search" placeholder="APIを検索…" aria-label="APIを検索"><kbd>/</kbd></label>${referenceNavigation(groups, api)}<p class="sidebar-note">MacroFlush 0.4.7の<br>アプリドキュメントに基づく<br>入門リファレンス。</p>${repositoryLink("/blob/main/docs/README.md", "完全なドキュメント")}</aside><div class="docs-content">${editionOverview({ compact: true })}<p class="notice"><span class="status-dot"></span> Centiの例は <code>clip.use("centi")</code> と <code>setup(() =&gt; size(720, 405))</code> の設定後に使用。p5.jsはLibrariesの追加とInspectorの <code>p5.js global mode</code> 有効化が必要です。</p><p class="search-result" id="search-result" role="status"></p>${groups.map(g => `<section class="api-group" id="${g.id}"><div class="api-group-heading"><h2>${g.name}</h2><p>${inlineText(g.description)}</p></div>${referenceGuide(g.id, language)}${api.filter(a => a.group === g.id).map(a => `<article class="api-entry" id="${a.id}" data-search="${escape(`${a.name} ${a.text.replace(/(^|\n)### [^\n]+\n/g, "$1").replace(/\*\*|`/g, "").replace(/\s+/g, " ")} ${g.name} ${entryEnvironments(a).join(" ")} ${entryEnvironments(a).map(id => translate(({"browser-editor": "ブラウザEditor", app: "アプリ版", player: "Player"})[id], language)).join(" ")}`.toLowerCase())}"><h3><a href="#${a.id}">${escape(a.name)}<span aria-hidden="true">#</span></a></h3>${availabilityBadges(a)}<div class="api-prose">${referenceProse(a.text)}</div>${a.code ? codeBlock(a.code, a.label || (g.id === "player" ? "JavaScript / Host page" : a.id === "cue" ? "Cues" : "JavaScript")) : ""}</article>`).join("")}</section>`).join("")}</div></div>`;
 }
 function examples() {
   return `${heading("03", "Examples", "実際のプロジェクトを再生して、制作の中身を見る。")}
@@ -65,9 +129,14 @@ function tutorial(id, lessons, language) {
   const preview = lesson.previewProject && editorProjects.find(project => project.id === lesson.previewProject);
   const resources = (lesson.downloads || []).map(item => `<a class="text-link" href="${item.href}" download>${item.label} ↓</a>`).join("");
   const lessonPreview = preview ? `<section class="tutorial-preview" aria-label="完成プレビュー"><p class="eyebrow">COMPLETED PROJECT / LIVE PLAYER</p>${demoCard({ ...preview, number: lesson.number })}</section>` : "";
-  return `<div class="lesson-breadcrumb"><a href="/tutorials/">Tutorials</a><span>/</span><a href="/tutorials/#${category.id}">${categoryName}</a><span>/</span><span>${lesson.title}</span></div><div class="tutorial-layout"><aside class="docs-sidebar"><p class="eyebrow">LEARNING PATH</p><button class="tutorial-nav-toggle" type="button" aria-expanded="false" aria-controls="tutorial-navigation">記事一覧<span aria-hidden="true">⌄</span></button><nav id="tutorial-navigation" aria-label="チュートリアル">${tutorialCategories.map(item => `<p class="tutorial-nav-category" ${item.id === lesson.category ? 'data-current="true"' : ""}>${categoryText(item, language).name}</p>${lessons.filter(l => l.category === item.id).map(l => `<a href="/tutorials/${l.id}/" ${l.id === id ? 'aria-current="page"' : ""}><span>${l.number}</span>${l.title}</a>`).join("")}`).join("")}</nav></aside><article class="tutorial-content"><header class="page-heading"><p class="eyebrow">${lesson.number} / ${lesson.level.toUpperCase()}</p><h1>${lesson.title}</h1><p class="page-intro">${lesson.summary}</p></header>${availabilityBadges(lesson)}${lesson.startProject ? `<div class="tutorial-project-actions">${link(lesson.startProject, "開始用プロジェクト", "button")}${link(lesson.completedProject, "完成版をEditorで開く", "button primary")}<a class="text-link" href="${lesson.download}" download>完成プロジェクトJSON ↓</a>${lesson.startDownload ? `<a class="text-link" href="${lesson.startDownload}" download>開始プロジェクトJSON ↓</a>` : ""}${resources}${lesson.referenceUrl ? link(lesson.referenceUrl, lesson.referenceLabel || "3D Reference") : ""}</div>` : lesson.downloads ? `<div class="tutorial-project-actions">${lesson.downloads.map(item => `<a class="text-link" href="${item.href}" download>${item.label} ↓</a>`).join("")}${lesson.referenceUrl ? link(lesson.referenceUrl, lesson.referenceLabel) : ""}</div>` : ""}${lessonPreview}${lesson.steps.map((s, i) => `<section class="tutorial-step"><p class="eyebrow">STEP ${String(i + 1).padStart(2, "0")}</p><h2>${s.title}</h2>${s.environments ? availabilityBadges(s) : ""}<p>${s.text}</p>${s.checks ? `<ul class="tutorial-checks">${s.checks.map(check => `<li>${escape(check)}</li>`).join("")}</ul>` : ""}${s.table ? `<div class="tutorial-table"><table><thead><tr>${s.table.headers.map(cell => `<th scope="col">${escape(cell)}</th>`).join("")}</tr></thead><tbody>${s.table.rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}${s.code ? codeBlock(s.code, s.codeLabel || (s.code.startsWith("cue(") ? "Cues" : "JavaScript")) : ""}${s.image ? `<figure class="tutorial-figure"><a href="${s.image.src}" target="_blank" rel="noopener" aria-label="${escape(s.image.alt)} — 画像を拡大"><img src="${s.image.src}" width="${s.image.width}" height="${s.image.height}" alt="${escape(s.image.alt)}" loading="lazy" decoding="async"></a><figcaption>${escape(s.image.caption)}</figcaption></figure>` : ""}</section>`).join("")}<div class="lesson-pagination">${link(index ? `/tutorials/${lessons[index - 1].id}/` : "/tutorials/", index ? "前のチュートリアル" : "一覧に戻る")}${link(index < lessons.length - 1 ? `/tutorials/${lessons[index + 1].id}/` : "/examples/", index < lessons.length - 1 ? "次のチュートリアル" : "作例を試す", "button primary")}</div></article></div>`;
+  return `<div class="lesson-breadcrumb"><a href="/tutorials/">Tutorials</a><span>/</span><a href="/tutorials/#${category.id}">${categoryName}</a><span>/</span><span>${lesson.title}</span></div><div class="tutorial-layout"><aside class="docs-sidebar"><p class="eyebrow">LEARNING PATH</p>${sidebarContentsToggle("tutorial-navigation")}<nav id="tutorial-navigation" class="sidebar-contents tutorial-navigation" aria-label="チュートリアル">${tutorialCategories.map(item => `<details${item.id === lesson.category ? " open" : ""}><summary>${categoryText(item, language).name}</summary>${lessons.filter(l => l.category === item.id).map(l => `<a href="/tutorials/${l.id}/"${l.id === id ? ' aria-current="page"' : ""}><span aria-hidden="true">${l.number}</span>${escape(l.title)}</a>`).join("")}</details>`).join("")}</nav></aside><article class="tutorial-content"><header class="page-heading"><p class="eyebrow">${lesson.number} / ${lesson.level.toUpperCase()}</p><h1>${lesson.title}</h1><p class="page-intro">${lesson.summary}</p></header>${availabilityBadges(lesson)}${lesson.startProject ? `<div class="tutorial-project-actions">${link(lesson.startProject, "開始用プロジェクト", "button")}${link(lesson.completedProject, "完成版をEditorで開く", "button primary")}<a class="text-link" href="${lesson.download}" download>完成プロジェクトJSON ↓</a>${lesson.startDownload ? `<a class="text-link" href="${lesson.startDownload}" download>開始プロジェクトJSON ↓</a>` : ""}${resources}${lesson.referenceUrl ? link(lesson.referenceUrl, lesson.referenceLabel || "3D Reference") : ""}</div>` : lesson.downloads ? `<div class="tutorial-project-actions">${lesson.downloads.map(item => `<a class="text-link" href="${item.href}" download>${item.label} ↓</a>`).join("")}${lesson.referenceUrl ? link(lesson.referenceUrl, lesson.referenceLabel) : ""}</div>` : ""}${lessonPreview}${lesson.steps.map((s, i) => `<section class="tutorial-step"><p class="eyebrow">STEP ${String(i + 1).padStart(2, "0")}</p><h2>${inlineText(s.title)}</h2>${s.environments ? availabilityBadges(s) : ""}${s.text.split("\n\n").map(paragraph => `<p>${tutorialInlineText(paragraph)}</p>`).join("")}${s.checks ? `<ul class="tutorial-checks">${s.checks.map(check => `<li>${inlineText(check)}</li>`).join("")}</ul>` : ""}${s.table ? `<div class="tutorial-table"><table><thead><tr>${s.table.headers.map(cell => `<th scope="col">${inlineText(cell)}</th>`).join("")}</tr></thead><tbody>${s.table.rows.map(row => `<tr>${row.map(cell => `<td>${inlineText(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}${s.code ? codeBlock(s.code, s.codeLabel || (s.code.startsWith("cue(") ? "Cues" : "JavaScript")) : ""}${s.image ? `<figure class="tutorial-figure"><a href="${s.image.src}" target="_blank" rel="noopener" aria-label="${escape(s.image.alt)} — 画像を拡大"><img src="${s.image.src}" width="${s.image.width}" height="${s.image.height}" alt="${escape(s.image.alt)}" loading="lazy" decoding="async"></a><figcaption>${escape(s.image.caption)}</figcaption></figure>` : ""}</section>`).join("")}<div class="lesson-pagination">${link(index ? `/tutorials/${lessons[index - 1].id}/` : "/tutorials/", index ? "前のチュートリアル" : "一覧に戻る")}${link(index < lessons.length - 1 ? `/tutorials/${lessons[index + 1].id}/` : "/examples/", index < lessons.length - 1 ? "次のチュートリアル" : "作例を試す", "button primary")}</div></article></div>`;
 }
 const inlineText = (value) => escape(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+// Tutorial prose includes authored links. Escape the surrounding text and inline code.
+const tutorialInlineText = value => value
+  .split(/(<a href="\/[^"]*"(?: target="_blank" rel="noopener")?>|<\/a>)/)
+  .map((part, index) => index % 2 ? part : inlineText(part))
+  .join("");
 const versionId = (version) => `v${version.replaceAll(".", "-")}`;
 function releaseNotes({ language }) {
   const en = language === "en";
@@ -96,7 +165,7 @@ export function render(page, lessonId, language = "ja") {
   const localized = translateHtml(html, language).replace('<html lang="ja">', `<html lang="${language}">`);
   const routed = language === "en" ? localized.replace(/href="\/(?!assets\/|projects\/|editor\/|en\/)([^"]*)"/g, 'href="/en/$1"') : localized;
   const alternates = `<link rel="alternate" hreflang="ja" href="${path}"><link rel="alternate" hreflang="en" href="/en${path}">`;
-  return routed.replace('</nav>', `</nav>${switcher}`).replace('</head>', `${alternates}</head>`);
+  return highlightCodeBlocks(routed.replace('</nav>', `</nav>${switcher}`).replace('</head>', `${alternates}</head>`));
 }
 
 export function render404() {

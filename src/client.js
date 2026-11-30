@@ -1,12 +1,17 @@
 import { translate as t } from "./locale.js";
 import { editorProjects as examples } from "./examples.js";
 
-// Keep the full learning path readable without JS; collapse it on mobile once enhanced.
-document.querySelectorAll(".tutorial-nav-toggle").forEach(button => {
-  button.dataset.ready = "true";
-  button.addEventListener("click", () => button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true")));
-});
 import { updateProgress, timecode } from "./playback-ui.js";
+
+function setSidebarContents(button, open) {
+  button.setAttribute("aria-expanded", String(open));
+  button.firstElementChild.textContent = t(open ? "目次を閉じる" : "目次を開く");
+}
+
+for (const button of document.querySelectorAll(".sidebar-contents-toggle")) {
+  button.hidden = false;
+  button.addEventListener("click", () => setSidebarContents(button, button.getAttribute("aria-expanded") !== "true"));
+}
 
 // Keep the current Reference anchor when switching language.
 function updateLanguageLinks() {
@@ -300,15 +305,96 @@ document.querySelectorAll("[data-filter]").forEach(button => button.addEventList
 }));
 const search = document.querySelector("#reference-search");
 if (search) {
-  document.querySelectorAll('.docs-sidebar nav a').forEach(link => link.addEventListener('click', () => {
-    if (search.value) { search.value = ""; search.dispatchEvent(new Event("input")); }
-  }));
+  const sidebar = search.closest(".docs-sidebar");
+  const contents = sidebar.querySelector(".sidebar-contents-toggle");
+  const mobile = matchMedia("(max-width: 760px)");
+  const links = new Map([...sidebar.querySelectorAll(".reference-nav a, .reference-environments-link")]
+    .map(link => [link.hash.slice(1), link]));
+  const sections = [...document.querySelectorAll("#reference-environments, .api-group")];
+  const navGroups = [...sidebar.querySelectorAll(".reference-nav-group")];
+  const navCategories = [...sidebar.querySelectorAll(".reference-nav-category")];
+  let currentLink;
+  let currentCategory;
+  let pendingScroll = false;
+
+  function setCurrent(target, reveal = false) {
+    const link = links.get(target?.id);
+    if (link !== currentLink) {
+      currentLink?.removeAttribute("aria-current");
+      link?.setAttribute("aria-current", "location");
+      currentLink = link;
+    }
+    const category = link?.closest(".reference-nav-category");
+    const group = link?.closest(".reference-nav-group");
+    if (category !== currentCategory) {
+      for (const item of navGroups) {
+        if (item === group || !item.contains(document.activeElement)) item.open = item === group;
+      }
+      for (const item of navCategories) {
+        if (item === category || !item.contains(document.activeElement)) item.open = item === category;
+      }
+      currentCategory = category;
+    }
+    if (reveal && group) group.open = category.open = true;
+  }
+
+  function updateFromScroll() {
+    const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 24;
+    const visible = sections.filter(section => !section.hidden);
+    const section = visible.findLast(item => item.getBoundingClientRect().top <= top) ?? visible[0];
+    const entry = [...section?.querySelectorAll(".api-entry:not([hidden])") ?? []].findLast(item =>
+      item.getBoundingClientRect().top <= top + parseFloat(getComputedStyle(item).scrollMarginTop));
+    setCurrent(entry ?? section);
+  }
+
+  function updateFromHash() {
+    const target = document.getElementById(location.hash.slice(1));
+    const section = target?.closest("#reference-environments, .api-group");
+    if (!section) {
+      updateFromScroll();
+      return;
+    }
+    if (target.hidden || section.hidden) {
+      search.value = "";
+      search.dispatchEvent(new Event("input"));
+      target.scrollIntoView();
+    }
+    setCurrent(links.has(target.id) ? target : section, true);
+  }
+
+  for (const [id, link] of links) {
+    link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (search.value) {
+        search.value = "";
+        search.dispatchEvent(new Event("input"));
+      }
+      const target = document.getElementById(id);
+      setCurrent(target, true);
+      if (mobile.matches && link.closest(".reference-nav")) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        setSidebarContents(contents, false);
+      }
+    });
+  }
   search.addEventListener("input", () => {
     const query = search.value.trim().toLowerCase();
     let count = 0;
     document.querySelectorAll(".api-entry").forEach(entry => { entry.hidden = !entry.dataset.search.includes(query); if (!entry.hidden) count++; });
     document.querySelectorAll(".api-group").forEach(group => { group.hidden = ![...group.querySelectorAll(".api-entry")].some(entry => !entry.hidden); });
     document.querySelector("#search-result").textContent = query ? (count ? t("{count}件のAPIが見つかりました", undefined, { count }) : t("該当するAPIが見つかりません。別のキーワードをお試しください。")) : "";
+    updateFromScroll();
   });
+  window.addEventListener("hashchange", updateFromHash);
+  window.addEventListener("scroll", () => {
+    if (pendingScroll) return;
+    pendingScroll = true;
+    requestAnimationFrame(() => {
+      pendingScroll = false;
+      updateFromScroll();
+    });
+  }, { passive: true });
+  updateFromHash();
   document.addEventListener("keydown", e => { if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { e.preventDefault(); search.focus(); } });
 }
