@@ -1,3 +1,4 @@
+import { code3DLesson } from "./code-3d-tutorial.js";
 import { perlinMeshLesson } from "./perlin-mesh-tutorial.js";
 import { musicBeatLesson } from "./music-beat-tutorial.js";
 import { extraGroups, extraApi } from "./reference-extra.js";
@@ -76,6 +77,7 @@ const sourceLessons = [
     { title: "用途に合わせて設定する", text: "MP4は目標ビットレート（Mbps、既定8）で品質を調整します。H.264は幅と高さが2以上の偶数で、透明部分は黒に合成されます。透明背景が必要ならPNG、またはアルファを保持するProRes 4444 / 4444 XQ（アプリ版）を選びます。音声はTimelineに配置した音声Clipをミックスできます。" },
     { title: "ファイルを確認する", text: "出力したファイルの解像度、尺、音声、必要な場合はアルファを確認します。ブラウザ版では、ブラウザが許せばフォルダやファイルへ直接保存され、そうでなければMP4または連番PNGのZIPがダウンロードされます（直接保存できないときは128 MiBまで）。\n\n現行の書き出しには対象Clipの制約があります。ネストしたCompositionやWGSL、DOMのみのHTML Clipなどは対応状況をアプリのREADMEで確認してください。" }
   ] },
+  code3DLesson,
   threeDLesson,
   perlinMeshLesson,
   musicBeatLesson,

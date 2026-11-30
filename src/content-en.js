@@ -1,3 +1,4 @@
+import { code3DLessonEnglish } from "./code-3d-tutorial.js";
 import { perlinMeshLessonEnglish } from "./perlin-mesh-tutorial.js";
 import { musicBeatLessonEnglish } from "./music-beat-tutorial.js";
 import { featureGroupDescriptions, featureDescriptions } from "./reference-features.js";
@@ -110,6 +111,7 @@ export const lessonTranslations = {
   ...workshopTranslations,
   ...advancedTranslations,
   "p5-timeline": p5TimelineLessonEnglish,
+  "code-3d": code3DLessonEnglish,
   "timeline-3d": threeDLessonEnglish,
   "perlin-mesh": perlinMeshLessonEnglish,
   "music-beat": musicBeatLessonEnglish,

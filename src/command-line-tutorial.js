@@ -32,7 +32,7 @@ export const commandLineLesson = {
   steps: [
     {
       title: "アプリと練習ファイルを用意する",
-      text: '起動オプションに対応するアプリ版v0.3.20以降を使います。目安15分。macOSではMacroFlushをインストールし、上の練習用JSONをDownloadsへ保存してください。以降はosc-sequencer.jsonという名前を使います。\n\n別の保存先ならコマンドのパスも変えます。OSCの動作まで試す場合はMaxパッチも保存し、先に<a href="/tutorials/osc-sequencer/">OSCシーケンサーの記事 ↗</a>を確認します。Terminalのコマンドはアプリを開くためのもので、ClipのJavaScript欄へは入力しません。',
+      text: '起動オプションに対応するアプリ版v0.3.20以降を使います。目安15分。macOSではMacroFlushをインストールし、上の練習用JSONをDownloadsへ保存してください。以降はosc-sequencer.jsonという名前を使います。\n\n別の保存先ならコマンドのパスも変えます。OSCの動作まで試す場合はMaxパッチも保存し、先に<a href="/tutorials/osc-sequencer/">OSCシーケンサーの記事 ↗</a>を確認します。',
       checks: ["作業中のプロジェクトを保存して、MacroFlushを終了してから始めます。", "コマンドの実行後は通常のEditorが開きます。OSCの起動とTimelineのPlayは別の操作です。", "この起動方法はアプリ版専用です。ブラウザEditorとPlayerには起動オプションがありません。"]
     },
     {
@@ -90,7 +90,7 @@ export const commandLineLessonEnglish = {
   steps: [
     {
       title: "Prepare the app and practice file",
-      text: 'Use app v0.3.20 or later with launch-option support. Allow 15 minutes. On macOS, install MacroFlush and save the practice JSON above in Downloads as osc-sequencer.json. Change the command paths if you save it elsewhere.\n\nTo try OSC too, save the Max patch and read the <a href="/tutorials/osc-sequencer/">OSC sequencer tutorial ↗</a>. Enter these commands in your Terminal, rather than the Clip JavaScript editor.',
+      text: 'Use app v0.3.20 or later with launch-option support. Allow 15 minutes. On macOS, install MacroFlush and save the practice JSON above in Downloads as osc-sequencer.json. Change the command paths if you save it elsewhere.\n\nTo try OSC too, save the Max patch and read the <a href="/tutorials/osc-sequencer/">OSC sequencer tutorial ↗</a>.',
       checks: ["Save your current project and quit MacroFlush before starting.", "The command opens the normal Editor. Starting OSC and playing the Timeline are separate operations.", "These launch options are app-only; the browser Editor and Player do not have them."]
     },
     {

@@ -542,3 +542,13 @@ body[data-page=online-editor] main{width:100vw;height:100dvh;overflow-x:auto;ove
 .code-block .syntax-number { color: #ffdb86; }
 .code-block .syntax-comment { color: #8d9eae; }
 .code-block .syntax-directive { color: #c9b6f8; }
+
+.tutorial-step p a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.tutorial-step p a:hover {
+  text-decoration-thickness: 2px;
+}

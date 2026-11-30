@@ -22,8 +22,10 @@ export const editorProjects = [
   { id: "perlin-mesh-complete", title: "Perlin Surface", category: "3D", projectUrl: new URL("../projects/tutorials/perlin-mesh/complete.json", import.meta.url).href, description: "3D Perlin Noise · 4 s" },
   { id: "music-beat-start", projectUrl: new URL("../projects/tutorials/music-beat/start.json", import.meta.url).href },
   { id: "music-beat-complete", projectUrl: new URL("../projects/tutorials/music-beat/complete.json", import.meta.url).href },
+  { id: "code-3d-start", projectUrl: new URL("../projects/tutorials/code-3d/start.json", import.meta.url).href },
+  { id: "code-3d-complete", title: "Centi3D Orbit", category: "3D", projectUrl: new URL("../projects/tutorials/code-3d/complete.json", import.meta.url).href, description: "Box + Sphere · 4 s" },
   { id: "tutorial-3d-start", projectUrl: new URL("../projects/tutorials/timeline-3d/start.json", import.meta.url).href },
-  { id: "tutorial-3d-complete", projectUrl: new URL("../projects/tutorials/timeline-3d/complete.json", import.meta.url).href },
+  { id: "tutorial-3d-complete", title: "Timeline 3D", category: "3D", description: "Box + Sphere · 4 s", projectUrl: new URL("../projects/tutorials/timeline-3d/complete.json", import.meta.url).href },
   { id: "tutorial-p5-start", projectUrl: new URL("../projects/tutorials/p5-timeline/start.json", import.meta.url).href },
   { id: "tutorial-p5-complete", title: "p5 Orbit Study", number: "07", category: "p5.js", projectUrl: new URL("../projects/tutorials/p5-timeline/complete.json", import.meta.url).href, description: "p5.js Tutorialの完成版。Timelineに同期する7本の軌道を描き、spreadのキーフレームで広がりを動かします。" },
   ...workshopProjects
