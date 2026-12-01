@@ -1,3 +1,4 @@
+import { sampleZonesLessonEnglish } from "./sample-zones-tutorial.js";
 import { code3DLessonEnglish } from "./code-3d-tutorial.js";
 import { perlinMeshLessonEnglish } from "./perlin-mesh-tutorial.js";
 import { musicBeatLessonEnglish } from "./music-beat-tutorial.js";
@@ -116,6 +117,7 @@ export const lessonTranslations = {
   "timeline-3d": threeDLessonEnglish,
   "perlin-mesh": perlinMeshLessonEnglish,
   "music-beat": musicBeatLessonEnglish,
+  "sample-zones": sampleZonesLessonEnglish,
   "osc-sequencer": oscSequencerLessonEnglish,
   "command-line-launch": commandLineLessonEnglish,
   "first-clip": {

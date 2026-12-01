@@ -1,3 +1,4 @@
+import { sampleZonesLesson } from "./sample-zones-tutorial.js";
 import { code3DLesson } from "./code-3d-tutorial.js";
 import { perlinMeshLesson } from "./perlin-mesh-tutorial.js";
 import { musicBeatLesson } from "./music-beat-tutorial.js";
@@ -82,6 +83,7 @@ const sourceLessons = [
   threeDLesson,
   perlinMeshLesson,
   musicBeatLesson,
+  sampleZonesLesson,
   oscSequencerLesson,
   commandLineLesson,
   p5TimelineLesson,

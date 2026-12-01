@@ -41,7 +41,7 @@ export const tutorialCategories = [
     id: "music", name: "音楽", english: "Music",
     description: "Instrument・Score・Piano Rollで、Timeline上に音をつくる。",
     englishDescription: "Make sound on the Timeline with Instruments, Scores and the Piano Roll.",
-    lessons: ["music-beat"]
+    lessons: ["music-beat", "sample-zones"]
   },
   {
     id: "delivery", name: "書き出しと公開", english: "Export & publishing",
