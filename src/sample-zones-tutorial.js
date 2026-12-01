@@ -50,7 +50,7 @@ export const sampleZonesLesson = {
     },
     {
       title: "完成版を比較して保存する",
-      text: "完成版をEditorで開き、Playで低音、高音、両方が重なる箇所を順に確認します。Visualでは低音が波形、キックが同心円、高音が光の放射になり、ベロシティに応じて動きの強さが変わります。変更した作品はFile > Save Asで保存します。開始用は単一サンプルを使うV7、複数Zoneとループを含む完成版はV8です。完成版を開くにはv0.4.10以降のEditorかPlayerが必要です。"
+      text: "完成版をEditorで開き、Playで低音、高音、両方が重なる箇所を順に確認します。Visualでは低音が左右対称の縦線、キックがずれながら広がる円、高音が点をつないだ渦になり、ベロシティに応じて動きの強さが変わります。変更した作品はFile > Save Asで保存します。開始用は単一サンプルを使うV7、複数Zoneとループを含む完成版はV8です。完成版を開くにはv0.4.10以降のEditorかPlayerが必要です。"
     }
   ]
 };
@@ -87,7 +87,7 @@ export const sampleZonesLessonEnglish = {
     },
     {
       title: "Compare and save the completed project",
-      text: "Open the completed project in the Editor and press Play to hear the low notes, high notes and both together. The Visual layer shows a waveform for low notes, rings for kicks and rays for high notes. Velocity controls how strongly each graphic reacts. Save your changes with File > Save As. The starter uses a single-sample Instrument and saves as V7. The completed project uses multiple Zones and loops and saves as V8. To open it, use Editor or Player v0.4.10 or later."
+      text: "Open the completed project in the Editor and press Play to hear the low notes, high notes and both together. The Visual layer shows mirrored vertical lines for low notes, drifting rings for kicks and a spiral of connected dots for high notes. Velocity controls how strongly each graphic reacts. Save your changes with File > Save As. The starter uses a single-sample Instrument and saves as V7. The completed project uses multiple Zones and loops and saves as V8. To open it, use Editor or Player v0.4.10 or later."
     }
   ]
 };

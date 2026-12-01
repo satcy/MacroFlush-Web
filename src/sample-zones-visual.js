@@ -22,6 +22,8 @@ onNote({ layerId: "kick-music-layer" }, ({ active, onsets, compTime }) => {
 });
 
 onNote({ layerId: "demo-music" }, ({ active, onsets, compTime }) => {
+  low.pitch = 48;
+  high.pitch = 72;
   low.strength = 0;
   high.strength = 0;
   for (const note of [...active, ...onsets]) {
@@ -43,49 +45,62 @@ function panel(x, label) {
   text(label, x + 20, 430);
 }
 
-function drawKick() {
+// Centiscript 1462364827648.ct: noise-driven translations accumulate between rings.
+function drawKick(frame) {
   push();
   translate(480, 297);
-  for (let i = 0; i < 3; i++) {
-    col(255, 108, 154, 80 + kick * 155 - i * 20);
-    stroke();
-    lineWidth(1 + kick * 4);
-    oval(0, 0, 32 + i * 19 + kick * 36);
+  const spacing = 6 + kick * 6;
+  stroke();
+  lineWidth(1 + kick * 2);
+  for (let i = 1; i < 9; i++) {
+    const angle = 9 * nz(frame / 99, i) + i;
+    translate(cos(angle) * spacing, sin(angle) * spacing);
+    col(255, 108, 154, 78 + kick * 165);
+    oval(0, 0, spacing * i);
   }
-  col("#ff6c9a");
-  fill();
-  oval(0, 0, 11 + kick * 17);
   pop();
 }
 
-function drawLow(time) {
-  const frequency = 0.55 + (low.pitch - 36) / 30;
-  for (let i = 0; i < 21; i++) {
-    const wave = abs(sin(i * frequency - time * 9));
-    const height = 8 + low.strength * (20 + 112 * wave);
-    col(93, 212, 255, 86 + 154 * low.strength);
-    fill();
-    rect(74 + i * 9, 297 - height / 2, 5, height, 2);
+// Centiscript 1416290241636.ct: mirrored lines follow the product of two sine waves.
+function drawLow(frame) {
+  const phase = frame + (low.pitch - 48) * 5;
+  const spread = 28 + low.strength * 95;
+  const length = 30 + low.strength * 150;
+  lineWidth(1);
+  for (let i = 0; i < 360; i++) {
+    const x = sin(i * 0.01 + phase * 0.02) * sin(i * 0.003 + phase * 0.004) * spread;
+    const tint = 130 + (sin(phase * 0.1 + i * 0.03) + 1) * 45;
+    const opacity = (sin(phase * 0.1 + i * 0.04) + 1) * (12 + low.strength * 34);
+    col(93, tint, 255, opacity);
+    line(172 + x, 297 - length / 2, 172 + x, 297 + length / 2);
+    line(172 - x, 297 - length / 2, 172 - x, 297 + length / 2);
   }
 }
 
-function drawHigh() {
+// Centiscript 1560957398783.ct: connect orbiting points with progressively larger radii.
+function drawHigh(frame) {
   push();
-  translate(787, 298);
-  rotate((high.pitch - 60) * 0.17);
-  for (let i = 0; i < 8; i++) {
-    rotate(PI / 4);
-    const reach = 30 + high.strength * (i % 2 === 0 ? 70 : 43);
-    col(255, 218, 123, 75 + 170 * high.strength);
-    lineWidth(1 + high.strength * 3);
-    line(15, 0, reach, 0);
-    fill();
-    oval(reach, 0, 2 + high.strength * 3);
+  translate(788, 297);
+  const phase = frame * 0.3 + (high.pitch - 60) * 60.17;
+  const spacing = 3 + high.strength * 6;
+  let px = 0;
+  let py = 0;
+  col(255, 218, 123, 85 + high.strength * 170);
+  lineWidth(1 + high.strength * 2);
+  fill();
+  for (let i = 1; i < 13; i++) {
+    const angle = phase * (1 + i * 0.01);
+    const x = cos(angle) * spacing * i;
+    const y = sin(angle) * spacing * i;
+    oval(x, y, 2 + high.strength * 3);
+    line(px, py, x, y);
+    px = x;
+    py = y;
   }
   pop();
 }
 
-onFrame(({ time }) => {
+onFrame(({ frame }) => {
   clear();
   col("#e6eeff");
   fill();
@@ -98,7 +113,7 @@ onFrame(({ time }) => {
   panel(34, "01   LOW TRIANGLE");
   panel(342, "02   KICK");
   panel(650, "03   HIGH REED");
-  drawLow(time);
-  drawKick();
-  drawHigh();
+  drawLow(frame);
+  drawKick(frame);
+  drawHigh(frame);
 });`;

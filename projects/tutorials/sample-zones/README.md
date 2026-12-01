@@ -7,3 +7,5 @@ Both variants include the unchanged Kick sample and One-shot settings from the s
 The Kick Music Layer has the same Afterglow Kick placement in both projects. Its Score is empty in the starter. The Kick placement spans all 170 frames. The completed Score has 20 Jersey club-style hits on MIDI note 36 across four bars.
 
 The completed project includes a Visual HTML Clip with separate reactions to the kick, low Zone and high Zone. The Clip source is shared with `src/sample-zones-visual.js`.
+
+The three visuals adapt these Centiscript archive sketches: `1416290241636.ct` (low, mirrored vertical lines), `1462364827648.ct` (kick, noise-driven rings) and `1560957398783.ct` (high, connected orbiting points).
