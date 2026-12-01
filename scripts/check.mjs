@@ -23,7 +23,7 @@ async function files(dir) {
   }
   return found;
 }
-const htmlFiles = (await files(root)).filter(file => file.endsWith(".html") && !file.startsWith(resolve(root, "editor") + "/") && !file.startsWith(resolve(root, "projects") + "/"));
+const htmlFiles = (await files(root)).filter(file => file.endsWith(".html") && !file.startsWith(resolve(root, "editor") + "/") && !file.startsWith(resolve(root, "projects") + "/") && !file.startsWith(resolve(root, "player") + "/"));
 assert.equal(htmlFiles.length, 2 * (7 + lessons.length) + 1, "Missing localized pages");
 assert.equal(new Set(api.map(entry => entry.id)).size, api.length);
 for (const group of groups) assert(groupDescriptions[group.id], `Missing English group: ${group.id}`);

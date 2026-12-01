@@ -23,6 +23,111 @@ const item = (kind, scope, ja, en) => ({ kind, scope, ja, en });
 
 export const releases = [
   {
+    version: "0.4.10",
+    headline: {
+      ja: "Sample Instrumentに、複数のZoneとGateのループが加わりました。",
+      en: "A Sample Instrument can now hold several Zones and loop in Gate mode."
+    },
+    items: [
+      item("new", "editors",
+        "Sample panelの **Edit Zones** で、1つのInstrumentに最大32個のZoneを持たせられます。Zoneはそれぞれ、自分のオーディオ・ルートノート・cents・トリム・gain、ノート範囲とベロシティ範囲（整数、両端を含む）、省略できるADSRの上書きを持ちます。ノートはそれが入る1つのZoneで鳴り、**範囲が重なるZoneはApplyで拒否**され、どのZoneにも入らないノートは無音です（声も確保せず、ファイルも取得しません）。鍵盤や、複数の録音から作るドラムキットに使えます。",
+        "In the Sample panel, **Edit Zones** gives one Instrument up to 32 Zones. Each Zone has its own audio, root note, cents, trim and gain, a note range and a velocity range (integers, both ends included) and an optional ADSR override. A note plays the one Zone it falls in, **overlapping ranges are refused** when you Apply, and a note no Zone covers is silent (it reserves no voice and fetches no file). Use it for a keyboard or a drum kit built from several recordings."),
+      item("new", "editors",
+        "**Gate** モードのZoneは**ループ**できます。ループの開始と終了（ソースの整数マイクロ秒）を決め、継ぎ目に最大20 msまたはループの4分の1の短いほうまでの直線的な**クロスフェード**を付けられます。ループはリリースの間も続き、リリースの終わりで止まるので、短いサンプルから持続音を作れます。2出力サンプルより短いループや、実際のデコード長を超えて終わるループは、Instrument・Zone・Score・ノートを名指しして拒否されます。",
+        "A Zone in **Gate** mode can **loop**: set the loop start and end (integer microseconds of the source) and, optionally, a linear **crossfade** of up to 20 ms or a quarter of the loop, whichever is smaller, against the seam. The loop keeps going through the release and stops with it, so a short sample can make a sustained note. A loop shorter than two output samples, or one that ends past the real decoded length, is refused with the Instrument, Zone, Score and note named."),
+      item("new", "editors",
+        "Edit Zonesでは、Zoneの追加・複製・削除ができ、すべての変更が1回のUndoでApplyされます。トリムとループのマーカーは、波形上でドラッグするか、矢印キー（1 us、Shiftで1,000 us、HomeとEnd、Escapeでドラッグを取り消し）で動かせ、数値欄と連動します。Zoneのノート範囲はMIDIキーボードからも設定できます。**Audition**はボタンまたはキーを押している間、Scoreが選ぶはずの適用済みZoneを鳴らし、離すとリリースします。Zone Instrumentは、Prepareする前でもMusic Layerへ置けます。",
+        "Edit Zones adds, duplicates and removes Zones and applies all changes in one Undo step. Trim and loop markers drag on the waveform and move with the arrow keys (1 us, Shift 1,000 us, Home and End, Escape cancels a drag) in step with the numeric fields, and a Zone's note range can be set from a MIDI keyboard. **Audition** plays the applied Zone that the Score would choose while you hold the button or key, and releases when you let go. A Zone Instrument can be placed on a Music Layer before it is prepared."),
+      item("changed", "editors",
+        "Zoneが複数ある・ノートやベロシティの範囲を絞っている・ZoneにADSRの上書きがある・ループがある、のどれかのSampleを含むプロジェクトは、新しいV8形式で保存されます。全範囲の1つのZoneでループも上書きもないSampleは、これまでどおりV7で保存されます（0.4.9で保存したV7とバイト単位で同じです）。V8のInstrumentをその形に戻すと、次の保存はV7に戻ります。**0.4.9以前のEditorと、0.4.9の公開Playerは、V8を明示的なバージョンエラーで拒否します。** Sampleがある間はEmbedded V2書き出しも使えません。MCPはInstrumentの配置と切り替えだけで、Zone・ループ・Prepare・AuditionはEditorだけです。",
+        "A project whose Sample Instrument has several Zones, a restricted note or velocity range, a Zone ADSR override or a loop is saved in the new V8 format. A Sample that is one full-range Zone without a loop or an override is still written exactly as V7 (V7 files saved by 0.4.9 are byte-identical), and changing a V8 Instrument back to that shape returns the next save to V7. **Editors up to 0.4.9 and the public Player of 0.4.9 refuse V8 with an explicit version error.** Export Embedded V2 is not available while a Sample exists. MCP still only places or switches Instruments; Zones, loops, Prepare and Audition are Editor-only."),
+      item("new", "player",
+        "0.4.10のPlayerはV8を開き、Zoneとループ（と、そのZoneの `onNote()`）をEditorと同じように鳴らします。Sampleの上限・取得の保護・診断は変わりません。",
+        "The Player of 0.4.10 opens V8 and plays Zones and loops the way the Editor does (and delivers `onNote()` for them). The Sample limits, fetch guards and diagnostics are unchanged."),
+      item("improved", "editors",
+        "Zoneは再生位置の5秒先まで準備され、Playは最初の5秒のZoneがそろうまで最大5秒待ちます。デコード済みのZoneは132 MiBのデコード予算の中でキャッシュされ（元のWAVとクロスフェード用のバッファを合算し、鳴っている声とリリース中の声は保持）、圧迫されたときだけ古いものから解放されるので、繰り返すキックを毎回デコードし直しません。準備が間に合わないZoneのノートは、遅れて鳴らさず、報告してスキップします。Zoneのノートが鳴っている間にScoreを編集しても、そのノートはもう再アンカーされません。",
+        "A Zone is prepared five seconds ahead of the playhead, and Play waits up to five seconds for the Zones of its first five seconds. Decoded Zones stay in a cache inside the 132 MiB decode budget (original WAVs and derived crossfade buffers are counted together, and playing and releasing voices are pinned) and are released oldest first only under pressure, so a repeating kick is not decoded again. A note whose Zone is not ready is reported and skipped, never played late. Editing the Score while a Zone note sounds no longer re-anchors it."),
+      item("improved", "editors",
+        "Sampleが必要な動画書き出しは、保存ダイアログを開く前に、そのオーディオが解決済みかを確かめます（欠けている・拒否された・解決中のソースは書き出しを止め、ミュートされたClipは警告だけです）。WAVの取得・ヘッダー・デコードの検査は、出力を開く前に終わります。再生できないSampleのノート（再生速度が1/16〜16の外）が、プリロールを480秒まで引き延ばすことはなくなり、書き出し範囲か実際のプリロールに重なるものだけが、Instrument・Score・Clip・ノートつきで報告されます。SampleのWAVは2つずつデコードされ、30秒のモノラルWAV5本で中央値が46〜47 msから26〜31 msになりました。PCMはデコードの順序に依存しません。",
+        "Before the save dialog opens, a movie export that needs a Sample checks that its audio asset is resolved (a missing, denied or still-resolving source stops it, while a muted Clip only warns). The WAV fetch, header and decode checks still finish before the output is opened. An unplayable Sample note (a rate outside 1/16-16) no longer stretches the pre-roll to 480 s: one that overlaps the export range or the real pre-roll is reported with its Instrument, Score, Clip and note. Sample WAVs decode two at a time (a median of 46-47 ms became 26-31 ms for five 30-second mono WAVs), and the PCM does not depend on the order. Score-only and Patch exports are unchanged."),
+      item("fixed", "",
+        "2回目に切られたSampleの声（たとえばClipの終わりで終わりかけの声が奪われたとき）が、リリースの途中で元のレベルに跳ね戻ることがありました。最初に切られたときのランプから続けるようにしました。Editor・Player・書き出しで同じ修正を共有します。",
+        "A Sample voice that was cut a second time (for example stolen while it was already ending at the end of the Clip) could jump back to its original level during the release. It now continues from the first cut's ramp. The Editor, the Player and export share the fix.")
+    ],
+    notes: {
+      ja: "聴感での確認は行っていません。SafariとWindowsでのZoneとループ、物理的なデバイス、Developer IDの署名と公証、Intel Macは確認していません。ループは再生するピッチで2出力サンプル以上が必要なので、短いループの非常に高いノートは拒否されます。ライブのシークや範囲ループの折り返しは、ループ中のノートを途中から再開せず切ります。波形のマーカーにゼロクロスへのスナップはありません。0.4.9のPlayerの検査で、1,500回の厳密なPCM比較のうち3回、Editorがループの折り返しで異なった件は、再現せず原因は未確認です。",
+      en: "Not listened to. Zones and loops were not exercised in Safari or Windows, nor were physical devices, Developer ID signing, notarization or an Intel Mac. A loop must have at least two output samples at the played pitch, so a very high note of a short loop is refused. Live seeks and range-loop wraps cut a sounding looped note instead of resuming it mid-loop. Waveform markers have no snapping to zero crossings. In the 1,500 strict PCM comparisons of the 0.4.9 Player checks, 3 differed in the Editor at a loop wrap; it did not reproduce again and its cause is not found."
+    }
+  },
+  {
+    version: "0.4.9",
+    headline: {
+      ja: "公開Playerで、音楽（V6・V7）を再生できるようになりました。",
+      en: "The public Player can now play music (V6 and V7)."
+    },
+    items: [
+      item("new", "player",
+        "0.4.9以降のPlayerは、V6・V7プロジェクトの開いているルートCompositionの音楽を再生します。標準ノードのInstrument、`raw` と `softClip` を使う声（AudioWorklet）、Sample Instrumentが対象です。時間を持つのはホストのページで、`tick` / `tickTime` が音楽を進め、何も自動では始まりません。音を出すには、準備済みのInstrument、信頼できる操作の中で同期的に呼ぶ `activateAudio(event)`、`setMediaPlaying(true)`、ホストの継続的なtick、表示されたドキュメントがそろっている必要があります。tickが約500 ms途切れる・タブが非表示・`transport.rate` が0以下・CueのStopでは無音になります。",
+        "The Player of 0.4.9 or later plays the music of the open root Composition of a V6 or V7 project: standard-node Instruments, voices that use `raw` and `softClip` (an AudioWorklet) and Sample Instruments. The host's page owns time: `tick` / `tickTime` drive the music, and nothing starts by itself. Sound needs a prepared Instrument, `activateAudio(event)` called synchronously inside a trusted gesture, `setMediaPlaying(true)`, ongoing ticks from the host and a visible document. A gap of about 500 ms in ticks, a hidden tab, a `transport.rate` of 0 or below and a Cue Stop silence it."),
+      item("new", "player",
+        "新しいAPIは、`activateAudio()`、`getMusicStatus()` と `musicstatechange` イベント、`getMusicTime()`、`setMusicVolume()`、`setMusicMuted()`、`setPlaybackLoopRange()`、`getPlaybackState()`、`transport.rate`、オプションの `music`・`musicCompilerUrl`・`musicClock` です。`musicClock` の既定 `\"follower\"` はホストのtickに追従し、`\"audio\"` は時計を音声デバイスに任せます。`music: false` や Web Audio がない環境では、絵だけを読み込んで音は出ません。音楽を使わないプロジェクト、V5以前、新機能を使わないClipの動作は変わりません。",
+        "The new API is `activateAudio()`, `getMusicStatus()` with the `musicstatechange` event, `getMusicTime()`, `setMusicVolume()`, `setMusicMuted()`, `setPlaybackLoopRange()`, `getPlaybackState()`, `transport.rate`, and the options `music`, `musicCompilerUrl` and `musicClock`. The default `musicClock: \"follower\"` follows the host's ticks, while `\"audio\"` lets the audio device run the clock. With `music: false`, or where Web Audio is unavailable, only the picture loads and there is no sound. Projects without music, V5 and earlier, and Clips that do not use the new features behave as before."),
+      item("changed", "player",
+        "Playerを配置するときは、`dist/player/` をディレクトリごとコピーしてください。`music-compiler.html`、`music-raw-worklet.js`、`assets/` と共有チャンクを、`macroflush-player.js` が自分のディレクトリから読みます（以前は1ファイルのコピーで足りました）。音楽のコード・コンパイラ・Workletは、音楽が有効なプロジェクトを開くときだけ取得します。音楽にはCSPの `script-src 'self'`・コンパイラ用の `frame-src`・SampleのWAV用の `connect-src` が必要で、別オリジンならCORSヘッダーも必要です。`file://` や1枚のHTMLへの埋め込みは未対応です。",
+        "When you deploy the Player, copy the whole `dist/player/` directory: `macroflush-player.js` loads `music-compiler.html`, `music-raw-worklet.js`, `assets/` and shared chunks from its own directory (copying the one file used to be enough). The music code, the compiler and the Worklet are fetched only when you open a project with enabled music. Music needs `script-src 'self'` in the page's CSP, `frame-src` for the compiler and `connect-src` for Sample WAVs, plus CORS headers from another origin. Running the files from `file://` or as one inlined HTML file is not supported yet."),
+      item("new", "player",
+        "`setPlaybackLoopRange({ startFrame, endFrame })` で、Editorと同じように半開区間のフレーム範囲をCueより優先してループできます。音楽のあるプロジェクトや範囲を設定したときは、CueのStopがフレームを保って、明示的なシークか `go()` まで所有メディアを一時停止します。それ以外のPlayerのCueの動作は変わりません。",
+        "`setPlaybackLoopRange({ startFrame, endFrame })` loops a half-open frame range the way the Editor does, ahead of Cues. For a project with music, or when a range is set, a Cue Stop now holds the frame and pauses owned media until an explicit seek or `go()`; every other Player keeps its previous Cue behaviour."),
+      item("new", "player",
+        "Sample InstrumentのWAVは、`activateAudio` の後にEditorと同じ検査（16・24ビットPCM、モノラルまたはステレオ、8〜96 kHz、30秒、1ファイル32 MiB、Playerあたり132 MiB）でデコードされます。Sampleだけが使うWAVはジェスチャーの前には取得せず、リダイレクトは拒否します。失敗は `sample-source-unavailable`・`sample-fetch-failed`・`sample-format`・`sample-limit`・`sample-decode-failed` で報告され、取得できないSampleだけのWAVが絵の読み込みを止めることはありません。",
+        "Sample WAVs decode after `activateAudio` with the Editor's checks (16/24-bit PCM, mono or stereo, 8-96 kHz, 30 seconds, 32 MiB each, 132 MiB per Player). A WAV used only by a Sample is not fetched before the gesture, and redirects are refused. Failures are reported as `sample-source-unavailable`, `sample-fetch-failed`, `sample-format`, `sample-limit` or `sample-decode-failed`, and a Sample-only WAV that cannot be fetched no longer blocks the picture."),
+      item("new", "player",
+        "`onNote()` を登録したHTML Clipは、Playerでも、音の有無にかかわらずEditorと同じ順序と上限でScoreのノート行を受け取ります。再生中は `advance`（ホストがフレームを飛ばした場合を含む）、明示的なシーク・後ろへの移動・rateが0以下・`setMediaPlaying(false)` 中の移動・Cueの `go()` は `snapshot` です。一時停止中は `setMediaPlaying(false)` を呼んでください。",
+        "HTML Clips that register `onNote()` receive the Score's note rows in the Player too, with or without audio, in the Editor's order and limits. A step while playing is `advance` (including a gap when the host skips frames); an explicit seek, a backward move, a rate of 0 or below, a move while `setMediaPlaying(false)` and a Cue `go()` are `snapshot`. Call `setMediaPlaying(false)` while paused."),
+      item("improved", "editors",
+        "準備済みのInstrumentが再生位置の近くにあるとき、Editorのライブ再生は先読みを25 msにします。シークやPlayの直後に始まるWorkletやSampleの声、メインスレッドが止まったときの標準ノートが、128〜256サンプル遅れることがあったためです。そのぶん、Playとシークはおよそ20 ms遅れて始まります。カウントイン、Piano Rollの鍵盤、Sample Audition、書き出しは変わりません。",
+        "When a prepared Instrument is near the playhead, the Editor's live playback now uses a 25 ms lead. A Worklet or Sample voice that started within a few milliseconds of a seek or Play, and standard notes when the main thread stalled, could begin 128-256 samples late. Play and seek now start about 20 ms later; count-in, the Piano Roll keyboard, Sample Audition and export are unchanged."),
+      item("fixed", "",
+        "プロジェクトのメディアのパスが、制御文字で絶対URLを隠したまま相対パスの検査を通り抜け、別のホストへ取得に行ける問題を修正しました。EditorとPlayerは、パスに含まれるASCII制御文字を拒否し、解決後のURLがアセットの基準と同じオリジンにとどまることを確かめます。通常のスペースや日本語の名前、`../` はこれまでどおり使えます。",
+        "Fixed a path check that let a media source hide an absolute URL behind control characters and make the Editor or Player fetch from another host. Both now reject ASCII control characters in such a path and check that the resolved URL keeps the asset base origin. Ordinary spaces, Japanese names and `../` still work.")
+    ],
+    notes: {
+      ja: "聴感での確認は行っていません。SafariとWindows、物理的なデバイス、Developer IDの署名と公証、Intel Macは確認していません。バックグラウンドタブのタイマーはChromeだけで確認しています。入れ子のCompositionの中の音楽と、ライブの `trigger()` はPlayerでは鳴りません。隔離したChromeでEditorとPlayerはサンプル単位で一致しましたが、1,500回の厳密なPCM比較のうち3回、Editorがループの折り返しで異なりました（原因は未確認で、聴感への影響も測っていません）。`setProject` はAudioContextを閉じるため、別のプロジェクトを読み込んだら再度 `activateAudio` を呼んでください。",
+      en: "Not listened to. Safari, Windows, physical devices, Developer ID signing, notarization and an Intel Mac were not exercised, and background-tab timers were checked in Chrome only. Music inside nested Compositions and live `trigger()` do not play in the Player. In isolated Chrome runs the Editor and the Player matched to the sample, but in 3 of 1,500 strict PCM comparisons the Editor differed at a loop wrap (cause not found, and what it sounds like was not measured). `setProject` closes the AudioContext, so call `activateAudio` again after loading another project."
+    }
+  },
+  {
+    version: "0.4.8",
+    headline: {
+      ja: "WAVを鳴らすSample Instrumentが使えるようになりました。",
+      en: "You can now play a WAV with a Sample Instrument."
+    },
+    items: [
+      item("new", "editors",
+        "ProjectパネルでWAVを右クリックして **Create Sample Instrument** を選ぶと、そのオーディオをScoreから鳴らすInstrumentができます。**Prepare** でデコードして波形を表示し、ルートノート（0〜127、既定60）・cents（−1200〜+1200）・トリムの開始と終了・gain（0〜4）・モードとADSRを設定して **Apply** で保存します。**One-shot** はノートオフを無視してトリムの終わりまで鳴らし、**Gate** はADSRを適用してノートオフでリリースします。ピッチは `2 ** ((note - root + cents / 100) / 12)`（1/16〜16倍）に従い、タイムストレッチはしません。",
+        "Right-click a WAV in the Project panel and choose **Create Sample Instrument** to make an Instrument that plays that audio from a Score. **Prepare** decodes the file and draws its waveform; set the root note (0-127, default 60), cents (-1200 to +1200), trim start and end, gain (0-4), a mode and an ADSR, then **Apply** to save. **One-shot** ignores a note-off and plays to the trim end, while **Gate** applies the ADSR and releases at the note-off. The pitch follows `2 ** ((note - root + cents / 100) / 12)` (between 1/16 and 16), and nothing is time-stretched."),
+      item("new", "editors",
+        "SampleはほかのInstrumentと同じように、Music Layerへ置き、ミュート・Pan・録音でき、Scoreの再生・シーク・ループ・MIDIの取り込みと録音・`onNote()` で使えます。同時発音はPatchと共通の32声（リリース中8声）です。**Audition**（フォーカス中のボタンでEnter）は、適用済みのSampleをルートノートで1回だけ鳴らします。Scoreには何も予約せず、選択やファイルの変更・書き出しの開始で止まります。",
+        "A Sample is placed on a Music Layer, muted, panned and recorded like any other Instrument, and Score playback, seeking, loops, MIDI import and recording and `onNote()` all use it. Sample notes share the 32 active and 8 releasing voices with Patch notes. **Audition** (press Enter on the focused button) plays the applied Sample once at its root note; it schedules nothing in the Score and stops when you change the selection or the file, or when an export starts."),
+      item("new", "editors",
+        "入力は16または24ビット整数PCMのWAV（モノラルまたはステレオ、8〜96 kHz、30秒以内、1ファイル32 MiB以内）です。デコードは合計132 MiBの作業予算を共有するため、上限未満でも断られるファイルがあります。デコードできないファイルは参照を保ち、理由が表示されます。",
+        "Inputs are 16- or 24-bit integer PCM WAV, mono or stereo, 8-96 kHz, up to 30 seconds and 32 MiB. The decoder keeps a shared 132 MiB working budget, so some files below those limits can still be refused. A file that cannot be decoded keeps its reference and shows the reason."),
+      item("new", "editors",
+        "**Include audio** の動画書き出し（H.264・ProRes）にも、SampleがPatchと一緒に混ぜられます。書き出しは固定したスナップショットに対してSampleを48 kHzで別にデコードするため、実行中に編集しても結果は変わりません。必要なSampleを解決・デコードできないときは、出力ファイルを開く前に書き出しが失敗します（ミュートされたClipの欠けたSampleは警告だけです）。",
+        "An **Include audio** movie export (H.264 and ProRes) mixes Samples together with the patches. The export prepares its own 48 kHz decode of each Sample against a fixed snapshot, so editing while it runs changes nothing. A needed Sample that cannot be resolved or decoded fails the export before the output file is opened (a muted Clip's missing Sample only warns)."),
+      item("changed", "editors",
+        "Sample Instrumentを含むプロジェクトは、新しいV7形式で保存されます。Sampleをすべて取り除くと、次の保存は音楽を含むプロジェクトのV6に戻ります。**0.4.7以前のEditorはV7を明示的なバージョンエラーで拒否し、この時点の公開Playerも音楽を含むプロジェクトとして拒否します**（公開Playerは0.4.9から音楽を再生します）。Sampleがある間はEmbedded V2書き出しも使えません。MCPの `create_instrument_clip` と `set_instrument_clip` は、Editorで準備と適用が済んだSampleを配置・切り替えられます。Sampleの作成・設定・Prepare・AuditionをするMCPツールはありません。",
+        "A project that contains a Sample Instrument is saved in the new V7 format. Removing every Sample makes the next save return to V6 for a music project. **Editors up to 0.4.7 refuse V7 with an explicit version error, and the public Player of this version refuses it as it refuses every music project** (the public Player plays music from 0.4.9). Export Embedded V2 is not available while a Sample exists. MCP's `create_instrument_clip` and `set_instrument_clip` can place or switch to a Sample that has been prepared and applied in the Editor; no MCP tool creates a Sample, changes its settings, prepares it or auditions it."),
+      item("improved", "editors",
+        "Piano RollのC行が `C4 · 60` のようにMIDIノート番号つきで表示されます。鍵盤・ノート・ベロシティのバー・鍵盤選択のメッセージにも番号が出ます（`C♯4 (61)`）。レイアウトと行の高さは変わりません。",
+        "The Piano Roll's C rows now read like `C4 · 60`, and the keyboard keys, notes, velocity bars and the keyboard-selection message carry the number too (`C♯4 (61)`). The layout and row height are unchanged.")
+    ],
+    notes: {
+      ja: "聴感での確認は行っていません。SafariとWindows、物理的な出力、長いSampleや密なScore、差し替えたソースファイルは確認していません。リサンプルにはブラウザの補間を使うため、明るい音を大きく上げると折り返しノイズが出ます。フォーカス中のAuditionボタンでSpaceを押すと、Timelineの再生が始まります（操作はEnter）。",
+      en: "Not listened to. Safari, Windows, a physical output, long Samples, dense Scores and a replaced source file were not exercised. Resampling uses the browser's interpolation, so bright material pitched far up aliases. Pressing Space on the focused Audition button starts Timeline playback instead (Enter operates it)."
+    }
+  },
+  {
     version: "0.4.7",
     headline: {
       ja: "HTML ClipがScoreのノートに反応でき、コードからInstrumentを鳴らし、ノートからScoreを作れるようになりました。",

@@ -1,7 +1,7 @@
 import { noteKitPatch, beatVisualCode } from "./music-beat-code.js";
 
 // Music tutorial: an 8-beat bar (2 s at 120 BPM) with the Note Kit preset. Source: ../MacroFlush/README.md
-// "Instrument Clips and Scores" and the Piano Roll in src/components/PianoRoll.tsx (MacroFlush 0.4.7).
+// "Instrument Clips and Scores" and the Piano Roll in src/components/PianoRoll.tsx (MacroFlush 0.4.10).
 const id = "music-beat";
 const projectPath = `/projects/tutorials/${id}`;
 const patchLabel = "JavaScript / Instrument patch (Note Kit preset)";
@@ -16,6 +16,7 @@ export const musicBeatLesson = {
   completedProject: "/online-editor/?example=music-beat-complete",
   startDownload: `${projectPath}/start.json`,
   download: `${projectPath}/complete.json`,
+  previewProject: "music-beat-complete",
   referenceUrl: "/reference/#music-workflow",
   referenceLabel: "Music Reference",
   steps: [
@@ -26,7 +27,7 @@ export const musicBeatLesson = {
     { title: "キックとスネアを置く", text: "C2の行では1・3拍目、D2の行では2・4拍目の縦線をダブルクリックします。ハイハットが8分音符を刻み、キックとスネアが交互に鳴るパターンになります。\n\n置いたノートはドラッグで移動できます。削除するときは選択してDeleteを押します。" },
     { title: "再生して整える", text: "Playを押してパターンを聴きます。Piano Rollの鍵盤をクリックすると、個々の音も試聴できます。Velocityを押すと、ノートの強さを調整する棒が表示されます。\n\n完成版ではハイハットの表拍を100、裏拍を80にしています。裏拍にあたる2・4・6・8個目のハイハットの棒を下げ、表拍との差を聴き比べてください。裏拍にはハイハットだけがあるので、ほかの音の棒と重なりません。" },
     { title: "Visualレイヤーの文字をビートに合わせて動かす", text: "v0.4.7以降のEditorで、VisualレイヤーのHTML Clip「Title」を選び、JavaScriptを下のコードに置き換えます。`onNote()` はJavaScriptのトップレベル（`setup()` や `onFrame()` の外側）で登録します。\n\nキックで「MAKE SOME NOISE.」が大きくなり、スネアでピンクに変わって跳ね上がり、ハイハットで小さく脈打ちます。ベロシティが高いほど動きが大きくなり、動きは各ノートの開始時刻から0.18秒で収まります。\n\nコードは、フレーム内で始まるノート（`onsets`）と、フレーム開始時点で有効なノート（`active`）から反応を計算します。元データはScoreです。Playで動きを見たあと、Timelineをシークして途中のフレームも確認してください。", code: beatVisualCode },
-    { title: "保存して書き出す", text: "File > Save Asで保存します。Musicを含むプロジェクトはV6形式です。開くにはv0.4.3以降、文字をビートに連動させるにはv0.4.7以降のEditorが必要です。公開PlayerとEmbedded V2書き出しはMusicに非対応です。\n\n音付き動画にするには、File > Export MediaでInclude audioをオンにします。この設定でScoreに連動した文字の動きも書き出されます。H.264/AACを選べます。ProResはアプリ版で使えます。\n\nSafari 27でH.264の音付き書き出しが「Unsupported AAC access-unit configuration.」で止まる場合は、アプリ版かChromeを使ってください。" }
+    { title: "保存して書き出す", text: "File > Save Asで保存します。Musicを含むプロジェクトはV6形式です。開くにはv0.4.3以降、文字をビートに連動させるにはv0.4.7以降のEditorが必要です。Embedded V2書き出しはMusicに非対応です。公開PlayerでMusicを再生するにはv0.4.9以降のPlayerが必要で、再生にはホストの操作（クリックなど）が要ります。\n\n音付き動画にするには、File > Export MediaでInclude audioをオンにします。この設定でScoreに連動した文字の動きも書き出されます。H.264/AACを選べます。ProResはアプリ版で使えます。\n\nSafari 27でH.264の音付き書き出しが「Unsupported AAC access-unit configuration.」で止まる場合は、アプリ版かChromeを使ってください。" }
   ]
 };
 
@@ -41,6 +42,6 @@ export const musicBeatLessonEnglish = {
     { title: "Place the kick and the snare", text: "Double-click the lines for beats 1 and 3 on the C2 row, then beats 2 and 4 on the D2 row. The hi-hat now plays eighth notes while the kick and snare alternate.\n\nDrag a note to move it. To remove it, select it and press Delete." },
     { title: "Play and refine", text: "Press Play to hear the pattern. You can also click a key on the Piano Roll keyboard to hear the individual sound. Click Velocity to show the bars that control how hard each note hits.\n\nIn the finished project, the hi-hats on the beat have a velocity of 100 and the offbeats have a velocity of 80. Lower the bars for hats 2, 4, 6 and 8 and listen to the difference. Only hi-hats fall on those offbeats, so the bars are easy to select." },
     { title: "Animate the text on the Visual layer", text: "In Editor v0.4.7 or later, select the Title HTML Clip on the Visual layer and replace its JavaScript with the code below. Register `onNote()` at the top level of the JavaScript, outside `setup()` and `onFrame()`.\n\nThe kick enlarges “MAKE SOME NOISE.”, the snare makes it jump and turn pink, and the hi-hat adds a small pulse. Higher velocity produces more movement, and the motion settles within 0.18 seconds of each note’s start.\n\nThe code reads notes beginning in the frame (`onsets`) and notes active at its start (`active`). Both come from the Score. Press Play to see the movement, then seek on the Timeline to inspect individual frames.", code: beatVisualCode },
-    { title: "Save and export", text: "Choose File > Save As. Projects with Music save as V6. Opening them requires Editor v0.4.3 or later, and the title animation requires v0.4.7 or later. The public Player and Embedded V2 export do not support Music.\n\nFor a video with sound, enable Include audio in File > Export Media. This setting also exports the title’s reaction to the Score. Choose H.264/AAC, or use the desktop app for ProRes.\n\nIf H.264 export with audio stops with “Unsupported AAC access-unit configuration.” in Safari 27, use the desktop app or Chrome." }
+    { title: "Save and export", text: "Choose File > Save As. Projects with Music save as V6. Opening them requires Editor v0.4.3 or later, and the title animation requires v0.4.7 or later. Embedded V2 export does not support Music. Playing Music in the public Player needs a Player of v0.4.9 or later and a gesture such as a click from the host.\n\nFor a video with sound, enable Include audio in File > Export Media. This setting also exports the title’s reaction to the Score. Choose H.264/AAC, or use the desktop app for ProRes.\n\nIf H.264 export with audio stops with “Unsupported AAC access-unit configuration.” in Safari 27, use the desktop app or Chrome." }
   ]
 };

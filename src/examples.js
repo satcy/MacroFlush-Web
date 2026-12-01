@@ -21,7 +21,7 @@ export const editorProjects = [
   { id: "perlin-mesh-start", projectUrl: new URL("../projects/tutorials/perlin-mesh/start.json", import.meta.url).href },
   { id: "perlin-mesh-complete", title: "Perlin Surface", category: "3D", projectUrl: new URL("../projects/tutorials/perlin-mesh/complete.json", import.meta.url).href, description: "3D Perlin Noise · 4 s" },
   { id: "music-beat-start", projectUrl: new URL("../projects/tutorials/music-beat/start.json", import.meta.url).href },
-  { id: "music-beat-complete", projectUrl: new URL("../projects/tutorials/music-beat/complete.json", import.meta.url).href },
+  { id: "music-beat-complete", title: "8 Beat", category: "Music", description: "Note Kit · 120 BPM · 2 s", music: true, projectUrl: new URL("../projects/tutorials/music-beat/complete.json", import.meta.url).href },
   { id: "code-3d-start", projectUrl: new URL("../projects/tutorials/code-3d/start.json", import.meta.url).href },
   { id: "code-3d-complete", title: "Centi3D Orbit", category: "3D", projectUrl: new URL("../projects/tutorials/code-3d/complete.json", import.meta.url).href, description: "Box + Sphere · 4 s" },
   { id: "tutorial-3d-start", projectUrl: new URL("../projects/tutorials/timeline-3d/start.json", import.meta.url).href },

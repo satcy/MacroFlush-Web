@@ -222,7 +222,13 @@ dialog.addEventListener("close", () => {
 });
 demoPlay.addEventListener("click", () => { demoPlaying = !demoPlaying; updateDemoPlay(); if (!demoPlaying) dialogPreview?.pauseMedia(); requestFrame(); });
 document.querySelector("#demo-reset").addEventListener("click", () => {
-  demoTime = 0; dialogPreview?.destroy(); dialogPreview = null;
+  demoTime = 0;
+  if (selected?.music && dialogPreview?.initialized && !dialogPreview.failed) {
+    dialogPreview.requestRender();
+    requestFrame();
+    return;
+  }
+  dialogPreview?.destroy(); dialogPreview = null;
   statusFor(dialogCanvas)("loading", t("Projectを読み込み中…"));
   if (selected) void mountDialog(++generation, selected);
 });
@@ -231,8 +237,22 @@ demoSeek.addEventListener("input", () => {
   demoPlaying = false; demoTime = Number(demoSeek.value) / (dialogPreview?.composition?.fps || 60);
   updateDemoPlay(); dialogPreview?.requestRender(); dialogPreview?.pauseMedia();
 });
-audioButton.addEventListener("click", () => {
+audioButton.addEventListener("click", event => {
   const enabled = audioButton.getAttribute("aria-pressed") !== "true";
+  if (enabled && selected?.music) {
+    const activation = dialogPreview?.activateAudio(event);
+    if (!activation?.ok) {
+      toast(t(!activation || activation.reason === "not-ready" ? "音声を準備中です。少し待ってからもう一度押してください。" : "音声を開始できませんでした。"));
+      return;
+    }
+    demoPlaying = true;
+    if (Number(speed.value) === 0) {
+      speed.value = "1";
+      document.querySelector("#speed-output").textContent = "1.0×";
+    }
+    updateDemoPlay();
+    requestFrame();
+  }
   audioButton.setAttribute("aria-pressed", String(enabled)); audioButton.textContent = enabled ? "Sound on" : "Sound off";
   dialogPreview?.setMuted(!enabled);
 });
@@ -258,7 +278,7 @@ function frame(now) {
     if (dialog.open && selected) {
       const playing = demoPlaying && Number(speed.value) > 0;
       if (playing) demoTime += delta * Number(speed.value);
-      dialogPreview?.tick(demoTime, playing, now);
+      dialogPreview?.tick(demoTime, playing, now, Number(speed.value));
       if (dialogPreview?.composition) {
         const composition = dialogPreview.composition;
         const frame = updateProgress(demoSeek, demoTime, composition.fps, composition.durationFrames);

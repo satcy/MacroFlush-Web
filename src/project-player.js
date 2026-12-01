@@ -130,7 +130,7 @@ export class ProjectPreview {
     this.abort.abort(); this.releaseBlobs();
   }
 
-  tick(time, playing, now) {
+  tick(time, playing, now, rate = 1) {
     if (!this.initialized || this.destroyed || this.failed) return;
     if (now - this.lastTick < 1000 / this.tickFps) return;
     if (!playing && this.hasFrame && this.lastTime !== time && !this.dirty) this.requestRender();
@@ -158,7 +158,8 @@ export class ProjectPreview {
         // edit first samples a baseline, even when the transport is playing.
         const inputDelivery = playing && !this.dirty ? "playback" : "sample-only";
         if (playing) { this.dirty = false; this.pendingCapture = null; }
-        this.player.tick(frameAtTime(time, this.composition.fps, this.composition.durationFrames), { inputDelivery });
+        const options = this.example.music ? { inputDelivery, transport: { rate } } : { inputDelivery };
+        this.player.tick(frameAtTime(time, this.composition.fps, this.composition.durationFrames), options);
       }
     }
     catch (error) { this.fail(error); }
@@ -182,7 +183,14 @@ export class ProjectPreview {
   }
   pauseHostMedia() { this.host.querySelectorAll("audio,video").forEach(media => { if (!media.paused) media.pause(); }); }
   pauseMedia() { this.setPlaying(false); }
-  setMuted(muted) { this.muted = muted; this.host.querySelectorAll("audio,video").forEach(media => { media.muted = muted; }); }
+  activateAudio(event) {
+    return this.player?.activateAudio?.(event) ?? { ok: false, reason: "not-ready" };
+  }
+  setMuted(muted) {
+    this.muted = muted;
+    this.player?.setMusicMuted?.(muted);
+    this.host.querySelectorAll("audio,video").forEach(media => { media.muted = muted; });
+  }
   releaseBlobs() { this.blobUrls.forEach(url => URL.revokeObjectURL(url)); this.blobUrls = []; }
   destroy() {
     if (this.destroyed) return;

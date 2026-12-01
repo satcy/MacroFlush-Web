@@ -1,6 +1,8 @@
 import { advancedUI } from "./advanced-projects.js";
 import { workshopUI } from "./workshop-projects.js";
 export const englishUI = {
+  "音声を準備中です。少し待ってからもう一度押してください。": "Audio is still loading. Try again in a moment.",
+  "音声を開始できませんでした。": "Could not start audio.",
   ...workshopUI,
   ...advancedUI,
   "記事一覧": "All tutorials",
@@ -138,9 +140,9 @@ export const englishUI = {
   "書き出し・連携": "Export & integration",
   "目次を開く": "Open contents",
   "目次を閉じる": "Close contents",
-  "MacroFlush 0.4.7の": "An introductory reference",
+  "MacroFlush 0.4.10の": "An introductory reference",
   "アプリドキュメントに基づく": "based on the app documentation",
-  "入門リファレンス。": "for MacroFlush 0.4.7.",
+  "入門リファレンス。": "for MacroFlush 0.4.10.",
   "完全なドキュメント": "Full documentation",
   "Centiの例は": "Use the Centi examples after configuring",
   "と": "and",

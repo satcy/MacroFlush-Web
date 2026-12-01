@@ -28,7 +28,7 @@ export function editionOverview({ compact = false } = {}) {
     ["OSCの送受信・記録", "非対応", "非対応", "対応"],
     ["LLMアシスタント", "非対応", "非対応", "対応"],
     ["ステム分離", "非対応", "非対応", "対応"],
-    ["Music（Instrument・Score・Piano Rollの制作と再生）", "対応", "非対応", "対応"],
+    ["Music（Instrument・Score・Piano Rollの制作と再生）", "対応", "再生のみ", "対応"],
     ["MusicのMIDI（Import MIDI・MIDI入力・録音）", "対応", "非対応", "対応"]
   ];
   const table = `<div class="reference-table-wrap"><table class="edition-table"><caption>機能と対応環境</caption><thead><tr><th scope="col">機能</th><th scope="col">ブラウザEditor</th><th scope="col">Player</th><th scope="col">アプリ版</th></tr></thead><tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map(value => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;

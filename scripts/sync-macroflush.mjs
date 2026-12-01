@@ -1,10 +1,12 @@
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { examples } from "../src/examples.js";
 
 const appRoot = resolve(process.env.MACROFLUSH_ROOT || "../MacroFlush");
 const playerDir = resolve(appRoot, "dist/player");
+// Replace the snapshot so chunks renamed by a newer build do not linger.
+await rm("vendor/player", { recursive: true, force: true });
 await mkdir("vendor/player", { recursive: true });
 await cp(playerDir, "vendor/player", { recursive: true, filter: path => !path.endsWith(".DS_Store") });
 const original = await readFile(resolve(appRoot, "src/sample/sampleProject.json"));

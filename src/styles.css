@@ -403,6 +403,8 @@ body[data-page=online-editor] main{width:100vw;height:100dvh;overflow-x:auto;ove
 
 .api-prose h4 {
   margin: 20px 0 4px;
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid var(--cyan);
   color: #d8e2ee;
   font-size: 14px;
   font-weight: 600;
