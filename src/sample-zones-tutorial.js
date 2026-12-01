@@ -18,6 +18,7 @@ export const sampleZonesLesson = {
   completedProject: "/online-editor/?example=sample-zones-complete",
   startDownload: `${path}/start.json`,
   download: `${path}/complete.json`,
+  previewProject: "sample-zones-complete",
   referenceUrl: "/reference/#music-sample",
   referenceLabel: "Sample Instrument Reference",
   steps: [
@@ -27,7 +28,7 @@ export const sampleZonesLesson = {
     },
     {
       title: "同じScoreを2つの音色で弾けるようにする",
-      text: "ProjectでTriangle & Reedを選びます。開始用はLow Triangle.wavだけを使うGateのInstrumentです。Playを押すと、170 BPM、4/4で4小節のフレーズを聴けます。Fマイナーの低音リフに高音のメロディーが応え、後半で2つが重なります。この段階では、全ノートを同じWAVのピッチを変えて鳴らします。\n\nここからTriangle & Reedの設定だけを変えます。TimelineのInstrument ClipとScoreはそのまま使えます。"
+      text: "ProjectでTriangle & Reedを選びます。開始用はLow Triangle.wavだけを使うGateのInstrumentです。Playを押すと、170 BPM、4/4で4小節のフレーズを聴けます。Fマイナーの低音リフに高音の和音が応え、後半で2つが重なります。この段階では、全ノートを同じWAVのピッチを変えて鳴らします。\n\nここからTriangle & Reedの設定だけを変えます。TimelineのInstrument ClipとScoreはそのまま使えます。"
     },
     {
       title: "Zoneで低音と高音を分ける",
@@ -64,7 +65,7 @@ export const sampleZonesLessonEnglish = {
     },
     {
       title: "Play the same Score with two sounds",
-      text: "Select Triangle & Reed in Project. In the starter it is a Gate Instrument using only Low Triangle.wav. Press Play to hear the four-bar phrase in 4/4 at 170 BPM. A high melody answers the low F-minor riff, then the two parts overlap. At this point all notes use pitch-shifted versions of the same WAV.\n\nYou will edit Triangle & Reed while keeping the existing Instrument Clip and Score."
+      text: "Select Triangle & Reed in Project. In the starter it is a Gate Instrument using only Low Triangle.wav. Press Play to hear the four-bar phrase in 4/4 at 170 BPM. High chords answer the low F-minor riff, then the two parts overlap. At this point all notes use pitch-shifted versions of the same WAV.\n\nYou will edit Triangle & Reed while keeping the existing Instrument Clip and Score."
     },
     {
       title: "Split the keyboard into low and high Zones",

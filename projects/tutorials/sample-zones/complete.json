@@ -277,11 +277,39 @@
           "velocity": 88
         },
         {
+          "id": "phrase-5-harmony-1",
+          "start": 3840,
+          "duration": 1440,
+          "pitch": 68,
+          "velocity": 46
+        },
+        {
+          "id": "phrase-5-harmony-2",
+          "start": 3840,
+          "duration": 1440,
+          "pitch": 72,
+          "velocity": 59
+        },
+        {
           "id": "phrase-5",
           "start": 3840,
           "duration": 1440,
           "pitch": 77,
           "velocity": 105
+        },
+        {
+          "id": "phrase-6-harmony-1",
+          "start": 5520,
+          "duration": 360,
+          "pitch": 67,
+          "velocity": 37
+        },
+        {
+          "id": "phrase-6-harmony-2",
+          "start": 5520,
+          "duration": 360,
+          "pitch": 70,
+          "velocity": 46
         },
         {
           "id": "phrase-6",
@@ -291,6 +319,20 @@
           "velocity": 83
         },
         {
+          "id": "phrase-7-harmony-1",
+          "start": 6000,
+          "duration": 480,
+          "pitch": 65,
+          "velocity": 41
+        },
+        {
+          "id": "phrase-7-harmony-2",
+          "start": 6000,
+          "duration": 480,
+          "pitch": 68,
+          "velocity": 53
+        },
+        {
           "id": "phrase-7",
           "start": 6000,
           "duration": 480,
@@ -298,11 +340,39 @@
           "velocity": 94
         },
         {
+          "id": "phrase-8-harmony-1",
+          "start": 6720,
+          "duration": 480,
+          "pitch": 60,
+          "velocity": 40
+        },
+        {
+          "id": "phrase-8-harmony-2",
+          "start": 6720,
+          "duration": 480,
+          "pitch": 65,
+          "velocity": 51
+        },
+        {
           "id": "phrase-8",
           "start": 6720,
           "duration": 480,
           "pitch": 68,
           "velocity": 91
+        },
+        {
+          "id": "phrase-9-harmony-1",
+          "start": 7440,
+          "duration": 240,
+          "pitch": 61,
+          "velocity": 33
+        },
+        {
+          "id": "phrase-9-harmony-2",
+          "start": 7440,
+          "duration": 240,
+          "pitch": 65,
+          "velocity": 42
         },
         {
           "id": "phrase-9",
@@ -319,6 +389,20 @@
           "velocity": 98
         },
         {
+          "id": "phrase-11-harmony-1",
+          "start": 7920,
+          "duration": 480,
+          "pitch": 65,
+          "velocity": 42
+        },
+        {
+          "id": "phrase-11-harmony-2",
+          "start": 7920,
+          "duration": 480,
+          "pitch": 68,
+          "velocity": 53
+        },
+        {
           "id": "phrase-11",
           "start": 7920,
           "duration": 480,
@@ -326,11 +410,39 @@
           "velocity": 95
         },
         {
+          "id": "phrase-12-harmony-1",
+          "start": 8640,
+          "duration": 480,
+          "pitch": 67,
+          "velocity": 39
+        },
+        {
+          "id": "phrase-12-harmony-2",
+          "start": 8640,
+          "duration": 480,
+          "pitch": 70,
+          "velocity": 50
+        },
+        {
           "id": "phrase-12",
           "start": 8640,
           "duration": 480,
           "pitch": 75,
           "velocity": 89
+        },
+        {
+          "id": "phrase-13-harmony-1",
+          "start": 9360,
+          "duration": 840,
+          "pitch": 68,
+          "velocity": 49
+        },
+        {
+          "id": "phrase-13-harmony-2",
+          "start": 9360,
+          "duration": 840,
+          "pitch": 72,
+          "velocity": 62
         },
         {
           "id": "phrase-13",
@@ -354,6 +466,20 @@
           "velocity": 90
         },
         {
+          "id": "phrase-16-harmony-1",
+          "start": 11040,
+          "duration": 360,
+          "pitch": 65,
+          "velocity": 37
+        },
+        {
+          "id": "phrase-16-harmony-2",
+          "start": 11040,
+          "duration": 360,
+          "pitch": 68,
+          "velocity": 47
+        },
+        {
           "id": "phrase-16",
           "start": 11040,
           "duration": 360,
@@ -368,6 +494,20 @@
           "velocity": 101
         },
         {
+          "id": "phrase-18-harmony-1",
+          "start": 11520,
+          "duration": 420,
+          "pitch": 70,
+          "velocity": 46
+        },
+        {
+          "id": "phrase-18-harmony-2",
+          "start": 11520,
+          "duration": 420,
+          "pitch": 76,
+          "velocity": 59
+        },
+        {
           "id": "phrase-18",
           "start": 11520,
           "duration": 420,
@@ -375,11 +515,39 @@
           "velocity": 105
         },
         {
+          "id": "phrase-19-harmony-1",
+          "start": 12240,
+          "duration": 420,
+          "pitch": 68,
+          "velocity": 42
+        },
+        {
+          "id": "phrase-19-harmony-2",
+          "start": 12240,
+          "duration": 420,
+          "pitch": 72,
+          "velocity": 53
+        },
+        {
           "id": "phrase-19",
           "start": 12240,
           "duration": 420,
           "pitch": 77,
           "velocity": 95
+        },
+        {
+          "id": "phrase-20-harmony-1",
+          "start": 12960,
+          "duration": 600,
+          "pitch": 65,
+          "velocity": 42
+        },
+        {
+          "id": "phrase-20-harmony-2",
+          "start": 12960,
+          "duration": 600,
+          "pitch": 68,
+          "velocity": 54
         },
         {
           "id": "phrase-20",
@@ -396,6 +564,20 @@
           "velocity": 89
         },
         {
+          "id": "phrase-22-harmony-1",
+          "start": 13920,
+          "duration": 720,
+          "pitch": 60,
+          "velocity": 40
+        },
+        {
+          "id": "phrase-22-harmony-2",
+          "start": 13920,
+          "duration": 720,
+          "pitch": 65,
+          "velocity": 51
+        },
+        {
           "id": "phrase-22",
           "start": 13920,
           "duration": 720,
@@ -403,11 +585,39 @@
           "velocity": 91
         },
         {
+          "id": "phrase-23-harmony-1",
+          "start": 14880,
+          "duration": 240,
+          "pitch": 67,
+          "velocity": 38
+        },
+        {
+          "id": "phrase-23-harmony-2",
+          "start": 14880,
+          "duration": 240,
+          "pitch": 70,
+          "velocity": 49
+        },
+        {
           "id": "phrase-23",
           "start": 14880,
           "duration": 240,
           "pitch": 75,
           "velocity": 87
+        },
+        {
+          "id": "phrase-resolution-harmony-1",
+          "start": 15120,
+          "duration": 240,
+          "pitch": 68,
+          "velocity": 42
+        },
+        {
+          "id": "phrase-resolution-harmony-2",
+          "start": 15120,
+          "duration": 240,
+          "pitch": 72,
+          "velocity": 54
         },
         {
           "id": "phrase-resolution",
