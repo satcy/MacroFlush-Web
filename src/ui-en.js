@@ -2,6 +2,7 @@ import { advancedUI } from "./advanced-projects.js";
 import { workshopUI } from "./workshop-projects.js";
 export const englishUI = {
   "音声を準備中です。少し待ってからもう一度押してください。": "Audio is still loading. Try again in a moment.",
+  "プレビュー音声": "Preview audio",
   "音声を開始できませんでした。": "Could not start audio.",
   ...workshopUI,
   ...advancedUI,

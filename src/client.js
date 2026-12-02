@@ -193,7 +193,7 @@ function openDemo(id) {
   dialogPreview?.destroy(); dialogPreview = null;
   selected = example; demoTime = 0; demoPlaying = !reduceMotion.matches; speed.value = "1";
   sources = []; sourceClip.replaceChildren(); sourceTab.value = "js";
-  audioButton.setAttribute("aria-pressed", "false"); audioButton.textContent = "Sound off";
+  audioButton.setAttribute("aria-pressed", "false");
   document.querySelector("#demo-code").textContent = "";
   document.querySelector("#speed-output").textContent = "1.0×";
   document.querySelector("#demo-title").textContent = selected.title;
@@ -253,7 +253,7 @@ audioButton.addEventListener("click", event => {
     updateDemoPlay();
     requestFrame();
   }
-  audioButton.setAttribute("aria-pressed", String(enabled)); audioButton.textContent = enabled ? "Sound on" : "Sound off";
+  audioButton.setAttribute("aria-pressed", String(enabled));
   dialogPreview?.setMuted(!enabled);
 });
 
