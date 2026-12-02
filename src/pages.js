@@ -58,10 +58,16 @@ function top({ lessons }) {
 }
 function about() {
   return `${heading("01", "About", "Webの表現力を、映像制作のワークスペースへ。")}
-  <section class="about-intro"><h2>Pages as clips.<br><em>Time as a canvas.</em></h2><div><p>MacroFlushは、HTML / CSS / JavaScriptで書かれたページをライブな「Clip」として扱う、プログラマブルなモーショングラフィックス環境です。</p><p>各Clipは独立したWebドキュメント。マスタータイムラインの上で合成、アニメーション、制御することで、コードからひとつの映像を組み立てます。</p></div></section>
+  <section class="about-intro"><h2>Pages as clips.<br><em>Time as a canvas.</em></h2><div><p>MacroFlushは、HTML / CSS / JavaScriptで書かれたページをライブな「Clip」として扱う、プログラマブルなモーショングラフィックス環境です。</p><p>HTML Clipは独立したWebドキュメント。マスタータイムラインの上で合成、アニメーション、制御することで、コードからひとつの映像を組み立てます。</p></div></section>
   <figure class="editor-figure"><div class="panel-bar">The MacroFlush workspace</div><img src="/assets/editor.png" width="2016" height="1232" alt="MacroFlushエディタのワークスペース"><figcaption>コードとビジュアルを見ながら、TimelineとInspectorで動きを調整。</figcaption></figure>
-  <section class="section">${sectionTitle("01", "How it works")}<div class="feature-rows"><article><span class="section-index">01 / WRITE</span><h3>ライブなClipを書く</h3><p>HTML、CSS、JavaScriptで表現をつくります。Canvas2DのCentiヘルパーや、ライブラリを使った表現にも対応します。</p></article><article><span class="section-index">02 / COMPOSE</span><h3>レイヤーで組み立てる</h3><p>ClipやメディアをTimelineへ配置。変形、透明度、ブレンド、マスクを使ってコンポジションを構成します。</p></article><article><span class="section-index">03 / ANIMATE</span><h3>時間から動きをつくる</h3><p>onFrame()が受け取る時間で描画し、公開パラメータをキーフレームでアニメーション。CurveとCueで進行を調整します。</p></article><article><span class="section-index">04 / OUTPUT</span><h3>映像やWebへ出力する</h3><p>ブラウザ版Editorとアプリ版からPNG連番とH.264動画を、アプリ版からはProResも書き出し。スタンドアロンPlayerをWebページへ組み込むこともできます。</p></article></div></section>
-  ${editionOverview()}<section class="section about-bottom"><div><p class="eyebrow">THE HOST OWNS TIME</p><h2>時間は、ひとつ。</h2><p>Clipは独自のループを持たず、ホストからフレームを受け取ります。時間から状態を計算するコードなら、再生だけでなく、シークやフレーム単位の制作にも扱いやすくなります。</p></div>${codeBlock('onFrame(({ time, frame, compTime }) => {\n  // Clipの時間から、今のかたちを計算\n  mesh.rotation.y = time * clip.speed;\n});')}</section><div class="page-callout"><span>使い方とAPIを、もう少し詳しく。</span>${link("/reference/", "Referenceを開く")}${repositoryLink("", "Source on GitHub")}</div>`;
+  <section class="section">${sectionTitle("01", "How it works")}<div class="feature-rows">
+    <article><span class="section-index">01 / WRITE</span><h3>ライブなClipを書く</h3><p>HTML、CSS、JavaScriptで表現をつくります。Canvas2DのCentiヘルパーや、ライブラリを使った表現にも対応します。</p></article>
+    <article><span class="section-index">02 / COMPOSE</span><h3>レイヤーで組み立てる</h3><p>ClipやメディアをTimelineへ配置。変形、透明度、ブレンド、マスク、Shader Effectで映像を重ねます。カメラ、ライト、モデルをTimelineに配置して3Dシーンを組み立て、3DアセットのScriptで動きを加えられます。</p></article>
+    <article><span class="section-index">03 / ANIMATE</span><h3>時間から動きをつくる</h3><p>onFrame()が受け取る時間で描画し、公開パラメータをキーフレームでアニメーション。CurveとCueで進行を調整します。Feedbackに記録したポインター操作を再生して、描画に使うこともできます。</p></article>
+    <article><span class="section-index">04 / MUSIC</span><h3>音楽を組み立てる</h3><p>Music LayerにInstrument Clipを置き、Piano RollでScoreのノートを打ち込みます。合成音源やWAVのSample Instrumentを使い、Zoneで音程とベロシティに応じてサンプルを切り替えられます。HTML ClipのonNote()で、Scoreに合わせて映像も動かせます。</p></article>
+    <article><span class="section-index">05 / OUTPUT</span><h3>映像やWebへ出力する</h3><p>ブラウザ版Editorとアプリ版からPNG連番とH.264動画を、アプリ版からはProResも書き出し。動画にはInclude audioで音楽を含められます。Webページに組み込んだPlayerでも音楽を再生できます（0.4.9以降。Zoneとループは0.4.10以降）。</p></article>
+  </div></section>
+  ${editionOverview()}<section class="section about-bottom"><div><p class="eyebrow">THE HOST OWNS TIME</p><h2>時間は、ひとつ。</h2><p>HTML Clipはホストからフレームを受け取ります。時間から状態を計算するコードなら、再生だけでなく、シークやフレーム単位の制作にも扱いやすくなります。</p></div>${codeBlock('onFrame(({ time, frame, compTime }) => {\n  // Clipの時間から、今のかたちを計算\n  mesh.rotation.y = time * clip.speed;\n});')}</section><div class="page-callout"><span>使い方とAPIを、もう少し詳しく。</span>${link("/reference/", "Referenceを開く")}${repositoryLink("", "Source on GitHub")}</div>`;
 }
 const referenceNavGroups = [
   ["Clipの基本", ["lifecycle", "parameters", "runtime-objects", "events"]],
