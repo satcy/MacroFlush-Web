@@ -1,3 +1,4 @@
+import { sampleRoundRobinEnglish, sampleReverseEnglish } from "./sample-playback-tutorials.js";
 import { sampleZonesLessonEnglish } from "./sample-zones-tutorial.js";
 import { code3DLessonEnglish } from "./code-3d-tutorial.js";
 import { perlinMeshLessonEnglish } from "./perlin-mesh-tutorial.js";
@@ -118,6 +119,8 @@ export const lessonTranslations = {
   "perlin-mesh": perlinMeshLessonEnglish,
   "music-beat": musicBeatLessonEnglish,
   "sample-zones": sampleZonesLessonEnglish,
+  "sample-round-robin": sampleRoundRobinEnglish,
+  "sample-reverse": sampleReverseEnglish,
   "osc-sequencer": oscSequencerLessonEnglish,
   "command-line-launch": commandLineLessonEnglish,
   "first-clip": {

@@ -112,3 +112,5 @@ GLB商品紹介教材のScene1は `productSceneCode` / `productSceneStarterCode`
 Web埋め込み教材の実ホストは `src/tutorial-player-host.js`、ビルドは `scripts/build-tutorial-kit.mjs` です。`dist/projects/tutorials/embed-player/` に開始／完成HTMLとPlayer一式・ZIPを生成し、生成物はコミットしません。ZIPのPlayerを単独JSに減らさず、依存リソースとライセンスを保持します。時計・progress・Pause/Seek/Reset・非表示タブでの停止・破棄は実ブラウザで確認してください。`npm run check` は `scripts/check-tutorial-kit.mjs` も実行します。
 
 教材コードの性能確認は `scripts/check-tutorial-code.mjs` で、Feedback参照の再利用・名前変更・シーク・軌跡の読み取り回数、文字幅の再計測を検証します。文字幅は固定のsans-serifフォントでtitle変更時だけ計算し、revealのアニメーションは毎フレーム反映します。外部フォントやフォント設定を追加する際は、その変更・読み込み完了時にもレイアウトキャッシュを無効化してください。
+
+MusicのSample Zone応用教材は `src/sample-playback-tutorials.js`（日英本文）と `src/sample-playback-visual.js`（Centi / onNote描画）で管理します。`node scripts/generate-sample-playback-tutorials.mjs` で `projects/tutorials/sample-round-robin/`・`sample-reverse/` の開始用と完成版を再生成します。WAVは自作の合成音で、来歴は各READMEに記載します。Round-robin / Layer教材は同一ScoreでV8とV9を比較し、ハイハット3種を順に、スネア2種を同時に鳴らします。逆再生教材は120 BPMの3拍（1.5秒）でライザーを次の小節頭に合わせ、別のGate Instrumentでシーク時のループ再開を試します。V8の開始用は両ZoneをForward、シーク再開オフ、V10の完成版はノート48だけReverse、Compositionの `sampleSeekMode` は `resume-loop` です。
