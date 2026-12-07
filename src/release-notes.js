@@ -23,6 +23,125 @@ const item = (kind, scope, ja, en) => ({ kind, scope, ja, en });
 
 export const releases = [
   {
+    version: "0.4.15",
+    headline: {
+      ja: "Sample Instrumentに、帯域制限つきの補間（Bandlimited v1）が加わりました。",
+      en: "Sample Instruments can now use band-limited interpolation (Bandlimited v1)."
+    },
+    items: [
+      item("new", "editors",
+        "InspectorでSample Instrument（単独のSampleでも、Zone付きでも）を選ぶと、**Sample interpolation** で **Native**（既定。0.4.14までと同じ）か **Bandlimited v1** を選べます。Bandlimited v1は、ピッチ変更をブラウザの線形補間に任せず、必要なSampleごとにPrepareのときに、32タップのBlackman窓つきsincでピッチ変換したコピーを作り、レート1で鳴らします。実際のステムを最大12半音ずらした測定では、ブラウザの線形補間に対するSNRの中央値が+12.6 dB良くなりました（下げるときは約+25 dB、上げるときは約+10 dBで、大きく上げる音源によっては小さい、または負になります）。",
+        "In the Inspector, a Sample Instrument (a Single Sample or one with Zones) offers **Sample interpolation**: **Native** (the default, exactly as in 0.4.14) or **Bandlimited v1**. Instead of leaving the pitch change to the browser's linear resampling, Bandlimited v1 derives a pitched copy of each needed Sample at Prepare time with a 32-tap Blackman-windowed sinc and plays it at rate 1. On real stems pitched by up to 12 semitones, the signal-to-noise ratio against the browser's linear resampling improved by a median of +12.6 dB (about +25 dB when pitching down, about +10 dB when pitching up, and small or negative for large upward pitches on some material)."),
+      item("new", "editors",
+        "対象は、ピッチが固定でループしないSampleだけです。ループは理由つきで拒否され、デコードしたソースは30秒以下、実効ピッチ（ノート・ルート・cents）は12半音以内、AudioContextは48 kHzである必要があります。Bandlimitedを使うScoreは、コピーがそろうまで再生を始めません（500 ms後に **Preparing** が出て、2秒からPauseで取り消せます）。コピーの準備ができていないライブのノートは、通知つきでスキップされ、遅れて鳴らすことも、Nativeの音に差し替えることもしません。Nativeへ戻す操作・Undo・Instrumentの削除は、ソースが欠けていても効きます。",
+        "It applies to fixed-pitch, non-looping Samples only: a loop is refused with the reason, the decoded source must be 30 seconds or shorter, the effective pitch (note, root and cents) must stay within 12 semitones, and the AudioContext must run at 48 kHz. A Score that uses it waits for the derived copies before playback starts (**Preparing** shows after 500 ms, and Pause cancels the wait from 2 seconds). A live note whose copy is not ready is skipped with a notice, never played late and never replaced by the Native sound. Choosing Native, Undo, or removing the Instrument works even when the source is missing."),
+      item("new", "editors",
+        "Inspectorには状態欄が出て、単独のSampleは使えるMIDI範囲、Zoneは最初に合わないZoneやループ、30秒の上限を示します。有効にするとき、保存済みのScoreに範囲外のノートがある、またはZoneにループや12半音を超える端点がある場合は、理由つきで拒否されます。再生中に設定を変えると現在のフレームで止まり（Undo 1回）、次の **Play** から新しい音になります。MCPには `get_sample_interpolation` と `set_sample_interpolation` が加わりました。",
+        "The Inspector shows a status area: the allowed MIDI range for a Single Sample, the first incompatible Zone or loop for Zones, and the 30-second limit. Enabling is refused, with the reason, when the saved Scores already contain a note outside the range or a Zone has a loop or an endpoint beyond 12 semitones. Changing the setting while playing stops at the current frame (one Undo step), and the next **Play** starts the new audio. MCP adds `get_sample_interpolation` and `set_sample_interpolation`."),
+      item("improved", "editors",
+        "動画書き出しは、範囲（プリロールとキャリーインを含む）のコピーをすべて準備してから描画します。範囲外のノート・ループ・解決できないソース（これは保存ダイアログの前に）・Workerを起動できない・描画レートが48 kHzでない、のどれかなら、Clip・Score・ノートを名指しして描画の前に失敗します。書き出しの音は、EditorとPlayerが予約するPCMと同じです。",
+        "A movie export prepares every derived copy for its range (pre-roll and carry-in included) before rendering. It fails before rendering, naming the Clip, Score and note, for an out-of-range note, a loop, an unresolved source (this one even before the save dialog), a Worker that cannot start, or a render rate that is not 48 kHz. The exported audio equals what the Editor and the Player reserve."),
+      item("new", "player",
+        "公開Playerも、Bandlimited v1のSampleを同じように準備して鳴らします。準備にはWorkerを使うため、ホストのCSPがWorkerを禁じていると、名前つきの通知を出して何も予約しません（同じオリジンと別オリジンのWorkerは確認済みです）。",
+        "The public Player prepares and plays Bandlimited v1 Samples the same way. Preparation uses Workers, so a host CSP that denies Workers shows a named notice and reserves nothing (Workers from the same origin and from another origin were checked)."),
+      item("changed", "editors",
+        "Bandlimited v1を選んだInstrumentを含むプロジェクトは、新しいV11形式で保存されます。Nativeは保存されないので、外すと次の保存はV10以前に戻り、使わないプロジェクトは0.4.14と同じバイト列で保存されます。**0.4.14以前のEditorと0.4.14の公開Playerは、V11を拒否します。** Embedded V2書き出しもできません。",
+        "A project that contains an Instrument which selects Bandlimited v1 is saved in the new V11 format. Native is never stored, so removing it returns the next save to V10 or older, and a project that does not use it is written exactly as in 0.4.14. **Editors up to 0.4.14 and the public Player of 0.4.14 refuse V11.** Export Embedded V2 is not available either.")
+    ],
+    notes: {
+      ja: "聴感での確認は、人による試聴をまだしていません。大きく上げる音に長いカーネルが要るかは未確定です。物理的なMIDI機器と出力デバイス、実際の出力デバイスの切り替え、配布版のアプリ、SafariとWindowsは確認していません。ループするSample・Zone単位の補間・ノート中のピッチ変更・64タップのカーネル・タイムストレッチは、この版にはありません。",
+      en: "Nobody has listened to the derived audio yet, and whether large upward pitches need a longer kernel is open. A physical MIDI device, a physical output device and a real output-device switch, the packaged app, Safari and Windows were not exercised. Looped Samples, Zone-level interpolation, pitch changes during a note, a 64-tap kernel and time-stretch are not part of this version."
+    }
+  },
+  {
+    version: "0.4.14",
+    headline: {
+      ja: "Zoneを逆向きに鳴らせるようになり、シーク時にループを再開できるようになりました。",
+      en: "Zones can now play in reverse, and looping Samples can resume on a seek."
+    },
+    items: [
+      item("new", "editors",
+        "**Edit Zones** で、各Zoneの **Playback direction**（Forward または Reverse）を選べます。Reverseのゾーンはトリムした範囲を逆向きに鳴らし、Gateのループとクロスフェードも逆向きになります。順方向と逆方向のZoneは、同じRound-robinやLayerのグループに入れられます。逆向きの音声はPrepareのときに1回だけ作られ（ループのクロスフェードがないZoneは、ソースの逆向きコピーを1つ共有します）、メモリ予算に数えられます。Editor・公開Player・動画書き出しは同じ音を出し、順方向のZoneは0.4.13とビット単位で同じです。MCPには `get_sample_zones` と `set_sample_zone_direction` が加わりました。",
+        "In **Edit Zones**, every Zone has a **Playback direction** (Forward or Reverse). A reversed Zone plays its trimmed range backwards, including its Gate loop and crossfade, and reversed and forward Zones can share one round-robin or layer group. The reversed audio is derived once at Prepare (a Zone without a loop crossfade shares one reversed copy of its source) and counts against the memory budget. The Editor, the public Player and movie export play the same audio, and forward Zones are bit-identical to 0.4.13. MCP adds `get_sample_zones` and `set_sample_zone_direction`."),
+      item("new", "editors",
+        "Composition settingsの **Resume Sample loops on seek**（既定はオフ）をオンにすると、すでに1×で再生しているときの明示的なシーク（ルーラーの操作、矢印キー、公開Playerの `seek: true` のtick）で、新しい位置で鳴っているはずだった準備済みのGateループのSampleを、ループの位相から5 msのフェードインで復元します。Cueジャンプ・ループの折り返し・一時停止からの再開・速度変更・停止中のスクラブには効きません。準備できていない・履歴が大きすぎる・声の予算が埋まっているときは、そのノートだけ無音のまま通知され、通常のノートが優先されます。動画書き出しには影響しません。",
+        "In the Composition settings, **Resume Sample loops on seek** (off by default), when on, makes an explicit seek (ruler release or click, arrow keys, the public Player's `seek: true` tick) while already playing at 1x restore the prepared Gate-loop Samples that were sounding at the new position, at their loop phase with a 5 ms fade-in. It does not apply to Cue jumps, loop wraps, resuming from pause, speed changes or scrubbing while stopped. If a note is not prepared, the history is too large or the voice budget is full, only that note stays silent with a notice, and normal notes keep priority. Movie export is not affected."),
+      item("changed", "editors",
+        "Reverseの Zone、または **Resume Sample loops on seek** をオンにしたプロジェクトは、新しいV10形式で保存されます。外すと次の保存はV9以前に戻り、使わないプロジェクトは0.4.13と同じバイト列で保存されます。**0.4.13以前のEditorと0.4.13の公開Playerは、V10を拒否します。** Embedded V2書き出しもできません。公開Player（0.4.14）はV10を再生します。",
+        "A project with a reversed Zone, or with **Resume Sample loops on seek** on, is saved in the new V10 format. Removing them returns the next save to V9 or older, and a project without them is written exactly as in 0.4.13. **Editors up to 0.4.13 and the public Player of 0.4.13 refuse V10.** Export Embedded V2 is not available either. The public Player of 0.4.14 plays V10.")
+    ],
+    notes: {
+      ja: "聴感・物理的なMIDI機器と出力デバイス・SafariとWindows・Developer IDの署名と公証・Intel Macは確認していません。パッケージ版のEditorで、Cueを編集した後の1回の実行で、ループの折り返しの直後に古い声のPCMが残っていたことがありました（最終の実行では期待どおりの位置で無音で、原因は分離していません）。逆向きZoneの `eof` トリムは、デコーダーが切り上げた長さを返すとき最後の1フレームを落とすことがあります（1フレーム未満）。",
+      en: "Listening, physical MIDI and output devices, Safari and Windows, Developer ID signing, notarization and an Intel Mac were not exercised. In one intermediate packaged-Editor run after editing a Cue, the old voice's PCM was still present just after the expected loop wrap (the final run was silent at the expected position, and the cause was not isolated). A reversed Zone's `eof` trim can drop the last decoded frame when a decoder returns a ceiling length (under one frame)."
+    }
+  },
+  {
+    version: "0.4.13",
+    headline: {
+      ja: "MIDI録音の最初のノートが欠けないようになりました。",
+      en: "The first notes of a MIDI recording are no longer dropped."
+    },
+    items: [
+      item("fixed", "editors",
+        "Rec（停止中から）が「recording」を表示したあと、出力クロックに対応づけた録音の開始より少し前だったため、その間に弾いたノートが「早すぎる」として捨てられ、テイクが空になることがありました（シミュレーションの80テイクのうち57で、ノートが0件）。録音は、出力クロックの境界まで開始を待ってからテイクを作りMIDIの購読を始めるので、ボタンの表示と録音されるものが一致します。待っている間のMIDIポートやチャンネルの変更は取り消しとして扱われ、AudioContextが待機中に止まると取り消されます。**Reduced timing**（出力タイムスタンプなし）では、丸められた `currentTime` が録音の開始サンプルより小さく読み直されてノートを落としていたので（20回のうち17回）、256サンプルまでの補正を受け付けます。修正後のシミュレーションでは、空のテイクは80回中0回（Patch・Sample・Zone・グループのInstrument、2声同時の20回も）、Reduced timingでも20回中0回でした。",
+        "After a stopped **Rec** showed \"recording\", the Take could start slightly before the output-clock-mapped start, so notes played in that window were rejected as early and the Take could come out empty (57 of 80 simulated takes had zero notes). Recording now holds its start until the output clock boundary and only then creates the Take and subscribes to MIDI, so what the button shows and what is recorded agree. Changing the MIDI port or channel while waiting cancels the wait, and an AudioContext suspend during the wait cancels it. With **Reduced timing** (no output timestamp), the quantized `currentTime` could re-read below the start sample of a recording and drop notes (17 of 20 runs), so a back-correction of up to 256 samples is now accepted. After the fix, 0 of 80 simulated takes were empty (Patch, Sample, Zone and group Instruments, and two voices at once 20 of 20), and 0 of 20 with Reduced timing."),
+      item("fixed", "editors",
+        "ライブで鳴らすレイヤーのZone（V9）は、アタックの時刻を読んだあとでメンバーのグラフを作っていたため、作っている間に少し止まるとアタックのサンプルに間に合わず、レイヤーごと落ちることがありました。メンバーのグラフ・ソースの確保・出力レーンを先に用意し、時刻の読み取りを最後にして、メンバーは1つの整数サンプルで切り離したまま始め、最後につなぎます。遅れてつなぐことになった場合は、これまでどおり、一部だけが鳴ることはなく全体が見送られます。",
+        "A live layered Zone (V9) built its member graphs after reading the attack-time clock, so a short stall while building could make the layer miss its attack sample and be dropped. The member graphs, source leases and output lane are now prepared first, the clock is read last, members start detached at one integer sample and are connected at the end. A late connect still fails closed with no partial layer.")
+    ],
+    notes: {
+      ja: "保存形式は変わりません（最新はV9のままです）。ライブのノートは128サンプル（約2.7 ms）先に予約されるので、メインスレッドがそれ以上止まるとスキップされます。Scoreは遅れて鳴らさずに見送り、非表示のタブは約1秒に1回しか起きません。先読みを伸ばすことはしていません。物理的なMIDI機器・実機の出力遅延・聴感・SafariとWindowsは確認していません。",
+      en: "The project format is unchanged (V9 is still the newest). A live note is reserved 128 samples (about 2.7 ms) ahead, so a main-thread stall longer than that skips it; a Score skips such notes rather than playing them late, and a hidden tab wakes about once a second. The lookahead was not extended. A physical MIDI device, real device output latency, listening, Safari and Windows were not exercised."
+    }
+  },
+  {
+    version: "0.4.12",
+    headline: {
+      ja: "Zoneのグループ（Round-robinとLayer）が使えるようになりました。",
+      en: "Zones can now be grouped as round-robin or layers."
+    },
+    items: [
+      item("new", "editors",
+        "**Edit Zones** で、同じノート範囲・ベロシティ範囲を持つZoneを**グループ**にできます。**Round-robin**（2〜8個）はノートごとに次のメンバーを鳴らすので、同じ録音の繰り返しになりません。**Layer**（2〜4個）は全メンバーを同じ整数のアタックサンプルで同時に鳴らします（たとえば1つのドラムの弱い録音と強い録音）。Zoneは最大1つのグループに属し、グループは入れ子にできず、メンバーが1つになったグループは解消され、Zoneの合計は32個のままです。パネルには、グループ・モード・作成・追加・削除・並べ替え、グループ全体の範囲、Auditionで次に鳴るZoneと声の数が出ます。",
+        "In **Edit Zones**, Zones that share the same note and velocity range can be put in a **group**. **Round-robin** (2-8 members) plays the next member on each note, so a repeated note does not repeat one recording. **Layer** (2-4 members) plays every member together at the same integer attack sample (for example a soft and a hard recording of one drum). A Zone belongs to at most one group, groups do not nest, a group left with one member dissolves, and the total stays at 32 Zones. The panel shows the group, its mode, create/add/remove/reorder, one range for the whole group, and the next Zone and voice count of an audition."),
+      item("new", "editors",
+        "Scoreでは、保存済みのScoreのノートの中でのグループ内の順位（開始tick、次に既存のノートID順）でZoneが選ばれるので、BPM・Clipの範囲・ほかの配置・ループ・再生や書き出しの範囲・シークの順序に依存しません。Editor・公開Player・動画書き出しは同じZoneを選びます。ライブのノート（鍵盤・MIDI・録音モニター・`instrument().trigger()`・Auditionのキー）は、実際に鳴ったときだけ進むカウンターを使います。Layerは全メンバーを一度に予約するか、1つも予約せず、声は1メンバーにつき1声と数えます。",
+        "In a Score, the Zone is chosen by the note's rank inside its group among the saved Score notes (start tick, then the existing note ID order), so the choice does not depend on BPM, the Clip's in/out, other placements, loops, the playback or export range, or the order of seeks. The Editor, the public Player and movie export choose the same Zones. Live notes (Piano Roll keyboard, MIDI, the recording monitor, `instrument().trigger()`, Inspector audition) use a counter that advances only after a successful reservation. A layer reserves every member at once or none, and each member counts as one voice."),
+      item("changed", "editors",
+        "Zoneのグループを持つSampleを含むプロジェクトは、新しいV9形式で保存されます。グループをすべて外すと、次の保存はV8・V7以前に戻り、グループのないプロジェクトは0.4.11と同じバイト列で保存されます。**0.4.11以前のEditorと0.4.11の公開Playerは、V9を拒否します。** Embedded V2書き出しもできません。",
+        "A project whose Sample Instrument has a Zone group is saved in the new V9 format. Removing every group returns the next save to V8, V7 or older, and a project without groups is written exactly as in 0.4.11. **Editors up to 0.4.11 and the public Player of 0.4.11 refuse V9.** Export Embedded V2 is not available."),
+      item("new", "player",
+        "0.4.12の公開PlayerはV9を開き、Round-robinとLayerのZoneをEditorと同じように鳴らします。Sampleの上限・取得の保護・診断は変わりません。",
+        "The public Player of 0.4.12 opens V9 and plays round-robin and layered Zones the way the Editor does. The Sample limits, fetch guards and diagnostics are unchanged.")
+    ],
+    notes: {
+      ja: "物理的なMIDI機器・実機の出力遅延・聴感・SafariとWindowsは確認していません。まれに起きる説明のつかないPCMの差が残っています（直接の声で1サンプルブロック早く始まった例が1回、ループの折り返しの厳密な比較で3回に1回、V8のPlayerでの途切れが1回で、いずれも原因は未確認です）。",
+      en: "A physical MIDI device, real device output latency, listening, Safari and Windows were not exercised. Unpredicted intermittent PCM differences remain without a known cause (a one-block early onset once in a direct voice, 3 of 1,500 strict loop-wrap comparisons once differing in the Editor, and a V8 Player dropout once)."
+    }
+  },
+  {
+    version: "0.4.11",
+    headline: {
+      ja: "Sample Instrumentを、鍵盤・MIDI・コードから鳴らせるようになりました。",
+      en: "You can now play Sample Instruments from the keyboard, MIDI and code."
+    },
+    items: [
+      item("new", "editors",
+        "Sample Instrument（V7、またはZoneとGateのループを持つV8）は、Scoreだけでなく、Piano Rollの鍵盤・ライブのMIDI入力・MIDI録音のモニター・HTML Clipの `instrument().trigger()` からも鳴ります。ダウンロードもデコードもオーディオエンジンの起動も、勝手には始まりません。選んだInstrumentのZoneは、信頼できる操作（Piano Rollの鍵盤の隣の **Prepare** ボタン。`ready/total` の個数が出ます。MIDIの **Connect**、**Rec**、Clipのライブ発音の許可）から準備されます。Zoneが準備できていない・割り当てがない・間に合わないノートは、数えてスキップし、遅れて鳴らしたり別のZoneに移したりしません。",
+        "A Sample Instrument (V7, or V8 with Zones and Gate loops) now sounds from the Piano Roll keyboard, live MIDI input, the MIDI-recording monitor and an HTML Clip's `instrument().trigger()`, not only from a Score. Nothing starts a download, a decode or the audio engine by itself. The Zones of the chosen Instrument are prepared from a trusted action: the **Prepare** button next to the Piano Roll keyboard (it shows the `ready/total` count), MIDI **Connect**, **Rec**, or allowing the Clip's live sound. A note whose Zone is not prepared, covered or in time is counted and skipped, never played late or moved to another Zone."),
+      item("new", "editors",
+        "ライブのノートは128サンプル（約2.7 ms）先に予約されます（Patchは約5.3 msのままです）。**One-shot** はノートオフを無視し、**Gate** は鍵を押している間ループを保ち、ノートオフでリリースします（ノートオフが来ないループ中のGateは、警告を出して60秒で止まります）。再生速度が1/16〜16の外のノートは、Instrument・Zone・ノート・速度を名指しして報告されます。ライブの8声はPatchのノートと共有で、Scoreが優先されます（Scoreの32声は奪われません）。",
+        "A live note is scheduled 128 samples (about 2.7 ms) ahead (Patch Instruments keep about 5.3 ms). **One-shot** ignores Note Off; **Gate** keeps its loop while the key is held and releases on Note Off (a looping Gate that never gets a Note Off stops after 60 seconds with a warning). A rate outside 1/16-16 names the Instrument, Zone, note and rate. The eight live voices are shared with Patch notes, and a Score keeps priority (the Score's 32 voices are never taken)."),
+      item("improved", "editors",
+        "`instrument().trigger()` の権限と制約（セッションだけの許可、同期の1× `onFrame()`、Clipに音のURL・PCM・デバイスを渡さない）は0.4.7のままです。SampleのClipごとの失敗は、固定の行（Invalid route、No matching Zone、Sample unprepared、Sample error、直近の理由）で表示され、取り消された許可で鳴っているノートは5 msでフェードアウトします。動画書き出しはScoreだけを書き、警告を出します。MCPは権限を与えることも、ノートを鳴らすこともできません。",
+        "The rules of `instrument().trigger()` (a per-placement, session-only permission, a synchronous 1x `onFrame`, and no sound URL, PCM or device reaching the Clip) are unchanged from 0.4.7. A Clip's Sample failures are shown in fixed rows (Invalid route, No matching Zone, Sample unprepared, Sample error, latest reason), and a note sounding under a revoked permission fades out over 5 ms. A movie export still writes the Score only, with the warning. MCP cannot grant a trigger or play a note.")
+    ],
+    notes: {
+      ja: "物理的なMIDI機器・実機の出力遅延・聴感は確認していません（遅延などの数字は、ヘッドレスChromeでの疑似入力によるものです）。Scoreの8つのリリース中の声が埋まっているときにループするライブSampleがどうなるか、長い名前の32個のZoneが新しい通知でどう表示されるかは、試していません。SafariとWindows、Developer IDの署名と公証、Intel Macも確認していません。Zoneのグループ（V9）は後の版です。",
+      en: "A physical MIDI device, real device output latency and listening were not measured (the numbers come from simulated inputs in headless Chrome). How a looping live Sample behaves while the Score's 8 retiring voices are busy was not tested, and 32 Zones with long names were not rendered in the new notices. Safari, Windows, Developer ID signing, notarization and an Intel Mac were not exercised. Round-robin and layered Zones (V9) come in a later version."
+    }
+  },
+  {
     version: "0.4.10",
     headline: {
       ja: "Sample Instrumentに、複数のZoneとGateのループが加わりました。",
