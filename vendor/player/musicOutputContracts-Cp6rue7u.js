@@ -287,8 +287,8 @@ function Me(e, t) {
 	let a = (t - r.frame) / (i.frame - r.frame), o = r.easing === "linear" ? a : C(r.easing, a, r.bezier);
 	return r.value * (1 - o) + i.value * o;
 }
-var E = 2 ** 31 - 1, D = 1e5, Ne = 1048576, O = 1200;
-function Pe({ rootNote: e, cents: t }) {
+var E = 2 ** 31 - 1, D = 1e5, Ne = 1048576, Pe = 1048576, O = 1200;
+function Fe({ rootNote: e, cents: t }) {
 	return {
 		noteLow: Math.max(0, e + Math.ceil((-1200 - t) / 100)),
 		noteHigh: Math.min(127, e + Math.floor((O - t) / 100))
@@ -299,13 +299,13 @@ var k = class extends Error {
 	constructor(e, t) {
 		super(`[${e}] ${t}`), this.code = e;
 	}
-}, A = (e) => Object.prototype.hasOwnProperty.call(e, "sample"), Fe = (e) => !A(e), Ie = (e) => "zones" in e.sample;
-function Le(e, t) {
+}, A = (e) => Object.prototype.hasOwnProperty.call(e, "sample"), Ie = (e) => !A(e), Le = (e) => "zones" in e.sample;
+function Re(e, t) {
 	if (!e || !A(e)) return;
 	let n = t && Object.prototype.hasOwnProperty.call(t, e.id) ? t[e.id] : void 0;
 	return n === null ? void 0 : n ?? (t ? "Sample audio is not ready." : "Sample playback is not available yet.");
 }
-var j = (e) => typeof e == "object" && !!e && !Array.isArray(e), M = (e) => j(e) ? e.kind : void 0, N = (e) => Array.isArray(e) ? e : [], P = (e) => M(e) === "instrument" || M(e) === "score";
+var j = (e) => typeof e == "object" && !!e && !Array.isArray(e), M = (e) => j(e) ? e.kind : void 0, N = (e) => Array.isArray(e) ? e : [], P = (e) => e === "instrument" || e === "score" || e === "effect";
 function F(e, t, n) {
 	if (!j(e) || Object.keys(e).some((e) => !t.includes(e))) throw Error(`Invalid ${n} fields.`);
 	return e;
@@ -313,7 +313,7 @@ function F(e, t, n) {
 function I(e, t, n) {
 	if (typeof e != "string" || e.length > n || !e.trim() || /[\u0000-\u001f\u007f-\u009f]/u.test(e)) throw Error(`${t} must be non-empty text, with at most ${n} UTF-16 code units and no control characters.`);
 }
-function Re(e) {
+function ze(e) {
 	I(e, "Note ID", 128);
 }
 function L(e, t) {
@@ -331,7 +331,7 @@ function B(e) {
 function V(e) {
 	if (e !== void 0 && (typeof e != "number" || !Number.isFinite(e) || e < -1 || e > 1)) throw Error("Music pan must be a finite number from -1 to 1.");
 }
-function ze(e) {
+function Be(e) {
 	let t = e.pan === 0, n = e.solo === !1;
 	if (!t && !n) return e;
 	let r = { ...e };
@@ -343,7 +343,7 @@ function H(e, t) {
 function U(e, t) {
 	return e.start - t.start || H(e.id, t.id);
 }
-function Be(e) {
+function Ve(e) {
 	let t = F(e, [
 		"id",
 		"start",
@@ -351,9 +351,9 @@ function Be(e) {
 		"pitch",
 		"velocity"
 	], "score note");
-	Re(t.id), z(t.start, 0, E, "Note start"), z(t.duration, 1, E - t.start, "Note duration"), z(t.pitch, 0, 127, "Note pitch"), z(t.velocity, 1, 127, "Note velocity");
+	ze(t.id), z(t.start, 0, E, "Note start"), z(t.duration, 1, E - t.start, "Note duration"), z(t.pitch, 0, 127, "Note pitch"), z(t.velocity, 1, 127, "Note velocity");
 }
-function Ve(e) {
+function He(e) {
 	let t = F(e, [
 		"kind",
 		"id",
@@ -365,11 +365,11 @@ function Ve(e) {
 	if (I(t.id, "Score ID", 256), L(t.name, "Score name"), !Array.isArray(t.notes) || t.notes.length > 1e5) throw Error(`A Score must contain an array of at most ${D} notes.`);
 	let n = /* @__PURE__ */ new Set();
 	for (let e of t.notes) {
-		if (Be(e), n.has(e.id)) throw Error(`Duplicate note ID ${R(e.id)} in Score ${R(t.id)}.`);
+		if (Ve(e), n.has(e.id)) throw Error(`Duplicate note ID ${R(e.id)} in Score ${R(t.id)}.`);
 		n.add(e.id);
 	}
 }
-function He(e) {
+function Ue(e) {
 	let t = j(e) && Object.prototype.hasOwnProperty.call(e, "sample"), n = F(e, [
 		"kind",
 		"id",
@@ -378,10 +378,46 @@ function He(e) {
 	], "instrument asset");
 	if (n.kind !== "instrument") throw Error("Expected an Instrument asset.");
 	if (I(n.id, "Instrument ID", 256), L(n.name, "Instrument name"), t) {
-		j(n.sample) && Object.prototype.hasOwnProperty.call(n.sample, "zones") ? Ye(n.sample, n.name) : qe(n.sample, `Instrument ${R(n.name)} Sample`);
+		j(n.sample) && Object.prototype.hasOwnProperty.call(n.sample, "zones") ? tt(n.sample, n.name) : $e(n.sample, `Instrument ${R(n.name)} Sample`);
 		return;
 	}
 	if (typeof n.source != "string" || n.source.length > 1048576 || new TextEncoder().encode(n.source).byteLength > 1048576) throw Error("Instrument source must be text of at most 1 MiB in UTF-8.");
+}
+function We(e) {
+	let t = F(e, [
+		"kind",
+		"id",
+		"name",
+		"source"
+	], "music effect asset");
+	if (t.kind !== "effect") throw Error("Expected a Music Effect asset.");
+	if (I(t.id, "Music Effect ID", 256), L(t.name, "Music Effect name"), typeof t.source != "string" || t.source.length > 1048576 || new TextEncoder().encode(t.source).byteLength > 1048576) throw Error("Music Effect source must be text of at most 1 MiB in UTF-8.");
+}
+function Ge(e, n) {
+	if (!Array.isArray(e)) throw Error("Music Effect inserts must be an array.");
+	if (e.length > 4) throw Error("A Music Layer can contain at most 4 effect inserts.");
+	let r = /* @__PURE__ */ new Set();
+	for (let i of e) {
+		let e = F(i, [
+			"id",
+			"effectId",
+			"bypass",
+			"values"
+		], "music effect insert");
+		if (I(e.id, "Music Effect insert ID", 256), I(e.effectId, "Music Effect reference", 256), r.has(e.id)) throw Error(`Duplicate Music Effect insert ID ${R(e.id)}.`);
+		if (r.add(e.id), n.get(e.effectId) !== "effect") throw Error(`Music Effect insert ${R(e.id)} needs an Effect asset: ${R(e.effectId)}.`);
+		if (e.bypass !== void 0 && typeof e.bypass != "boolean") throw Error("Music Effect bypass must be a boolean.");
+		if (e.values !== void 0) {
+			if (!j(e.values) || ![Object.prototype, null].includes(Object.getPrototypeOf(e.values)) || Object.keys(e.values).length > 16) throw Error("Music Effect values must be an object with at most 16 parameters.");
+			for (let [n, r] of Object.entries(e.values)) if (!t(n) || typeof r != "number" || !Number.isFinite(r)) throw Error("Music Effect values require parameter names and finite numbers.");
+		}
+	}
+}
+function Ke(e) {
+	let { bypass: t, values: n } = e, r = n !== void 0 && Object.keys(n).length === 0;
+	if (t !== !1 && !r) return e;
+	let i = { ...e };
+	return t === !1 && delete i.bypass, r && delete i.values, i;
 }
 var W = [
 	"audioAssetId",
@@ -390,39 +426,39 @@ var W = [
 	"trimStartUs",
 	"trimEndUs",
 	"gain"
-], G = {
+], qe = {
 	attack: 60,
 	decay: 60,
 	sustain: 1,
 	release: 60
-}, K = 3e7;
-function Ue(e) {
-	I(e.audioAssetId, "Sample audio asset ID", 256), z(e.rootNote, 0, 127, "Sample root note"), z(e.cents, -1200, 1200, "Sample pitch correction"), z(e.trimStartUs, 0, 29999999, "Sample trim start"), e.trimEndUs !== "eof" && z(e.trimEndUs, e.trimStartUs + 1, K, "Sample trim end"), We(e.gain, "gain", 4);
+}, Je = 3e7;
+function Ye(e) {
+	I(e.audioAssetId, "Sample audio asset ID", 256), z(e.rootNote, 0, 127, "Sample root note"), z(e.cents, -1200, 1200, "Sample pitch correction"), z(e.trimStartUs, 0, 29999999, "Sample trim start"), e.trimEndUs !== "eof" && z(e.trimEndUs, e.trimStartUs + 1, Je, "Sample trim end"), Xe(e.gain, "gain", 4);
 }
-function We(e, t, n) {
+function Xe(e, t, n) {
 	if (typeof e != "number" || !Number.isFinite(e) || e < 0 || e > n) throw Error(`Sample ${t} must be between 0 and ${n}.`);
 }
-function q(e, t = !1) {
-	let n = F(e, Object.keys(G), "Sample ADSR");
+function G(e, t = !1) {
+	let n = F(e, Object.keys(qe), "Sample ADSR");
 	if (t && !Object.keys(n).length) throw Error("Sample Zone ADSR override must specify at least one field.");
-	for (let [e, r] of Object.entries(G)) (!t || Object.prototype.hasOwnProperty.call(n, e)) && We(n[e], e, r);
+	for (let [e, r] of Object.entries(qe)) (!t || Object.prototype.hasOwnProperty.call(n, e)) && Xe(n[e], e, r);
 }
-function Ge(e) {
+function Ze(e) {
 	if (e !== "one-shot" && e !== "gate") throw Error("Invalid Sample playback mode.");
 }
-function Ke(e, t) {
+function Qe(e, t) {
 	if (Object.prototype.hasOwnProperty.call(e, "interpolation") && e.interpolation !== "bandlimited-v1") throw Error(`${t}: interpolation must be "bandlimited-v1" or omitted.`);
 }
-function qe(e, t = "Sample Instrument") {
+function $e(e, t = "Sample Instrument") {
 	let n = F(e, [
 		...W,
 		"mode",
 		"adsr",
 		"interpolation"
 	], "Sample Instrument");
-	Ke(n, t), Ue(n), Ge(n.mode), q(n.adsr);
+	Qe(n, t), Ye(n), Ze(n.mode), G(n.adsr);
 }
-function Je(e, t) {
+function et(e, t) {
 	let n = F(e, [
 		...W,
 		"id",
@@ -434,19 +470,19 @@ function Je(e, t) {
 		"loop",
 		"direction"
 	], "Sample Zone");
-	I(n.id, "Sample Zone ID", 256), Ue(n), z(n.noteLow, 0, 127, "Zone noteLow"), z(n.noteHigh, n.noteLow, 127, "Zone noteHigh");
+	I(n.id, "Sample Zone ID", 256), Ye(n), z(n.noteLow, 0, 127, "Zone noteLow"), z(n.noteHigh, n.noteLow, 127, "Zone noteHigh");
 	let r = n.velocityLow === void 0 ? 1 : n.velocityLow;
-	if (z(r, 1, 127, "Zone velocityLow"), n.velocityHigh !== void 0 && z(n.velocityHigh, r, 127, "Zone velocityHigh"), n.adsr !== void 0 && q(n.adsr, !0), n.direction !== void 0 && n.direction !== "reverse") throw Error("Sample Zone direction must be \"reverse\" or omitted for forward playback.");
+	if (z(r, 1, 127, "Zone velocityLow"), n.velocityHigh !== void 0 && z(n.velocityHigh, r, 127, "Zone velocityHigh"), n.adsr !== void 0 && G(n.adsr, !0), n.direction !== void 0 && n.direction !== "reverse") throw Error("Sample Zone direction must be \"reverse\" or omitted for forward playback.");
 	if (n.loop === void 0) return;
 	if (t !== "gate") throw Error("Sample loops require Gate mode.");
 	let i = F(n.loop, [
 		"startUs",
 		"endUs",
 		"crossfadeUs"
-	], "Sample loop"), a = n.trimEndUs === "eof" ? K : Number(n.trimEndUs);
+	], "Sample loop"), a = n.trimEndUs === "eof" ? Je : Number(n.trimEndUs);
 	z(i.startUs, Number(n.trimStartUs), a - 1, "Sample loop start"), z(i.endUs, i.startUs + 1, a, "Sample loop end"), i.crossfadeUs !== void 0 && z(i.crossfadeUs, 0, Math.min(2e4, Math.floor((i.endUs - i.startUs) / 4)), "Sample loop crossfade");
 }
-function Ye(e, t) {
+function tt(e, t) {
 	let n = `Instrument ${R(t)}`, r = F(e, [
 		"mode",
 		"adsr",
@@ -454,21 +490,21 @@ function Ye(e, t) {
 		"zoneGroups",
 		"interpolation"
 	], `${n} Sample`);
-	if (Ke(r, n), Ge(r.mode), q(r.adsr), !Array.isArray(r.zones) || r.zones.length < 1 || r.zones.length > 32) throw Error(`${n} must contain 1–32 Sample Zones.`);
+	if (Qe(r, n), Ze(r.mode), G(r.adsr), !Array.isArray(r.zones) || r.zones.length < 1 || r.zones.length > 32) throw Error(`${n} must contain 1–32 Sample Zones.`);
 	let i = /* @__PURE__ */ new Map();
 	for (let [e, t] of r.zones.entries()) {
 		let a = j(t) && typeof t.id == "string" ? R(t.id) : `#${e + 1}`;
 		try {
-			if (Je(t, r.mode), i.has(t.id)) throw Error("Duplicate Zone ID.");
+			if (et(t, r.mode), i.has(t.id)) throw Error("Duplicate Zone ID.");
 			i.set(t.id, t);
 		} catch (e) {
 			throw Error(`${n}, Zone ${a}: ${e instanceof Error ? e.message : "Invalid Sample Zone."}`);
 		}
 	}
-	let a = Ze(r.zoneGroups, i, n), o = [];
+	let a = rt(r.zoneGroups, i, n), o = [];
 	for (let e of i.values()) {
 		if (r.interpolation === "bandlimited-v1") {
-			let n = Xe(t, e);
+			let n = nt(t, e);
 			if (n) throw n;
 		}
 		for (let t of o) {
@@ -480,13 +516,13 @@ function Ye(e, t) {
 		o.push(e);
 	}
 }
-function Xe(e, t) {
+function nt(e, t) {
 	let n = `Instrument ${R(e)}, Zone ${R(t.id)}`;
 	if (t.loop) return new k("sample-interpolation-loop", `${n}: interpolation requires non-looping Samples.`);
-	let { noteLow: r, noteHigh: i } = Pe(t);
+	let { noteLow: r, noteHigh: i } = Fe(t);
 	if (t.noteLow < r || t.noteHigh > i) return new k("sample-interpolation-range", `${n}: notes ${t.noteLow}–${t.noteHigh} exceed the supported MIDI range ${r}–${i} (±1200 effective cents).`);
 }
-function Ze(e, t, n) {
+function rt(e, t, n) {
 	let r = /* @__PURE__ */ new Map();
 	if (e === void 0) return r;
 	if (!Array.isArray(e) || e.length < 1 || e.length > 16) throw Error(`${n} must contain 1–16 Sample Zone groups when zoneGroups is present.`);
@@ -518,33 +554,33 @@ function Ze(e, t, n) {
 	}
 	return r;
 }
-function Qe(e) {
+function it(e) {
 	return j(e) && N(e.assets).some((e) => j(e) && e.kind === "instrument" && j(e.sample) && Object.prototype.hasOwnProperty.call(e.sample, "zoneGroups") && e.sample.zoneGroups !== void 0);
 }
-function $e(e) {
+function at(e) {
 	return j(e) && N(e.assets).some((e) => j(e) && e.kind === "instrument" && j(e.sample) && Object.prototype.hasOwnProperty.call(e.sample, "interpolation"));
 }
-function et(e) {
+function ot(e) {
 	let t;
 	for (let n of e) n.kind === "instrument" && n.sample?.interpolation === "bandlimited-v1" && (t ??= /* @__PURE__ */ new Set()).add(n.id);
 	return t;
 }
-function tt(e) {
+function st(e) {
 	return j(e) && N(e.assets).some((e) => j(e) && e.kind === "instrument" && j(e.sample) && N(e.sample.zones).some((e) => j(e) && Object.prototype.hasOwnProperty.call(e, "direction") && e.direction !== void 0));
 }
-function nt(e) {
+function ct(e) {
 	return j(e) && (e.sampleSeekMode !== void 0 || N(e.assets).some((e) => j(e) && e.kind === "composition" && j(e.composition) && e.composition.sampleSeekMode !== void 0));
 }
-function rt(e) {
+function lt(e) {
 	return j(e) && N(e.assets).some((e) => j(e) && e.kind === "instrument" && j(e.sample) && Object.prototype.hasOwnProperty.call(e.sample, "zones"));
 }
-function it(e) {
+function ut(e) {
 	return j(e) && N(e.assets).some((e) => j(e) && e.kind === "instrument" && Object.prototype.hasOwnProperty.call(e, "sample"));
 }
-function at(e) {
+function dt(e) {
 	z(e.inFrame, 0, 2 ** 53 - 1 - 1, "Instrument Clip inFrame"), z(e.outFrame, e.inFrame + 1, 2 ** 53 - 1, "Instrument Clip outFrame"), z(e.scoreOffsetTicks, -E, E, "Score offset");
 }
-function ot(e, t) {
+function ft(e, t) {
 	let n = F(e, [
 		"kind",
 		"id",
@@ -559,14 +595,14 @@ function ot(e, t) {
 		"automation"
 	], "instrument clip");
 	if (n.kind !== "instrument") throw Error("Expected an Instrument Clip.");
-	if (I(n.id, "Instrument Clip ID", 256), L(n.name, "Instrument Clip name"), at({
+	if (I(n.id, "Instrument Clip ID", 256), L(n.name, "Instrument Clip name"), dt({
 		inFrame: n.inFrame,
 		outFrame: n.outFrame,
 		scoreOffsetTicks: n.scoreOffsetTicks
 	}), B(n.gain), V(n.pan), n.automation !== void 0 && Ae(n.automation), I(n.instrumentId, "Instrument reference", 256), I(n.scoreId, "Score reference", 256), t.get(n.instrumentId) !== "instrument") throw Error(`Instrument Clip ${R(n.id)} needs an Instrument asset: ${R(n.instrumentId)}.`);
 	if (t.get(n.scoreId) !== "score") throw Error(`Instrument Clip ${R(n.id)} needs a Score asset: ${R(n.scoreId)}.`);
 }
-function st(e, t) {
+function pt(e, t) {
 	let n = F(e, [
 		"kind",
 		"id",
@@ -575,36 +611,69 @@ function st(e, t) {
 		"gain",
 		"pan",
 		"solo",
-		"clips"
+		"clips",
+		"inserts"
 	], "music layer");
 	if (n.kind !== "music" || !Array.isArray(n.clips)) throw Error("Expected a music layer with a clip array.");
 	if (I(n.id, "Music layer ID", 256), L(n.name, "Music layer name"), B(n.gain), V(n.pan), n.solo !== void 0 && typeof n.solo != "boolean") throw Error("Music layer solo must be a boolean.");
 	if (n.muted !== void 0 && typeof n.muted != "boolean") throw Error("Music layer muted must be a boolean.");
+	Object.prototype.hasOwnProperty.call(n, "inserts") && Ge(n.inserts, t);
 	let r = /* @__PURE__ */ new Set();
 	for (let e of n.clips) {
 		if (M(e) !== "instrument") throw Error(`Music layers accept only Instrument Clips (layer "${n.id}").`);
-		if (ot(e, t), r.has(e.id)) throw Error(`Duplicate clip ID "${e.id}" in music layer "${n.id}".`);
+		if (ft(e, t), r.has(e.id)) throw Error(`Duplicate clip ID "${e.id}" in music layer "${n.id}".`);
 		r.add(e.id);
 	}
 }
-function J(e) {
+function K(e) {
 	return N(e).some((e) => j(e) && (e.kind === "music" || N(e.clips).some((e) => M(e) === "instrument")));
 }
-function ct(e) {
+function q(e) {
 	return j(e) && e.kind === "composition" && j(e.composition) ? e.composition.layers : void 0;
 }
-function lt(e) {
-	return j(e) && (J(e.layers) || N(e.assets).some((e) => P(e) || J(ct(e))));
+var J = (e) => j(e) && Object.prototype.hasOwnProperty.call(e, "inserts");
+function mt(e) {
+	if (!Array.isArray(e.inserts) || e.inserts.length !== 0) return e;
+	let { inserts: t, ...n } = e;
+	return n;
 }
-function ut(e, t) {
-	if (!J(e)) return;
+function ht(e) {
+	return e.map(Ke);
+}
+function gt(e) {
+	let t = (e) => N(e).some((e) => j(e) && e.kind === "music" && N(e.inserts).length > 0);
+	return j(e) && (t(e.layers) || N(e.assets).some((e) => t(q(e))));
+}
+function _t(e) {
+	return j(e) && (N(e.layers).some(J) || N(e.assets).some((e) => M(e) === "effect" || N(q(e)).some(J)));
+}
+function vt(e) {
+	return j(e) && (K(e.layers) || N(e.assets).some((e) => P(M(e)) || K(q(e))));
+}
+function yt(e) {
+	let t = /* @__PURE__ */ new Set(), n = /* @__PURE__ */ new Set();
+	for (let r of e) if (j(r)) {
+		typeof r.id == "string" && n.add(r.id);
+		for (let e of N(r.clips)) j(e) && typeof e.id == "string" && n.add(e.id);
+		if (r.kind === "music") {
+			for (let e of N(r.inserts)) if (!(!j(e) || typeof e.id != "string")) {
+				if (t.has(e.id)) throw Error(`Duplicate Music Effect insert ID ${R(e.id)} in composition.`);
+				t.add(e.id);
+			}
+		}
+	}
+	for (let e of t) if (n.has(e)) throw Error(`Music Effect insert ID ${R(e)} conflicts with a layer or clip in composition.`);
+}
+function bt(e, t) {
+	if (N(e).some((e) => J(e) && e.kind !== "music")) throw Error("Only Music Layers can contain Music Effect inserts.");
+	if (!K(e)) return;
 	let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set();
 	for (let i of N(e)) if (j(i)) {
 		if (typeof i.id == "string") {
 			if (n.has(i.id)) throw Error(`Duplicate layer ID "${i.id}" in composition.`);
 			n.add(i.id);
 		}
-		i.kind === "music" && st(i, t);
+		i.kind === "music" && pt(i, t);
 		for (let e of N(i.clips)) if (j(e)) {
 			if (e.kind === "instrument" && i.kind !== "music") throw Error("Instrument Clips require a music layer.");
 			if (typeof e.id == "string") {
@@ -613,22 +682,23 @@ function ut(e, t) {
 			}
 		}
 	}
+	N(e).some(J) && yt(N(e));
 }
-function dt(e) {
+function xt(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e.assets) {
-		if (M(n) === "instrument" ? He(n) : M(n) === "score" && Ve(n), !j(n) || typeof n.id != "string" || typeof n.kind != "string") continue;
+		if (M(n) === "instrument" ? Ue(n) : M(n) === "score" ? He(n) : M(n) === "effect" && We(n), !j(n) || typeof n.id != "string" || typeof n.kind != "string") continue;
 		let e = t.get(n.id);
 		if (t.has(n.id)) {
-			if (P(n) || e === "instrument" || e === "score") throw Error(`Duplicate music asset ID "${n.id}".`);
+			if (P(n.kind) || P(e)) throw Error(`Duplicate music asset ID "${n.id}".`);
 		} else t.set(n.id, n.kind);
 	}
-	ut(e.layers, t);
-	for (let n of e.assets) ut(ct(n), t);
+	bt(e.layers, t);
+	for (let n of e.assets) bt(q(n), t);
 }
 //#endregion
 //#region src/core/cues.ts
-function ft(e) {
+function St(e) {
 	return !e || typeof e != "object" || Array.isArray(e) ? {} : Object.fromEntries(Object.entries(e).flatMap(([e, t]) => {
 		if (typeof t == "number" && Number.isFinite(t)) return [[e, {
 			frame: Math.max(0, Math.floor(t)),
@@ -645,8 +715,8 @@ function ft(e) {
 		}]];
 	}));
 }
-function pt(e, t, n) {
-	let r = Object.entries(ft(e)).map(([e, t]) => ({
+function Ct(e, t, n) {
+	let r = Object.entries(St(e)).map(([e, t]) => ({
 		name: e,
 		...t
 	})).sort((e, t) => e.frame - t.frame), i = [...r].reverse().find((e) => e.frame <= n);
@@ -710,7 +780,7 @@ function X(e) {
 		}
 	};
 }
-function mt(e) {
+function wt(e) {
 	if (e.kind !== "image" && e.kind !== "video" && e.kind !== "audio" && e.kind !== "font" && e.kind !== "model-3d") return;
 	let t = X(e.sourceUrl);
 	if (e.kind !== "audio" || !e.stemSources) return { source: t };
@@ -728,33 +798,33 @@ function mt(e) {
 }
 //#endregion
 //#region src/core/musicTiming.ts
-var ht = /* @__PURE__ */ new WeakMap(), gt = /* @__PURE__ */ new WeakMap();
+var Tt = /* @__PURE__ */ new WeakMap(), Et = /* @__PURE__ */ new WeakMap();
 function Z(e) {
-	let t = ht.get(e);
-	return t || (t = e.notes.every((t, n) => n === 0 || U(e.notes[n - 1], t) <= 0) ? e.notes : [...e.notes].sort(U), ht.set(e, t)), t;
+	let t = Tt.get(e);
+	return t || (t = e.notes.every((t, n) => n === 0 || U(e.notes[n - 1], t) <= 0) ? e.notes : [...e.notes].sort(U), Tt.set(e, t)), t;
 }
-function _t(e) {
+function Dt(e) {
 	let t = 60 / 960 / e;
 	if (!Number.isFinite(e) || !Number.isFinite(t) || t <= 0) throw Error("Invalid music tempo.");
 	return t;
 }
-function vt(e) {
+function Ot(e) {
 	if (!Number.isFinite(e) || e <= 0) throw Error("Invalid composition frame rate.");
 }
-function yt(e) {
+function kt(e) {
 	if (!Number.isSafeInteger(e) || e <= 0) throw Error("Invalid audio sample rate.");
 }
-function bt(e, t) {
+function At(e, t) {
 	let n = Math.round(e * t);
 	if (!Number.isSafeInteger(n)) throw Error("Music time exceeds the safe sample range.");
 	return n === 0 ? 0 : n;
 }
 function Q(e, t, n, r) {
 	if (t.scoreId !== e.id) throw Error("Instrument Clip does not reference this Score.");
-	at(t);
+	dt(t);
 	let { fps: i, bpm: a, sampleRate: o } = n;
-	vt(i), yt(o);
-	let s = _t(a), c = t.inFrame / i, l = t.outFrame / i, u = r(c), d = r(l), f = (e) => c + (e - t.scoreOffsetTicks) * s, p = (e) => r(Math.min(l, f(e)));
+	Ot(i), kt(o);
+	let s = Dt(a), c = t.inFrame / i, l = t.outFrame / i, u = r(c), d = r(l), f = (e) => c + (e - t.scoreOffsetTicks) * s, p = (e) => r(Math.min(l, f(e)));
 	return {
 		startSample: u,
 		endSample: d,
@@ -775,7 +845,7 @@ function Q(e, t, n, r) {
 		tickSample: p
 	};
 }
-function xt(e, t, n, r, i, a) {
+function jt(e, t, n, r, i, a) {
 	if (r >= i || !e.notes.length) return !1;
 	let { startSample: o, endSample: s, attackSample: c, span: l } = Q(e, t, n, a), u = Math.max(r, o), d = Math.min(i, s);
 	if (u >= d) return !1;
@@ -787,7 +857,7 @@ function xt(e, t, n, r, i, a) {
 	for (let e = p; e < f.length && c(f[e]) < d; e++) if (l(f[e])) return !0;
 	return !1;
 }
-function St(e, t, n, r = (e) => bt(e, n.sampleRate)) {
+function Mt(e, t, n, r = (e) => At(e, n.sampleRate)) {
 	let { startSample: i, endSample: a, span: o } = Q(e, t, n, r), s = [];
 	for (let t of Z(e)) {
 		let e = o(t);
@@ -799,8 +869,8 @@ function St(e, t, n, r = (e) => bt(e, n.sampleRate)) {
 		notes: s
 	};
 }
-function Ct(e) {
-	let t = gt.get(e);
+function Nt(e) {
+	let t = Et.get(e);
 	if (t) return t;
 	let n = Z(e), r = new Float64Array(n.length), i = 0, a = 127, o = 0;
 	for (let [e, t] of n.entries()) i = Math.max(i, t.start + t.duration), r[e] = i, a = Math.min(a, t.pitch), o = Math.max(o, t.pitch);
@@ -809,10 +879,10 @@ function Ct(e) {
 		lowestPitch: a,
 		highestPitch: o
 	};
-	return gt.set(e, s), s;
+	return Et.set(e, s), s;
 }
-function* wt(e, t, n, r, i, a, o, s) {
-	let { latestOff: c } = Ct(e), l = Z(e), { startSample: u, endSample: d, attackSample: f, span: p, tickSample: m } = Q(e, t, n, s);
+function* Pt(e, t, n, r, i, a, o, s) {
+	let { latestOff: c } = Nt(e), l = Z(e), { startSample: u, endSample: d, attackSample: f, span: p, tickSample: m } = Q(e, t, n, s);
 	if (d <= r || u >= i) return;
 	let h = 0, g = l.length;
 	for (; h < g;) {
@@ -823,17 +893,17 @@ function* wt(e, t, n, r, i, a, o, s) {
 }
 //#endregion
 //#region src/music/musicMixPlan.ts
-function Tt(e = 0) {
+function Ft(e = 0) {
 	let t = Math.abs(e) === 1 ? 0 : Math.fround(Math.cos(e * Math.PI / 2));
 	return e < 0 ? [1, t] : [t, 1];
 }
-function Et(e, t) {
+function It(e, t) {
 	return e.order === t.order && e.gain === t.gain && e.balance[0] === t.balance[0] && e.balance[1] === t.balance[1] && e.layer.id === t.layer.id && e.layer.order === t.layer.order && e.layer.gain === t.layer.gain && e.layer.balance[0] === t.layer.balance[0] && e.layer.balance[1] === t.layer.balance[1];
 }
 function $(e, t) {
 	return !t || e.solo === !0 && !e.muted && e.gain !== 0;
 }
-function Dt(e) {
+function Lt(e) {
 	let t = e.some((e) => e.kind === "music" && e.solo === !0);
 	return {
 		active: t,
@@ -842,7 +912,7 @@ function Dt(e) {
 }
 //#endregion
 //#region src/core/musicOutputContracts.ts
-var Ot = Object.freeze({
+var Rt = Object.freeze({
 	eventsPerVisit: 32,
 	bytesPerVisit: 4096,
 	eventsPerSecond: 240,
@@ -850,7 +920,7 @@ var Ot = Object.freeze({
 	pendingMilliseconds: 150,
 	liveVoices: 8
 });
-function kt(e) {
+function zt(e) {
 	if (!e || typeof e != "object" || Array.isArray(e)) return null;
 	let t = e;
 	if (Object.keys(t).length !== 5 || ![
@@ -872,4 +942,4 @@ function kt(e) {
 	};
 }
 //#endregion
-export { it as A, T as B, Le as C, R as D, Ie as E, rt as F, t as H, dt as I, je as L, nt as M, tt as N, ze as O, Qe as P, C as R, et as S, A as T, be as V, E as _, Dt as a, H as b, Ct as c, Y as d, mt as f, Ne as g, pt as h, $ as i, $e as j, lt as k, wt as l, ft as m, kt as n, Et as o, X as p, Tt as r, xt as s, Ot as t, St as u, D as v, Fe as w, U as x, O as y, Me as z };
+export { R as A, lt as B, U as C, Ie as D, gt as E, ut as F, T as G, je as H, at as I, be as K, ct as L, Be as M, _t as N, A as O, vt as P, st as R, H as S, Re as T, C as U, xt as V, Me as W, Pe as _, Lt as a, O as b, Nt as c, Y as d, wt as f, Ne as g, Ct as h, $ as i, mt as j, Le as k, Pt as l, St as m, zt as n, It as o, X as p, t as q, Ft as r, jt as s, Rt as t, Mt as u, E as v, ot as w, ht as x, D as y, it as z };

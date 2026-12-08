@@ -23,6 +23,77 @@ const item = (kind, scope, ja, en) => ({ kind, scope, ja, en });
 
 export const releases = [
   {
+    version: "0.4.17",
+    headline: {
+      ja: "Music Layerに音声エフェクトを載せられるようになり、パッチ図が操作できるようになりました。",
+      en: "Music Layers can now carry audio effects, and the patch diagram became interactive."
+    },
+    items: [
+      item("new", "editors",
+        "Music Layerに、Layerの音を処理する**エフェクトのインサート**を最大4つ載せられます。処理はLayerのgainとpanより前です。Projectパネルの **New Effect** で、小さな専用言語で書くEffectアセットを作り、Patchと同じようにCode / Diagram / Splitで編集します。プリセットは、Delay・Tremolo・Bit Crusher・Low-pass Filter・High-pass Filter・Warm Saturation、ディレイからトレモロへ通す例の7つです。Music LayerのInspectorの **Inserts** で、エフェクトの選択・バイパス・並べ替え・削除・パラメータの編集ができ、どの操作も1回のUndoです。",
+        "A Music Layer can carry up to four **effect inserts** that process the Layer's sound before its gain and pan. **New Effect** in the Project panel creates an Effect asset written in a small dedicated language, edited like a patch with Code / Diagram / Split. Seven presets are included: Delay, Tremolo, Bit Crusher, Low-pass Filter, High-pass Filter, Warm Saturation and a delay-to-tremolo example. In the Music Layer Inspector's **Inserts**, you pick the effect, bypass it, reorder it, remove it and edit its parameters, and every operation is one Undo step."),
+      item("new", "editors",
+        "エフェクトの言語は、`params({...})` と `return effect(({ input }) => ...)` で書き、`lp`・`hp`・`bp`（ピーキングとシェルフも）・`gain`・`mix`・`softClip`と、状態を持つ **`delay`**（1.5秒まで）・**`tremolo`**・**`bitcrush`** が使えます。状態を持つ部品は1エフェクトに4個まで、直列だけです。Instrumentと同じ隔離したコンパイラで評価され、何も実行されません。",
+        "Effects are written with `params({...})` and `return effect(({ input }) => ...)`, using `lp`, `hp`, `bp` (plus peaking and shelf), `gain`, `mix`, `softClip` and the stateful **`delay`** (up to 1.5 s), **`tremolo`** and **`bitcrush`**. An effect can have up to four stateful parts, in series only. They are evaluated by the same isolated compiler as Instruments, and nothing is executed."),
+      item("new", "editors",
+        "インサートのあるLayerは再生中は常駐するので、最後のノートが終わったあともディレイの尾が鳴り続けます（シーク・ループの折り返し・停止でリセット）。インサートの追加・削除・並べ替えとエフェクトの変更は次の拍の境界で、30 msのクロスフェードで入れ替わります。値とバイパスの変更はすぐに（12 msのランプで）反映されます。編集でコンパイルに失敗したときは、最後に通ったチェーンが鳴り続けます。",
+        "A Layer with inserts stays resident while playing, so a delay tail keeps ringing after the last note (reset on a seek, a loop wrap and a stop). Adding, removing or reordering inserts and changing an effect apply at the next beat boundary with a 30 ms crossfade, while value and bypass changes apply at once with a 12 ms ramp. When an edit fails to compile, the last chain that compiled keeps playing."),
+      item("improved", "editors",
+        "動画書き出し（H.264・ProRes）のInclude audioは、インサートのあるLayerの音をオフラインの48 kHzで描画して混ぜます。範囲の途中から書き出しても、尾を含めて先頭から描画した音の切り出しと一致します。ライブの再生と違い、書き出しはコンパイルエラー・未知のエフェクト・参照切れ・予算超過で、ドライにせず、Layer・インサート・エフェクトの名前を示して失敗します。",
+        "Include audio in a movie export (H.264 and ProRes) renders the sound of Layers with inserts offline at 48 kHz. A range that starts mid-Composition equals the slice of a render from the start, tails included. Unlike live playback, an export fails instead of going dry on a compile error, an unknown effect, a dangling reference or a budget excess, naming the Layer, the insert and the effect."),
+      item("improved", "editors",
+        "Instrumentのパッチ図が、ソースに追従するようになりました。ノードを選ぶとコードの該当範囲が選択され、コードのカーソルに対応するノードが強調され、数値リテラルはノードから編集できます（確定は1回のUndo、Escで戻します）。共有された信号・複合した式・`param()`・`raw` は読み取り専用です。音はApplyするまで変わりません。",
+        "The Instrument patch diagram now follows the source. Selecting a node selects its range in the code, the code cursor highlights the matching node, and a numeric literal can be edited from the node (one Undo per commit, Esc reverts). Shared signals, composite expressions, `param()` and `raw` stay read-only. The sound changes only on Apply."),
+      item("new", "player",
+        "公開Playerは、インサートのあるV12のプロジェクトを再生します。エフェクトのコンパイルの失敗・予算超過・プロセッサのエラーは、`getMusicStatus()` と `musicstatechange` に `detailCode` つきで出ます。0.4.16と比べて、遅延読み込みのmusicランタイムは約34 KB（gzipで11 KB）、`music-raw-worklet.js` は約14 KBから約41 KBになります。",
+        "The public Player plays V12 projects with inserts. Effect compile failures, budget excess and processor errors are reported through `getMusicStatus()` and `musicstatechange` with a `detailCode`. compared with 0.4.16, the lazily loaded music runtime grows by about 34 KB (11 KB gzipped) and `music-raw-worklet.js` from about 14 KB to about 41 KB."),
+      item("new", "app",
+        "MCPに、`create_effect`・`update_effect_source`・`get_effect_source`・`get_effect_diagnostics`・`set_layer_inserts` が加わりました。`set_layer_inserts` は各エフェクトのコンパイルと上限4・参照・値の範囲を検証してから、チェーン全体を1回のUndoで置き換えます。",
+        "The MCP gains `create_effect`, `update_effect_source`, `get_effect_source`, `get_effect_diagnostics` and `set_layer_inserts`. `set_layer_inserts` compiles each effect and checks the limit of four, the references and the value ranges, then replaces the whole chain in one Undo step."),
+      item("changed", "editors",
+        "LayerにインサートがあるときかEffectアセットがあるときだけ、プロジェクトはV12で保存されます。外すと次の保存はV11以下に戻り、使わないプロジェクトは0.4.16と同じバイト列です。**0.4.16以前のEditorと0.4.16の公開Playerは、V12を拒否します。** Embedded V2書き出しもできません。",
+        "A project is saved as V12 only while a Layer has inserts or an Effect asset exists. Removing them returns the next save to V11 or older, and a project that does not use them is written exactly as in 0.4.16. **Editors up to 0.4.16 and the public Player of 0.4.16 refuse V12.** Embedded V2 export is not available either.")
+    ],
+    notes: {
+      ja: "新しいエフェクトとプリセットは、人による試聴がまだです。実際の出力デバイス、Intel Mac、SafariとWindowsは確認していません。署名済みのビルドは起動しておらず、本番（dist）の公開Playerとad-hocのパッケージ版のElectronは、隔離した実行で確認されています。granular・コーラス・フランジャー・ピッチシフト、エフェクトのパラメータのオートメーション、ボイス単位のエフェクト、センドとサイドチェイン、外部プラグインは、この版にはありません。",
+      en: "Nobody has listened to the new effects and presets yet. A physical output device, an Intel Mac, Safari and Windows were not exercised, and the signed build was not launched; the production (dist) public Player and an ad-hoc packaged Electron app were checked in isolated runs. Granular, chorus, flanger and pitch-shift effects, effect-parameter automation, per-voice effects, sends and sidechain, and external plugins are not in this version."
+    }
+  },
+  {
+    version: "0.4.16",
+    headline: {
+      ja: "音声アセットのTime Stretchと、規則からScoreを作るscoreRule、スクリプトのノートの動画書き出しが加わりました。",
+      en: "Time Stretch for audio assets, scoreRule, and scripted notes in a movie export were added."
+    },
+    items: [
+      item("new", "editors",
+        "Projectパネルで音声アセットを右クリックして **Time Stretch…** を選ぶと、音程を変えずに長さを0.75〜1.35倍にした**新しい**音声アセットを作れます。方式は、持続音やボーカル向けの **Sustain** と、打音の立ち上がりを保つ **Transients** です。**Prepare** は専用のWorkerで進捗を出しながら実行し、**Play** で原音と処理後をA/Bで聴けます。**Create audio asset** で1回のUndoで追加し、元のアセットは変わりません。対象は48 kHzの16または24-bit PCMのWAV、30秒以内です。",
+        "Right-click an audio asset in the Project panel and choose **Time Stretch…** to make a **new** audio asset whose length is 0.75× to 1.35× without changing its pitch. The methods are **Sustain**, for tones and vocals, and **Transients**, which keeps the attack of a hit. **Prepare** runs in a Worker with a progress readout, **Play** compares the original and the result (A/B), and **Create audio asset** adds the result in one Undo step. The original asset is not changed. The input is a 48 kHz, 16- or 24-bit PCM WAV of up to 30 seconds."),
+      item("new", "editors",
+        "HTML ClipのJavaScriptに、リテラルの `scoreRule({ name, seed, lengthTicks, params, rules })` を1件書き、**Create Score from JS** で規則から通常のScoreを作れます。`seed` は必須で、同じseed・BPM・宣言からは同じノートが得られます。確認画面で内容を見てから確定し、確定後は手編集できる通常のScoreで、再生のたびの再評価はしません。",
+        "A JavaScript file of an HTML Clip can hold one literal `scoreRule({ name, seed, lengthTicks, params, rules })`, and **Create Score from JS** turns the rule into a regular Score. `seed` is required, and the same seed, BPM and declaration give the same notes. You review the result in a confirmation dialog first, and after the commit it is an ordinary, hand-editable Score that is not evaluated again on playback."),
+      item("new", "app",
+        "H.264書き出しのInclude audioに、**Include scripted notes** が加わりました（既定はオフで、書き出しのたびに確認します）。HTML Clipが `instrument().trigger()` で鳴らしたノートを、Scoreと一緒に動画へミックスします。映像は一度だけキャプチャして再エンコードせずに結合し、欠落・遅延・予算超過はノートを黙って捨てずに書き出しを失敗にします。ProRes・PNG連番・MCP・ブラウザEditorの書き出しは、これまでどおりScoreだけです。",
+        "Include audio in an H.264 export gained **Include scripted notes** (off by default and asked for every export). It mixes the notes an HTML Clip plays with `instrument().trigger()` into the movie together with the Score. The video is captured once and joined without re-encoding, and a missing, late or over-budget answer fails the export instead of silently dropping notes. ProRes, PNG sequence, MCP and browser Editor exports keep the Score-only audio."),
+      item("new", "editors",
+        "Instrumentのパッチエディターに、**Code / Diagram / Split** が加わりました。図は、コンパイルした信号グラフを左から右へ層に分けて描き、ノードの詳細・ズーム・キーボード操作を備えます（0.4.16の図は読み取り専用で、ソースが唯一の真実です）。Sample Instrumentにはグラフがありません。",
+        "The Instrument patch editor gained **Code / Diagram / Split**. The diagram draws the compiled signal graph left to right in layers, with node details, zoom and keyboard navigation (the 0.4.16 diagram is read-only, and the source stays the only truth). A Sample Instrument has no graph."),
+      item("improved", "editors",
+        "エラー・警告・通知は、レイアウトを押し下げずに、ウィンドウの上端からタブとして現れます（フォーカス中はEscで閉じ、情報は4.5秒で消えます）。",
+        "Errors, warnings and notices now slide in as a tab from the top edge of the window instead of pushing the layout down (Esc dismisses the tab while it has focus, and info notices disappear after 4.5 seconds)."),
+      item("fixed", "editors",
+        "キーボードとフォーカスの修正です。ボタンにフォーカスがあるときやダイアログの中では、Spaceで再生が切り替わらなくなりました。アセットのコンテキストメニューは、Shift+F10とメニューキーで開き、ウィンドウの内に収まります。JavaScriptファイルの削除ダイアログはCancelから始まり、フォーカスを戻します。",
+        "Keyboard and focus fixes. Space no longer toggles playback from a focused button or inside a dialog, the asset context menu opens with Shift+F10 and the menu key and stays inside the window, and the JavaScript file delete dialog starts on Cancel and returns focus."),
+      item("changed", "editors",
+        "プロジェクト形式は変わりません（V11が最新のままです）。Time Stretchの結果は通常の音声アセットで、`scoreRule` は通常のV6のScoreを作り、動画書き出しとパッチ図は何も保存しません。",
+        "The project format does not change (V11 stays the newest). A Time Stretch result is an ordinary audio asset, `scoreRule` creates an ordinary V6 Score, and the movie export and the diagram store nothing.")
+    ],
+    notes: {
+      ja: "Time Stretchは、本体側で実素材（ドラム・ボーカル・ベース）を1人が聴き、SustainとTransientsは実用と判断されています。1人の試聴で、測定ではありません。実際の出力デバイスとデバイスの切り替え、Intel Mac、SafariとWindowsは確認していません。スクリプトのノートの書き出しは、軽い1080pの素材で確認したもので、重い映像・多声のミックス・ディスクの空きが足りない場合は確認していません。Time Stretchは実Chromeのブラウザ版Editorで確認し、パッケージ版では確認していません。ZoneごとのTime Stretch、ループや逆再生とのTime Stretch、リアルタイムの伸縮は、この版にはありません。",
+      en: "In the app's own checks, one person listened to real material (drums, vocals and bass) and judged Sustain and Transients usable. That is one person's listening, not a measurement. A physical output device and a real device switch, an Intel Mac, Safari and Windows were not exercised. Scripted-note export was checked on a light 1080p fixture, not on heavy video, a many-voice mix or a full disk. Time Stretch was exercised in a real Chrome browser Editor, not in the packaged app. Zone-level Time Stretch, Time Stretch of looped or reversed audio and real-time stretching are not in this version."
+    }
+  },
+  {
     version: "0.4.15",
     headline: {
       ja: "Sample Instrumentに、帯域制限つきの補間（Bandlimited v1）が加わりました。",

@@ -45,7 +45,7 @@
     const program = unpack(input);
     const { instructions } = program;
     const heights = [0];
-    const work = [0];
+    const work2 = [0];
     let stackSize = 0, maxWork = 0;
     for (const [pc, instruction] of instructions.entries()) {
       if (!Array.isArray(instruction) || !integer(instruction[0], 0 /* Constant */, 22 /* Return */)) invalid("Unknown opcode.");
@@ -98,7 +98,7 @@
           inputs = 2;
           outputs = 1;
       }
-      const height = heights[pc], visitedWork = work[pc];
+      const height = heights[pc], visitedWork = work2[pc];
       if (height === void 0 || visitedWork === void 0) invalid("Unreachable instruction.");
       if (height < inputs || op === 22 /* Return */ && height !== 1) invalid("Stack underflow or invalid return.");
       const nextHeight = height - inputs + outputs;
@@ -111,7 +111,7 @@
         if (next >= instructions.length) invalid("Missing return.");
         if (heights[next] !== void 0 && heights[next] !== nextHeight) invalid("Branches have different stack heights.");
         heights[next] = nextHeight;
-        work[next] = Math.max(work[next] ?? 0, nextWork);
+        work2[next] = Math.max(work2[next] ?? 0, nextWork);
       };
       if (op !== 20 /* Jump */) join(target);
       if (op === 20 /* Jump */ || op === 21 /* JumpIfFalse */) join(argument);
@@ -234,6 +234,618 @@
   // src/music/softClip.ts
   var SOFT_CLIP_PROCESSOR_NAME = "macroflush-softclip-v1";
   var MAX_SOFT_CLIP_DRIVE = 16;
+  function softClipSample(sample, drive) {
+    const shaped = Math.max(-1, Math.min(1, sample * drive));
+    return shaped === 0 ? 0 : (3 * shaped - shaped * shaped * shaped) / 2;
+  }
+
+  // src/music/effectIr.ts
+  var EFFECT_IR_VERSION = 1;
+  var EFFECT_LIMITS = {
+    nodes: 32,
+    connections: 64,
+    params: 16,
+    stateful: 4,
+    depth: 32,
+    expressions: 256,
+    minSampleRate: 8e3,
+    maxSampleRate: 192e3,
+    bytes: 64 * 1024
+  };
+  var control = (min, max, fallback, integer2 = false) => ({ min, max, fallback, integer: integer2 });
+  var frequency = control(10, 24e3, 1e3);
+  var q = control(0.1, 18, Math.SQRT1_2);
+  var db = control(-24, 24, 0);
+  var effectNodeControls = {
+    input: [],
+    mix: [],
+    gain: [control(0, 16, 1)],
+    softClip: [control(0, MAX_SOFT_CLIP_DRIVE, 1)],
+    lp: [frequency, q],
+    hp: [frequency, q],
+    bp: [frequency, q],
+    peaking: [frequency, q, db],
+    lowShelf: [frequency, db],
+    highShelf: [frequency, db],
+    delay: [control(1e-3, 1.5, 0.18), control(0, 0.9, 0.35)],
+    tremolo: [control(0, 30, 4), control(0, 1, 0.5)],
+    bitcrush: [control(2, 24, 8, true), control(1, 4096, 1, true)]
+  };
+  function invalid2(message) {
+    throw new Error(message);
+  }
+  var record = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+  var own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+  function fields(value, keys, required = keys) {
+    if (!record(value) || Object.keys(value).some((key) => !keys.includes(key)) || required.some((key) => !own(value, key))) {
+      invalid2("Unexpected or missing Effect fields.");
+    }
+  }
+  var finite = (value) => typeof value === "number" && Number.isFinite(value);
+  var index = (value, end) => finite(value) && Number.isSafeInteger(value) && value >= 0 && value < end;
+  function isEffectNodeKind(value) {
+    return typeof value === "string" && own(effectNodeControls, value);
+  }
+  function isEffectMath(value) {
+    return value === "add" || value === "sub" || value === "mul" || value === "div";
+  }
+  function applyEffectMath(op, a, b) {
+    switch (op) {
+      case "add":
+        return a + b;
+      case "sub":
+        return a - b;
+      case "mul":
+        return a * b;
+      case "div":
+        return a / b;
+    }
+  }
+  function validateEffectParam(param) {
+    fields(param, ["name", "default", "min", "max", "step"], ["name", "default"]);
+    if (!isPatchName(param.name) || !finite(param.default) || own(param, "min") && (!finite(param.min) || param.min > param.default) || own(param, "max") && (!finite(param.max) || param.max < param.default) || own(param, "step") && (!finite(param.step) || param.step <= 0)) invalid2("Invalid Effect parameter declaration.");
+  }
+  function paramBounds(param) {
+    const min = param.min ?? param.default, max = param.max ?? param.default;
+    const integer2 = Number.isInteger(min) && Number.isInteger(max) && Number.isInteger(param.default) && (min === max || param.step !== void 0 && Number.isInteger(param.step));
+    return { min, max, integer: integer2 };
+  }
+  var EffectExpressionLimitError = class extends Error {
+    constructor(limit) {
+      super(limit === "depth" ? "Effect expression depth limit reached." : "Effect expression limit reached.");
+      __publicField(this, "limit", limit);
+    }
+  };
+  var UnreachableEffectNodeError = class extends Error {
+    constructor(nodeId) {
+      super("Effect graph contains a node outside its output chain.");
+      __publicField(this, "nodeId", nodeId);
+    }
+  };
+  function analyzeEffectControl(value, limit, params, count = { expressions: 0 }) {
+    const bounds = inspect(value, 0);
+    if (bounds.min < limit.min || bounds.max > limit.max || limit.integer && !bounds.integer) {
+      invalid2(`Effect control must stay within ${limit.min}\u2013${limit.max}${limit.integer ? " (integers)" : ""}.`);
+    }
+    return bounds;
+    function inspect(expr, depth) {
+      if (depth > EFFECT_LIMITS.depth) throw new EffectExpressionLimitError("depth");
+      if (++count.expressions > EFFECT_LIMITS.expressions) throw new EffectExpressionLimitError("count");
+      if (finite(expr)) return { min: expr, max: expr, integer: Number.isInteger(expr) };
+      if (record(expr) && own(expr, "param")) {
+        fields(expr, ["param"]);
+        const param = typeof expr.param === "string" ? params.get(expr.param) : void 0;
+        if (!param) invalid2("Unknown Effect parameter.");
+        return paramBounds(param);
+      }
+      fields(expr, ["operator", "left", "right"]);
+      if (!isEffectMath(expr.operator)) invalid2("Unknown Effect arithmetic operator.");
+      const a = inspect(expr.left, depth + 1), b = inspect(expr.right, depth + 1), op = expr.operator;
+      if (op === "div" && b.min <= 0 && b.max >= 0) invalid2("Effect division can reach zero.");
+      const edges = [
+        applyEffectMath(op, a.min, b.min),
+        applyEffectMath(op, a.min, b.max),
+        applyEffectMath(op, a.max, b.min),
+        applyEffectMath(op, a.max, b.max)
+      ];
+      if (!edges.every(finite)) invalid2("Effect arithmetic must stay finite.");
+      const min = Math.min(...edges), max = Math.max(...edges);
+      const integer2 = min === max ? Number.isInteger(min) : a.integer && b.integer && (op !== "div" || b.min === b.max && Math.abs(b.min) === 1);
+      return { min, max, integer: integer2 };
+    }
+  }
+  function effectDelayTail(time, feedback) {
+    const repeats = feedback === 0 ? 0 : Math.ceil(Math.log(1e-3) / Math.log(feedback));
+    return { tailSeconds: time * (1 + repeats), delayDecaySeconds: time * repeats };
+  }
+  var stateful = (kind) => kind === "delay" || kind === "tremolo" || kind === "bitcrush";
+  var work = {
+    input: 2,
+    mix: 2,
+    gain: 2,
+    softClip: 12,
+    lp: 18,
+    hp: 18,
+    bp: 18,
+    peaking: 18,
+    lowShelf: 18,
+    highShelf: 18,
+    delay: 12,
+    tremolo: 8,
+    bitcrush: 10
+  };
+  function inspectEffectGraph(graph) {
+    fields(
+      graph,
+      ["version", "params", "nodes", "output", "tailSeconds", "delayDecaySeconds", "budget"],
+      ["version", "params", "nodes", "output"]
+    );
+    if (graph.version !== EFFECT_IR_VERSION || !Array.isArray(graph.params) || graph.params.length > EFFECT_LIMITS.params || !Array.isArray(graph.nodes) || !graph.nodes.length || graph.nodes.length > EFFECT_LIMITS.nodes || !index(graph.output, graph.nodes.length)) {
+      invalid2("Invalid Effect IR version, graph bounds or output.");
+    }
+    const params = /* @__PURE__ */ new Map();
+    for (const param of graph.params) {
+      validateEffectParam(param);
+      if (params.has(param.name)) invalid2("Duplicate Effect parameter.");
+      params.set(param.name, param);
+    }
+    const count = { expressions: 0 };
+    let connections = 0, statefulParts = 0, delaySeconds = 0, workPerSample = 0;
+    const tails = [], decays = [];
+    const ancestors = [];
+    const stateIds = [];
+    for (const [id, node] of graph.nodes.entries()) {
+      fields(node, ["kind", "inputs", "controls"]);
+      if (!isEffectNodeKind(node.kind) || !Array.isArray(node.inputs) || !Array.isArray(node.controls)) invalid2("Invalid Effect node.");
+      const { kind, inputs, controls } = node;
+      const minimum = kind === "input" ? 0 : kind === "mix" ? 2 : 1;
+      const maximum = kind === "mix" ? EFFECT_LIMITS.nodes : minimum;
+      if (id === 0 !== (kind === "input") || inputs.length < minimum || inputs.length > maximum || !Array.from(inputs).every((input) => index(input, id))) invalid2("Invalid Effect connections or cyclic graph.");
+      connections += inputs.length;
+      if (connections > EFFECT_LIMITS.connections) invalid2("Effect connection limit reached.");
+      const limits = effectNodeControls[kind];
+      if (controls.length !== limits.length) invalid2("Incorrect Effect control count.");
+      const ranges = limits.map((limit, i) => analyzeEffectControl(controls[i], limit, params, count));
+      const prior = new Set(inputs);
+      for (const input of inputs) for (const parent of ancestors[input]) prior.add(parent);
+      if (stateful(kind)) {
+        if (++statefulParts > EFFECT_LIMITS.stateful) invalid2("Effect stateful part limit reached.");
+        if (stateIds.some((previous) => !prior.has(previous))) invalid2("Effect stateful parts must be in series.");
+        stateIds.push(id);
+      }
+      const delay = kind === "delay" ? effectDelayTail(ranges[0].max, ranges[1].max) : void 0;
+      if (delay) delaySeconds += ranges[0].max;
+      const hold = kind === "bitcrush" ? (ranges[1].max - 1) / EFFECT_LIMITS.minSampleRate : 0;
+      tails.push((delay?.tailSeconds ?? hold) + Math.max(0, ...inputs.map((input) => tails[input])));
+      decays.push((delay?.delayDecaySeconds ?? 0) + Math.max(0, ...inputs.map((input) => decays[input])));
+      workPerSample += work[kind] + (kind === "mix" ? 2 * inputs.length : 0);
+      ancestors.push(prior);
+    }
+    for (let id = 0; id < graph.nodes.length; id++) {
+      if (id !== graph.output && !ancestors[graph.output].has(id)) throw new UnreachableEffectNodeError(id);
+    }
+    return { tailSeconds: tails[graph.output], delayDecaySeconds: decays[graph.output], budget: { statefulParts, delaySeconds, workPerSample } };
+  }
+  function validateEffectIr(value) {
+    fields(value, ["version", "params", "nodes", "output", "tailSeconds", "delayDecaySeconds", "budget"]);
+    const analysis = inspectEffectGraph(value);
+    fields(value.budget, ["statefulParts", "delaySeconds", "workPerSample"]);
+    if (value.tailSeconds !== analysis.tailSeconds || value.delayDecaySeconds !== analysis.delayDecaySeconds || value.budget.statefulParts !== analysis.budget.statefulParts || value.budget.delaySeconds !== analysis.budget.delaySeconds || value.budget.workPerSample !== analysis.budget.workPerSample) invalid2("Effect IR budgets do not match the graph.");
+  }
+  function resolveEffectParameters(params, overrides = {}, fallback = false) {
+    const values = record(overrides) ? overrides : {};
+    if (!fallback && (!record(overrides) || Object.keys(values).some((key) => !params.some((param) => param.name === key)))) {
+      invalid2("Unknown Effect parameter override.");
+    }
+    const resolved = /* @__PURE__ */ new Map();
+    for (const param of params) {
+      const { min, max, integer: integer2 } = paramBounds(param);
+      const value = own(values, param.name) ? values[param.name] : param.default;
+      if (!finite(value) || value < min || value > max || integer2 && !Number.isInteger(value)) {
+        if (!fallback) invalid2(`Effect parameter "${param.name}" is outside its declared range.`);
+        resolved.set(param.name, param.default);
+      } else resolved.set(param.name, value);
+    }
+    return resolved;
+  }
+  function evaluateEffectControl(expr, params) {
+    return typeof expr === "number" ? expr : "param" in expr ? params.get(expr.param) : applyEffectMath(expr.operator, evaluateEffectControl(expr.left, params), evaluateEffectControl(expr.right, params));
+  }
+
+  // src/music/effectDsp.ts
+  var TAU = 2 * Math.PI;
+  var FLOAT32_MAX = 34028234663852886e22;
+  var EFFECT_QUANTUM_FRAMES = 128;
+  var safeSample = (value) => Number.isFinite(value) && Math.abs(value) <= FLOAT32_MAX;
+  var EFFECT_CONTROL_RAMP_SECONDS = 0.012;
+  var EFFECT_APPLY_SECONDS = 0.03;
+  function biquad(kind, controls, sampleRate2) {
+    const [frequency2, second, third] = controls;
+    const angle = TAU * Math.min(frequency2, 0.49 * sampleRate2) / sampleRate2;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const alpha = s / (2 * second);
+    switch (kind) {
+      case "lp":
+        return [(1 - c) / 2, 1 - c, (1 - c) / 2, 1 + alpha, -2 * c, 1 - alpha];
+      case "hp":
+        return [(1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + alpha, -2 * c, 1 - alpha];
+      case "bp":
+        return [alpha, 0, -alpha, 1 + alpha, -2 * c, 1 - alpha];
+      case "peaking": {
+        const a = 10 ** (third / 40);
+        return [1 + alpha * a, -2 * c, 1 - alpha * a, 1 + alpha / a, -2 * c, 1 - alpha / a];
+      }
+      case "lowShelf":
+      case "highShelf": {
+        const a = 10 ** (second / 40);
+        const ap = a + 1, am = a - 1, beta = Math.sqrt(2 * a) * s;
+        return kind === "lowShelf" ? [
+          a * (ap - am * c + beta),
+          2 * a * (am - ap * c),
+          a * (ap - am * c - beta),
+          ap + am * c + beta,
+          -2 * (am + ap * c),
+          ap + am * c - beta
+        ] : [
+          a * (ap + am * c + beta),
+          -2 * a * (am + ap * c),
+          a * (ap + am * c - beta),
+          ap - am * c + beta,
+          2 * (am - ap * c),
+          ap - am * c - beta
+        ];
+      }
+    }
+  }
+  function createEffectDsp(options) {
+    const { ir, sampleRate: sampleRate2 } = options;
+    let sample = options.startSample;
+    validateEffectIr(ir);
+    if (!Number.isSafeInteger(sampleRate2) || sampleRate2 < EFFECT_LIMITS.minSampleRate || sampleRate2 > EFFECT_LIMITS.maxSampleRate || !Number.isSafeInteger(sample) || sample < 0) throw new Error("Invalid Effect sample rate or starting sample.");
+    if (options.compositionStep !== void 0 && (!Number.isFinite(options.compositionStep) || options.compositionStep <= 0)) {
+      throw new Error("Invalid Effect composition clock rate.");
+    }
+    const params = resolveEffectParameters(ir.params, options.values, options.fallback);
+    const schema = new Map(ir.params.map((param) => [param.name, param]));
+    const rampFrames = Math.max(1, Math.round(sampleRate2 * EFFECT_CONTROL_RAMP_SECONDS));
+    const tapFadeFrames = Math.max(1, Math.round(sampleRate2 * EFFECT_APPLY_SECONDS));
+    const left = new Float64Array(ir.nodes.length), right = new Float64Array(ir.nodes.length);
+    let failed = false, delayBytes = 0, outLeft = 0, outRight = 0;
+    let positionOrigin = sample, fadeDelayIn = options.fadeDelayIn === true;
+    const resets = [];
+    const updates = [];
+    const kernels = ir.nodes.slice(1).map((node, index2) => createKernel(node, index2 + 1));
+    const output = ir.output;
+    function processSample(inputLeft, inputRight) {
+      if (failed) return;
+      if (sample >= Number.MAX_SAFE_INTEGER || !safeSample(inputLeft) || !safeSample(inputRight)) {
+        failed = true;
+      } else {
+        left[0] = inputLeft;
+        right[0] = inputRight;
+        const frame = options.compositionStep === void 0 || options.compositionStep === 1 ? sample : positionOrigin + Math.floor((sample - positionOrigin) * options.compositionStep);
+        for (let index2 = 0; index2 < kernels.length; index2++) {
+          kernels[index2](frame);
+          if (failed || !safeSample(left[index2 + 1]) || !safeSample(right[index2 + 1])) {
+            failed = true;
+            break;
+          }
+        }
+        sample++;
+      }
+      outLeft = failed ? 0 : left[output];
+      outRight = failed ? 0 : right[output];
+    }
+    function createKernel(node, id) {
+      const [input] = node.inputs;
+      const readControls = (values) => node.controls.map((control2) => evaluateEffectControl(control2, values));
+      const controls = readControls(params);
+      const parameters = createRamp(controls);
+      if (options.live) updates.push((values) => parameters.set(readControls(values)));
+      switch (node.kind) {
+        case "input":
+          throw new Error("Unexpected Effect input.");
+        case "mix":
+          return () => {
+            let l = 0, r = 0;
+            for (const source of node.inputs) {
+              l += left[source];
+              r += right[source];
+            }
+            left[id] = l;
+            right[id] = r;
+          };
+        case "gain":
+          return () => {
+            const [gain] = parameters.step();
+            left[id] = left[input] * gain;
+            right[id] = right[input] * gain;
+          };
+        case "softClip":
+          return () => {
+            const [drive] = parameters.step();
+            left[id] = softClipSample(left[input], drive);
+            right[id] = softClipSample(right[input], drive);
+          };
+        case "delay": {
+          const maxTime = options.live ? analyzeEffectControl(node.controls[0], effectNodeControls.delay[0], schema).max : controls[0];
+          const frames = Math.max(1, Math.round(maxTime * sampleRate2));
+          const l = new Float32Array(frames), r = new Float32Array(frames);
+          delayBytes += l.byteLength + r.byteLength;
+          let position = 0, written = 0;
+          const samples = (seconds) => Math.max(1, Math.min(frames, Math.round(seconds * sampleRate2)));
+          let tap = samples(controls[0]), target = tap, queued = tap, remaining = 0;
+          if (options.live) updates.push((values) => {
+            queued = samples(readControls(values)[0]);
+          });
+          resets.push(() => {
+            position = written = remaining = 0;
+            tap = target = queued;
+          });
+          return () => {
+            const feedback = parameters.step()[1];
+            if (remaining === 0 && tap !== queued) {
+              target = queued;
+              remaining = rampFrames;
+            }
+            const at = (position + frames - tap) % frames;
+            let wetLeft = written >= tap ? l[at] : 0, wetRight = written >= tap ? r[at] : 0;
+            if (remaining > 0) {
+              const index2 = (position + frames - target) % frames;
+              const amount = 1 - (remaining - 1) / rampFrames;
+              wetLeft += ((written >= target ? l[index2] : 0) - wetLeft) * amount;
+              wetRight += ((written >= target ? r[index2] : 0) - wetRight) * amount;
+              if (--remaining === 0) tap = target;
+            }
+            const nextLeft = left[input] + wetLeft * feedback, nextRight = right[input] + wetRight * feedback;
+            if (!safeSample(nextLeft) || !safeSample(nextRight)) {
+              failed = true;
+              return;
+            }
+            l[position] = nextLeft;
+            r[position] = nextRight;
+            const fade = fadeDelayIn ? Math.max(0, Math.min(1, (written - tap) / tapFadeFrames)) : 1;
+            left[id] = wetLeft * fade;
+            right[id] = wetRight * fade;
+            written++;
+            if (++position === frames) position = 0;
+          };
+        }
+        case "tremolo": {
+          let oldFrequency, previousFrame = 0, phase = 0, changing = false;
+          resets.push(() => {
+            oldFrequency = void 0;
+            changing = false;
+          });
+          return (frame) => {
+            const [frequency2, b] = parameters.step();
+            const cyclesPerSample = frequency2 / sampleRate2;
+            changing || (changing = oldFrequency !== void 0 && frequency2 !== oldFrequency);
+            phase = changing ? (phase + (frame - previousFrame) * cyclesPerSample) % 1 : frame * cyclesPerSample % 1;
+            oldFrequency = frequency2;
+            previousFrame = frame;
+            const gain = 1 - b * (0.5 - 0.5 * Math.cos(TAU * phase));
+            left[id] = left[input] * gain;
+            right[id] = right[input] * gain;
+          };
+        }
+        case "bitcrush": {
+          const quantize = (value, half) => {
+            const level = Math.max(-half, Math.min(half - 1, Math.round(value * half)));
+            return level === 0 ? 0 : level / half;
+          };
+          let previousGroup, l = 0, r = 0;
+          resets.push(() => {
+            previousGroup = void 0;
+          });
+          return (frame) => {
+            const [bits, hold] = parameters.step();
+            const group = Math.floor(frame / Math.round(hold));
+            if (group !== previousGroup) {
+              previousGroup = group;
+              const half = 2 ** (Math.round(bits) - 1);
+              l = quantize(left[input], half);
+              r = quantize(right[input], half);
+            }
+            left[id] = l;
+            right[id] = r;
+          };
+        }
+        default: {
+          const kind = node.kind;
+          const coefficients = (values) => {
+            const [b0, b1, b2, a0, a1, a2] = biquad(kind, values, sampleRate2);
+            return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+          };
+          const ramp = createRamp(coefficients(controls));
+          if (options.live) updates.push((values) => ramp.set(coefficients(readControls(values))));
+          let l1 = 0, l2 = 0, r1 = 0, r2 = 0;
+          resets.push(() => {
+            l1 = l2 = r1 = r2 = 0;
+          });
+          return () => {
+            const [c0, c1, c2, d1, d2] = ramp.step();
+            const l = left[input], r = right[input];
+            left[id] = c0 * l + l1;
+            right[id] = c0 * r + r1;
+            l1 = c1 * l - d1 * left[id] + l2;
+            r1 = c1 * r - d1 * right[id] + r2;
+            l2 = c2 * l - d2 * left[id];
+            r2 = c2 * r - d2 * right[id];
+          };
+        }
+      }
+    }
+    function createRamp(initial) {
+      let target = initial, remaining = 0;
+      const current = [...initial], from = [...initial];
+      resets.push(() => {
+        remaining = 0;
+        for (let i = 0; i < current.length; i++) current[i] = target[i];
+      });
+      return {
+        set(next) {
+          if (next.every((value, i) => value === target[i])) return;
+          target = next;
+          for (let i = 0; i < current.length; i++) from[i] = current[i];
+          remaining = rampFrames;
+        },
+        step() {
+          if (remaining > 0) {
+            const phase = 1 - --remaining / rampFrames;
+            for (let i = 0; i < current.length; i++) current[i] = remaining ? from[i] + (target[i] - from[i]) * phase : target[i];
+          }
+          return current;
+        }
+      };
+    }
+    function processBlock(inputLeft, inputRight, outputLeft, outputRight) {
+      const frames = inputLeft.length;
+      if (frames > EFFECT_QUANTUM_FRAMES || inputRight.length !== frames || outputLeft.length !== frames || outputRight.length !== frames) {
+        throw new Error("Invalid Effect stereo render quantum.");
+      }
+      for (let index2 = 0; index2 < frames; index2++) {
+        processSample(inputLeft[index2], inputRight[index2]);
+        outputLeft[index2] = outLeft;
+        outputRight[index2] = outRight;
+      }
+    }
+    return {
+      setValues(values) {
+        if (!options.live) throw new Error("Effect controls are fixed.");
+        const resolved = resolveEffectParameters(ir.params, values);
+        for (const apply of updates) apply(resolved);
+      },
+      reset(startSample, fade = false, elapsed = 0) {
+        if (!Number.isSafeInteger(startSample) || startSample < 0 || !Number.isSafeInteger(elapsed) || elapsed < 0 || !Number.isSafeInteger(startSample + elapsed)) throw new Error("Invalid Effect starting sample.");
+        positionOrigin = startSample;
+        sample = startSample + elapsed;
+        fadeDelayIn = fade;
+        outLeft = outRight = 0;
+        for (const clear of resets) clear();
+      },
+      processSample,
+      processBlock,
+      get left() {
+        return outLeft;
+      },
+      get right() {
+        return outRight;
+      },
+      get failed() {
+        return failed;
+      },
+      get delayBytes() {
+        return delayBytes;
+      }
+    };
+  }
+
+  // src/music/effectWorkletName.ts
+  var EFFECT_PROCESSOR_NAME = "macroflush-effect-v1";
+
+  // src/music/effectWorklet.ts
+  var EffectProcessor = class extends AudioWorkletProcessor {
+    constructor({ processorOptions }) {
+      super();
+      __publicField(this, "dsp");
+      __publicField(this, "terminalReport");
+      __publicField(this, "stopped", false);
+      __publicField(this, "reset");
+      __publicField(this, "startup");
+      this.terminalReport = processorOptions?.terminalReport === true;
+      if (processorOptions) {
+        try {
+          this.dsp = createEffectDsp({
+            ir: processorOptions.ir,
+            startSample: processorOptions.startSample,
+            sampleRate,
+            values: processorOptions.values,
+            fallback: true,
+            live: processorOptions.live,
+            fadeDelayIn: processorOptions.fadeDelayIn,
+            compositionStep: processorOptions.compositionStep
+          });
+        } catch {
+        }
+      }
+      if (this.dsp && processorOptions?.live) {
+        const { startFrame, startSample, fadeDelayIn } = processorOptions;
+        if (startFrame !== void 0 && Number.isSafeInteger(startFrame) && startFrame >= 0) {
+          this.startup = { at: startFrame, startSample, fade: fadeDelayIn === true };
+        }
+        const dsp = this.dsp;
+        this.port.onmessage = ({ data }) => {
+          if (this.stopped) return;
+          if (data?.type === "dispose") {
+            this.stopped = true;
+            this.port.onmessage = null;
+          } else if (data?.type === "reset" && Number.isSafeInteger(data.at) && data.at >= 0 && Number.isSafeInteger(data.startSample) && data.startSample >= 0) {
+            this.reset = { at: data.at, startSample: data.startSample };
+          } else if (data?.type === "values") {
+            try {
+              dsp.setValues(data.values);
+            } catch {
+              this.port.postMessage({ code: "effect-invalid-values" });
+            }
+          }
+        };
+      }
+    }
+    static get parameterDescriptors() {
+      return ["gate", "finish"].map((name) => ({ name, automationRate: "a-rate", defaultValue: 0, minValue: 0, maxValue: 1 }));
+    }
+    process(inputs, outputs, { gate, finish }) {
+      if (this.stopped) return false;
+      const [left, right] = outputs[0] ?? [];
+      const dsp = this.dsp;
+      if (!dsp || !left || !right) return this.stop(dsp ? "effect-invalid-output" : "effect-invalid-options");
+      const inputLeft = inputs[0]?.[0], inputRight = inputs[0]?.[1];
+      const gateStep = Number(gate.length > 1), finishStep = Number(finish.length > 1);
+      for (let index2 = 0; index2 < left.length; index2++) {
+        if (finish[index2 * finishStep] > 0) {
+          left.fill(0, index2);
+          right.fill(0, index2);
+          return this.stop("effect-finished");
+        }
+        if (this.reset && currentFrame + index2 >= this.reset.at) {
+          const { at, startSample } = this.reset;
+          this.reset = void 0;
+          this.startup = void 0;
+          dsp.reset(startSample, false, currentFrame + index2 - at);
+        }
+        if (gate[index2 * gateStep] > 0) {
+          if (this.startup) {
+            const { at, startSample, fade } = this.startup;
+            this.startup = void 0;
+            const elapsed = currentFrame + index2 - at;
+            if (elapsed > 0) dsp.reset(startSample, fade, elapsed);
+          }
+          dsp.processSample(inputLeft?.[index2] ?? 0, inputRight?.[index2] ?? 0);
+          if (dsp.failed) {
+            left.fill(0, index2);
+            right.fill(0, index2);
+            return this.stop("effect-non-finite");
+          }
+          left[index2] = dsp.left;
+          right[index2] = dsp.right;
+        } else {
+          left[index2] = 0;
+          right[index2] = 0;
+        }
+      }
+      return true;
+    }
+    stop(code) {
+      this.stopped = true;
+      this.port.onmessage = null;
+      if (code !== "effect-finished" || this.terminalReport) this.port.postMessage({ code });
+      return false;
+    }
+  };
+  function registerEffectProcessor() {
+    registerProcessor(EFFECT_PROCESSOR_NAME, EffectProcessor);
+  }
 
   // src/music/rawWorklet.ts
   var RawInstrumentProcessor = class extends AudioWorkletProcessor {
@@ -255,13 +867,13 @@
       if (!output) return true;
       const { gate, finish } = parameters;
       let active = true;
-      for (let index = 0; index < output.length; index++) {
-        if (finish[finish.length === 1 ? 0 : index] > 0) {
-          output.fill(0, index);
+      for (let index2 = 0; index2 < output.length; index2++) {
+        if (finish[finish.length === 1 ? 0 : index2] > 0) {
+          output.fill(0, index2);
           active = false;
           break;
         }
-        output[index] = gate[gate.length === 1 ? 0 : index] > 0 ? this.voice.sample() : 0;
+        output[index2] = gate[gate.length === 1 ? 0 : index2] > 0 ? this.voice.sample() : 0;
       }
       if (this.voice.failed && !this.reported) {
         this.reported = true;
@@ -298,29 +910,33 @@
       const input = inputs[0]?.[0];
       const gateStep = Number(gate.length !== 1);
       const finishStep = Number(finish.length !== 1);
-      for (let index = 0; index < output.length; index++) {
-        if (finish[index * finishStep] > 0) {
-          output.fill(0, index);
+      for (let index2 = 0; index2 < output.length; index2++) {
+        if (finish[index2 * finishStep] > 0) {
+          output.fill(0, index2);
           this.finished = true;
           if (this.terminalReport) this.port.postMessage({ code: "soft-clip-finished" });
           return false;
         }
-        if (gate[index * gateStep] <= 0 || !input) {
-          output[index] = 0;
+        if (gate[index2 * gateStep] <= 0 || !input) {
+          output[index2] = 0;
           continue;
         }
-        const sample = input[index];
+        const sample = input[index2];
         if (!Number.isFinite(sample)) {
-          output.fill(0, index);
+          output.fill(0, index2);
           this.finished = true;
           this.port.postMessage({ code: "soft-clip-non-finite" });
           return false;
         }
-        const shaped = Math.max(-1, Math.min(1, sample * this.drive));
-        output[index] = shaped === 0 ? 0 : (3 * shaped - shaped * shaped * shaped) / 2;
+        output[index2] = softClipSample(sample, this.drive);
       }
       return true;
     }
   };
   registerProcessor(SOFT_CLIP_PROCESSOR_NAME, SoftClipProcessor);
+  try {
+    registerEffectProcessor();
+  } catch (error) {
+    console.error("Effect AudioWorklet registration failed.", error);
+  }
 })();

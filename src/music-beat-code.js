@@ -1,4 +1,4 @@
-// Patch text of the "Note Kit" preset in MacroFlush 0.4.15 (Patch editor > Preset > Drums > Note Kit).
+// Patch text of the "Note Kit" preset in MacroFlush 0.4.17 (Patch editor > Preset > Drums > Note Kit).
 // Source: ../MacroFlush/src/music/instrumentPresets.ts. The tutorial uses it unchanged.
 export const noteKitPatch = `return voice(({ vel }) => byNote([
   [36, osc("sine", sweep(145, 48, 0.04)).gain(0.45)],
