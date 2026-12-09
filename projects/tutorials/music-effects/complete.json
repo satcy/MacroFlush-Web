@@ -1,0 +1,2048 @@
+{
+  "rootCompositionId": "effects-composition",
+  "remoteAssetPolicy": {},
+  "assets": [
+    {
+      "id": "effects-composition",
+      "kind": "composition",
+      "name": "Music Effects Demo",
+      "detail": "1280 × 720 · 30 fps",
+      "composition": {
+        "width": 1280,
+        "height": 720,
+        "fps": 30,
+        "bpm": 108,
+        "durationFrames": 534,
+        "layers": [
+          {
+            "id": "visualizer",
+            "name": "Visualizer",
+            "kind": "chromium",
+            "visible": true,
+            "clips": [
+              {
+                "id": "effects-visualizer-placement",
+                "name": "Music Effects Visualizer",
+                "kind": "html",
+                "assetId": "effects-visualizer",
+                "inFrame": 0,
+                "outFrame": 534,
+                "authoredBy": "human",
+                "source": {
+                  "html": "<canvas width=\"1280\" height=\"720\" aria-label=\"Music Effects with initial insert settings and timeline progress\"></canvas>",
+                  "css": "html,body{margin:0;overflow:hidden}canvas{display:block;width:100%;height:auto}",
+                  "js": "const canvas = document.querySelector(\"canvas\");\nconst ctx = canvas.getContext(\"2d\");\nconst rows = [[\"Drums\",\"Dry\"],[\"Lead\",\"Delay → Tremolo\"],[\"Pad\",\"Bit Crusher → \",\"Warm Saturation (bypassed)\",\" → Dotted Echo\"],[\"Bass\",\"Low-pass Filter\"],[\"Grain Drums\",\"Granular Texture\"],[\"Grain Texture\",\"Granular Wide\"],[\"Chorus Keys\",\"Chorus\"],[\"Flanger Keys\",\"Flanger\"],[\"Wide Chorus Keys\",\"Wide Chorus\"]];\nconst colors = [\"#9499ae\",\"#79deef\",\"#c4acf9\",\"#93ddab\",\"#ffc09c\",\"#baa9f5\",\"#77cce8\",\"#f3ba7d\",\"#8bdbbd\"];\nconst x = 160, width = 960;\nconst background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);\nbackground.addColorStop(0, \"#222c44\");\nbackground.addColorStop(1, \"#111420\");\nfunction text(value, x, y, color, font) {\n  ctx.fillStyle = color;\n  ctx.font = font;\n  ctx.fillText(value, x, y);\n}\nfunction draw(frame) {\n  const barsElapsed = frame * 108 / (30 * 60 * 4);\n  const number = Math.min(8, Math.floor(barsElapsed) + 1);\n  ctx.fillStyle = background;\n  ctx.fillRect(0, 0, canvas.width, canvas.height);\n  text(\"Music Effects\", x, 95, \"#eff2f9\", \"700 62px system-ui\");\n  text(\"108 BPM  /  4/4  /  INITIAL INSERTS\", x, 135, \"#a8b4d3\", \"600 19px monospace\");\n  rows.forEach(([layer, ...parts], row) => {\n    const top = 162 + row * 49;\n    ctx.fillStyle = \"#38415c\";\n    ctx.fillRect(x, top, width, 1);\n    ctx.fillStyle = colors[row];\n    ctx.fillRect(x, top + 11, 4, 25);\n    text(layer, x + 22, top + 32, colors[row], \"650 25px system-ui\");\n    let next = x + 285;\n    parts.forEach((part, i) => {\n      text(part, next, top + 32, i === 1 ? \"#9ba6c0\" : \"#eff2f9\", \"500 22px system-ui\");\n      next += ctx.measureText(part).width;\n    });\n  });\n  ctx.fillStyle = \"#38415c\";\n  ctx.fillRect(x, 603, width, 1);\n  text(\"BAR \" + String(number).padStart(2, \"0\") + \" / 08\", x, 663, \"#a8b4d3\", \"600 20px monospace\");\n  ctx.fillStyle = \"#38415c\";\n  ctx.fillRect(x + 285, 649, width - 285, 6);\n  ctx.fillStyle = \"#79deef\";\n  ctx.fillRect(x + 285, 649, (width - 285) * Math.min(1, barsElapsed / 8), 6);\n}\ndraw(0);\nonFrame(({ compFrame }) => draw(compFrame));"
+                },
+                "params": {
+                  "size": {
+                    "key": "size",
+                    "type": "vec2",
+                    "value": [
+                      1280,
+                      720
+                    ],
+                    "default": [
+                      1280,
+                      720
+                    ]
+                  },
+                  "anchorPoint": {
+                    "key": "anchorPoint",
+                    "type": "vec2",
+                    "value": [
+                      640,
+                      360
+                    ],
+                    "default": [
+                      640,
+                      360
+                    ]
+                  },
+                  "position": {
+                    "key": "position",
+                    "type": "vec2",
+                    "value": [
+                      0,
+                      0
+                    ],
+                    "default": [
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "remoteAssets": []
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "drums",
+            "name": "Drums",
+            "clips": [
+              {
+                "id": "placement-kick",
+                "name": "Kick Groove",
+                "instrumentId": "instrument-kick",
+                "scoreId": "score-kick",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.62,
+                "kind": "instrument"
+              },
+              {
+                "id": "placement-snare",
+                "name": "Snare Groove",
+                "instrumentId": "instrument-snare",
+                "scoreId": "score-snare",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.63,
+                "kind": "instrument"
+              },
+              {
+                "id": "placement-hat",
+                "name": "Closed Hi-Hat Groove",
+                "instrumentId": "instrument-hat",
+                "scoreId": "score-hat",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.52,
+                "kind": "instrument"
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "lead",
+            "name": "Lead",
+            "clips": [
+              {
+                "id": "placement-pluck",
+                "name": "Dotted Pluck Melody",
+                "instrumentId": "instrument-pluck",
+                "scoreId": "score-pluck",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.64,
+                "kind": "instrument"
+              }
+            ],
+            "pan": 0.19,
+            "inserts": [
+              {
+                "id": "lead-delay",
+                "effectId": "delay",
+                "values": {
+                  "time": 0.417,
+                  "feedback": 0.28,
+                  "mix": 0.4
+                }
+              },
+              {
+                "id": "lead-tremolo",
+                "effectId": "tremolo",
+                "values": {
+                  "rate": 3.6,
+                  "depth": 0.55
+                }
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "pad",
+            "name": "Pad",
+            "clips": [
+              {
+                "id": "placement-pad",
+                "name": "Am9 · Fmaj7 · Cmaj7 · G6",
+                "instrumentId": "instrument-pad",
+                "scoreId": "score-pad",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.54,
+                "kind": "instrument"
+              }
+            ],
+            "pan": -0.22,
+            "inserts": [
+              {
+                "id": "pad-crush",
+                "effectId": "bit-crusher",
+                "values": {
+                  "bits": 10,
+                  "hold": 5
+                }
+              },
+              {
+                "id": "pad-saturation",
+                "effectId": "warm-saturation",
+                "bypass": true,
+                "values": {
+                  "drive": 2.2,
+                  "level": 0.82
+                }
+              },
+              {
+                "id": "pad-echo",
+                "effectId": "dotted-echo"
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "bass",
+            "name": "Bass",
+            "clips": [
+              {
+                "id": "placement-bass",
+                "name": "Root and Fifth Bassline",
+                "instrumentId": "instrument-bass",
+                "scoreId": "score-bass",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.62,
+                "kind": "instrument"
+              }
+            ],
+            "inserts": [
+              {
+                "id": "bass-filter",
+                "effectId": "low-pass",
+                "values": {
+                  "cutoff": 420,
+                  "q": 0.707
+                }
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "grain-drums",
+            "name": "Grain Drums",
+            "clips": [
+              {
+                "id": "placement-grain-snare",
+                "name": "Granular Snare Fills",
+                "instrumentId": "instrument-snare",
+                "scoreId": "score-grain-snare",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.39,
+                "kind": "instrument"
+              },
+              {
+                "id": "placement-grain-hat",
+                "name": "Granular Hi-Hat Fills",
+                "instrumentId": "instrument-hat",
+                "scoreId": "score-grain-hat",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.38,
+                "kind": "instrument"
+              }
+            ],
+            "inserts": [
+              {
+                "id": "grain-drums-effect",
+                "effectId": "granular-texture"
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "grain-texture",
+            "name": "Grain Texture",
+            "clips": [
+              {
+                "id": "placement-grain-texture",
+                "name": "Wide Grain Swells",
+                "instrumentId": "instrument-pad",
+                "scoreId": "score-grain-texture",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.32,
+                "kind": "instrument"
+              }
+            ],
+            "inserts": [
+              {
+                "id": "grain-texture-effect",
+                "effectId": "granular-wide"
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "chorus-keys",
+            "name": "Chorus Keys",
+            "clips": [
+              {
+                "id": "placement-chorus-keys",
+                "name": "Chorus Keys Phrase",
+                "instrumentId": "instrument-pluck",
+                "scoreId": "score-chorus-keys",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.6,
+                "kind": "instrument"
+              }
+            ],
+            "inserts": [
+              {
+                "id": "chorus-keys-effect",
+                "effectId": "chorus"
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "flanger-keys",
+            "name": "Flanger Keys",
+            "clips": [
+              {
+                "id": "placement-flanger-keys",
+                "name": "Flanger Keys Phrase",
+                "instrumentId": "instrument-pluck",
+                "scoreId": "score-flanger-keys",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.6,
+                "kind": "instrument"
+              }
+            ],
+            "inserts": [
+              {
+                "id": "flanger-keys-effect",
+                "effectId": "flanger"
+              }
+            ]
+          },
+          {
+            "kind": "music",
+            "id": "wide-chorus-keys",
+            "name": "Wide Chorus Keys",
+            "clips": [
+              {
+                "id": "placement-wide-chorus-keys",
+                "name": "Wide Chorus Keys Phrase",
+                "instrumentId": "instrument-pluck",
+                "scoreId": "score-wide-chorus-keys",
+                "inFrame": 0,
+                "outFrame": 534,
+                "scoreOffsetTicks": 0,
+                "gain": 0.6,
+                "kind": "instrument"
+              }
+            ],
+            "inserts": [
+              {
+                "id": "wide-chorus-keys-effect",
+                "effectId": "wide-chorus"
+              }
+            ]
+          }
+        ],
+        "cues": {
+          "Loop": {
+            "frame": 0,
+            "mode": "loop",
+            "endFrame": 534
+          }
+        },
+        "cueScript": "// Timeline UI changes regenerate this cue list and replace manual edits.\ncue(\"Loop\", 0, { mode: \"loop\", endFrame: 534 });"
+      }
+    },
+    {
+      "id": "effects-visualizer",
+      "name": "Music Effects Visualizer",
+      "kind": "html-clip",
+      "detail": "HTML Clip",
+      "htmlTemplate": {
+        "id": "effects-visualizer-placement",
+        "name": "Music Effects Visualizer",
+        "kind": "html",
+        "assetId": "effects-visualizer",
+        "inFrame": 0,
+        "outFrame": 534,
+        "authoredBy": "human",
+        "source": {
+          "html": "<canvas width=\"1280\" height=\"720\" aria-label=\"Music Effects with initial insert settings and timeline progress\"></canvas>",
+          "css": "html,body{margin:0;overflow:hidden}canvas{display:block;width:100%;height:auto}",
+          "js": "const canvas = document.querySelector(\"canvas\");\nconst ctx = canvas.getContext(\"2d\");\nconst rows = [[\"Drums\",\"Dry\"],[\"Lead\",\"Delay → Tremolo\"],[\"Pad\",\"Bit Crusher → \",\"Warm Saturation (bypassed)\",\" → Dotted Echo\"],[\"Bass\",\"Low-pass Filter\"],[\"Grain Drums\",\"Granular Texture\"],[\"Grain Texture\",\"Granular Wide\"],[\"Chorus Keys\",\"Chorus\"],[\"Flanger Keys\",\"Flanger\"],[\"Wide Chorus Keys\",\"Wide Chorus\"]];\nconst colors = [\"#9499ae\",\"#79deef\",\"#c4acf9\",\"#93ddab\",\"#ffc09c\",\"#baa9f5\",\"#77cce8\",\"#f3ba7d\",\"#8bdbbd\"];\nconst x = 160, width = 960;\nconst background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);\nbackground.addColorStop(0, \"#222c44\");\nbackground.addColorStop(1, \"#111420\");\nfunction text(value, x, y, color, font) {\n  ctx.fillStyle = color;\n  ctx.font = font;\n  ctx.fillText(value, x, y);\n}\nfunction draw(frame) {\n  const barsElapsed = frame * 108 / (30 * 60 * 4);\n  const number = Math.min(8, Math.floor(barsElapsed) + 1);\n  ctx.fillStyle = background;\n  ctx.fillRect(0, 0, canvas.width, canvas.height);\n  text(\"Music Effects\", x, 95, \"#eff2f9\", \"700 62px system-ui\");\n  text(\"108 BPM  /  4/4  /  INITIAL INSERTS\", x, 135, \"#a8b4d3\", \"600 19px monospace\");\n  rows.forEach(([layer, ...parts], row) => {\n    const top = 162 + row * 49;\n    ctx.fillStyle = \"#38415c\";\n    ctx.fillRect(x, top, width, 1);\n    ctx.fillStyle = colors[row];\n    ctx.fillRect(x, top + 11, 4, 25);\n    text(layer, x + 22, top + 32, colors[row], \"650 25px system-ui\");\n    let next = x + 285;\n    parts.forEach((part, i) => {\n      text(part, next, top + 32, i === 1 ? \"#9ba6c0\" : \"#eff2f9\", \"500 22px system-ui\");\n      next += ctx.measureText(part).width;\n    });\n  });\n  ctx.fillStyle = \"#38415c\";\n  ctx.fillRect(x, 603, width, 1);\n  text(\"BAR \" + String(number).padStart(2, \"0\") + \" / 08\", x, 663, \"#a8b4d3\", \"600 20px monospace\");\n  ctx.fillStyle = \"#38415c\";\n  ctx.fillRect(x + 285, 649, width - 285, 6);\n  ctx.fillStyle = \"#79deef\";\n  ctx.fillRect(x + 285, 649, (width - 285) * Math.min(1, barsElapsed / 8), 6);\n}\ndraw(0);\nonFrame(({ compFrame }) => draw(compFrame));"
+        },
+        "params": {
+          "size": {
+            "key": "size",
+            "type": "vec2",
+            "value": [
+              1280,
+              720
+            ],
+            "default": [
+              1280,
+              720
+            ]
+          },
+          "anchorPoint": {
+            "key": "anchorPoint",
+            "type": "vec2",
+            "value": [
+              640,
+              360
+            ],
+            "default": [
+              640,
+              360
+            ]
+          },
+          "position": {
+            "key": "position",
+            "type": "vec2",
+            "value": [
+              0,
+              0
+            ],
+            "default": [
+              0,
+              0
+            ]
+          }
+        },
+        "remoteAssets": []
+      }
+    },
+    {
+      "kind": "instrument",
+      "id": "instrument-kick",
+      "name": "Kick",
+      "source": "const decaySeconds = 0.66;\nconst unity = 1;\nreturn voice(({ vel }) => osc(\"sine\", sweep(155, 47, 0.037, \"exponential\"))\n  .gain(0.143)\n  .gain(vel.mul(env(adsr(0.001, decaySeconds - 0.001, 0, 0))))\n  .gain(unity.mul(env(adsr(0, decaySeconds * 1.5, 0, 0))))\n  .gain(2.5), { oneShot: decaySeconds });"
+    },
+    {
+      "kind": "score",
+      "id": "score-kick",
+      "name": "Kick Groove",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-1-note-1",
+          "start": 0,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 112
+        },
+        {
+          "id": "bar-1-note-2",
+          "start": 1680,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 85
+        },
+        {
+          "id": "bar-1-note-3",
+          "start": 2400,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 100
+        },
+        {
+          "id": "bar-2-note-1",
+          "start": 3840,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 112
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 5520,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 85
+        },
+        {
+          "id": "bar-2-note-3",
+          "start": 6240,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 100
+        },
+        {
+          "id": "bar-3-note-1",
+          "start": 7680,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 112
+        },
+        {
+          "id": "bar-3-note-2",
+          "start": 9360,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 85
+        },
+        {
+          "id": "bar-3-note-3",
+          "start": 10080,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 100
+        },
+        {
+          "id": "bar-4-note-1",
+          "start": 11520,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 112
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 13200,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 85
+        },
+        {
+          "id": "bar-4-note-3",
+          "start": 13920,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 100
+        },
+        {
+          "id": "bar-5-note-1",
+          "start": 15360,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 112
+        },
+        {
+          "id": "bar-5-note-2",
+          "start": 17040,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 85
+        },
+        {
+          "id": "bar-5-note-3",
+          "start": 17760,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 100
+        },
+        {
+          "id": "bar-6-note-1",
+          "start": 19200,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 112
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 20880,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 85
+        },
+        {
+          "id": "bar-6-note-3",
+          "start": 21600,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 100
+        },
+        {
+          "id": "bar-7-note-1",
+          "start": 23040,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 112
+        },
+        {
+          "id": "bar-7-note-2",
+          "start": 24720,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 85
+        },
+        {
+          "id": "bar-7-note-3",
+          "start": 25440,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 100
+        },
+        {
+          "id": "bar-8-note-1",
+          "start": 26880,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 112
+        },
+        {
+          "id": "bar-8-note-2",
+          "start": 28560,
+          "duration": 211,
+          "pitch": 36,
+          "velocity": 85
+        }
+      ]
+    },
+    {
+      "kind": "instrument",
+      "id": "instrument-snare",
+      "name": "Snare",
+      "source": "const unity = 1;\nreturn voice(({ vel }) => {\n  const snap = unity.mul(env(adsr(0.0004, 0.1696, 0, 0)));\n  const wires = noise(\"white\", 6131).hp(850).gain(0.117).gain(snap).gain(snap);\n  const body = osc(\"sine\", 185).gain(0.047).gain(unity.mul(env(adsr(0.0006, 0.1044, 0, 0))));\n  return mix(wires, body).gain(vel).gain(2.75);\n}, { oneShot: 0.17 });"
+    },
+    {
+      "kind": "score",
+      "id": "score-snare",
+      "name": "Snare Groove",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-1-note-1",
+          "start": 960,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 105
+        },
+        {
+          "id": "bar-1-note-2",
+          "start": 2880,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 99
+        },
+        {
+          "id": "bar-2-note-1",
+          "start": 4800,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 105
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 6720,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 99
+        },
+        {
+          "id": "bar-3-note-1",
+          "start": 8640,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 105
+        },
+        {
+          "id": "bar-3-note-2",
+          "start": 10560,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 99
+        },
+        {
+          "id": "bar-4-note-1",
+          "start": 12480,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 105
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 14400,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 99
+        },
+        {
+          "id": "bar-5-note-1",
+          "start": 16320,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 105
+        },
+        {
+          "id": "bar-5-note-2",
+          "start": 18240,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 99
+        },
+        {
+          "id": "bar-6-note-1",
+          "start": 20160,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 105
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 22080,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 99
+        },
+        {
+          "id": "bar-7-note-1",
+          "start": 24000,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 105
+        },
+        {
+          "id": "bar-7-note-2",
+          "start": 25920,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 99
+        },
+        {
+          "id": "bar-8-note-1",
+          "start": 27840,
+          "duration": 173,
+          "pitch": 38,
+          "velocity": 105
+        }
+      ]
+    },
+    {
+      "kind": "instrument",
+      "id": "instrument-hat",
+      "name": "Closed Hi-Hat",
+      "source": "const decaySeconds = 0.061;\nconst unity = 1;\nreturn voice(({ vel }) => {\n  const decay = env(adsr(0.0004, decaySeconds - 0.0004, 0, 0));\n  return mix(\n    noise(\"white\", 32729).hp(6800).gain(0.14),\n    osc(\"sine\", 4313).gain(0.022),\n    osc(\"sine\", 6311).gain(0.012)\n  ).gain(vel.mul(decay)).gain(unity.mul(decay)).gain(2.78);\n}, { oneShot: decaySeconds });"
+    },
+    {
+      "kind": "score",
+      "id": "score-hat",
+      "name": "Closed Hi-Hat Groove",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-1-note-1",
+          "start": 480,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 92
+        },
+        {
+          "id": "bar-1-note-2",
+          "start": 1440,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 70
+        },
+        {
+          "id": "bar-1-note-3",
+          "start": 1920,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 78
+        },
+        {
+          "id": "bar-1-note-4",
+          "start": 2640,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 85
+        },
+        {
+          "id": "bar-1-note-5",
+          "start": 3360,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 68
+        },
+        {
+          "id": "bar-2-note-1",
+          "start": 4320,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 92
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 5280,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 70
+        },
+        {
+          "id": "bar-2-note-3",
+          "start": 5760,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 78
+        },
+        {
+          "id": "bar-2-note-4",
+          "start": 6480,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 85
+        },
+        {
+          "id": "bar-2-note-5",
+          "start": 7200,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 68
+        },
+        {
+          "id": "bar-3-note-1",
+          "start": 8160,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 92
+        },
+        {
+          "id": "bar-3-note-2",
+          "start": 9120,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 70
+        },
+        {
+          "id": "bar-3-note-3",
+          "start": 9600,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 78
+        },
+        {
+          "id": "bar-3-note-4",
+          "start": 10320,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 85
+        },
+        {
+          "id": "bar-3-note-5",
+          "start": 11040,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 68
+        },
+        {
+          "id": "bar-4-note-1",
+          "start": 12000,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 92
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 12960,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 70
+        },
+        {
+          "id": "bar-4-note-3",
+          "start": 13440,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 78
+        },
+        {
+          "id": "bar-4-note-4",
+          "start": 14160,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 85
+        },
+        {
+          "id": "bar-4-note-5",
+          "start": 14880,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 68
+        },
+        {
+          "id": "bar-5-note-1",
+          "start": 15840,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 92
+        },
+        {
+          "id": "bar-5-note-2",
+          "start": 16800,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 70
+        },
+        {
+          "id": "bar-5-note-3",
+          "start": 17280,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 78
+        },
+        {
+          "id": "bar-5-note-4",
+          "start": 18000,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 85
+        },
+        {
+          "id": "bar-5-note-5",
+          "start": 18720,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 68
+        },
+        {
+          "id": "bar-6-note-1",
+          "start": 19680,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 92
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 20640,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 70
+        },
+        {
+          "id": "bar-6-note-3",
+          "start": 21120,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 78
+        },
+        {
+          "id": "bar-6-note-4",
+          "start": 21840,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 85
+        },
+        {
+          "id": "bar-6-note-5",
+          "start": 22560,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 68
+        },
+        {
+          "id": "bar-7-note-1",
+          "start": 23520,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 92
+        },
+        {
+          "id": "bar-7-note-2",
+          "start": 24480,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 70
+        },
+        {
+          "id": "bar-7-note-3",
+          "start": 24960,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 78
+        },
+        {
+          "id": "bar-7-note-4",
+          "start": 25680,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 85
+        },
+        {
+          "id": "bar-7-note-5",
+          "start": 26400,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 68
+        },
+        {
+          "id": "bar-8-note-1",
+          "start": 27360,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 92
+        },
+        {
+          "id": "bar-8-note-2",
+          "start": 28320,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 70
+        }
+      ]
+    },
+    {
+      "kind": "instrument",
+      "id": "instrument-pluck",
+      "name": "Sine Pluck",
+      "source": "return voice(({ note, vel }) => osc(\"sine\", midiToHz(note))\n  .gain(vel.mul(0.24)).env(adsr(0.006, 0.12, 0.2, 0.14)));"
+    },
+    {
+      "kind": "score",
+      "id": "score-pluck",
+      "name": "Dotted Pluck Melody",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-1-note-1",
+          "start": 240,
+          "duration": 211,
+          "pitch": 76,
+          "velocity": 104
+        },
+        {
+          "id": "bar-1-note-2",
+          "start": 960,
+          "duration": 211,
+          "pitch": 79,
+          "velocity": 87
+        },
+        {
+          "id": "bar-1-note-3",
+          "start": 2160,
+          "duration": 211,
+          "pitch": 83,
+          "velocity": 98
+        },
+        {
+          "id": "bar-1-note-4",
+          "start": 3120,
+          "duration": 211,
+          "pitch": 81,
+          "velocity": 79
+        },
+        {
+          "id": "bar-2-note-1",
+          "start": 4080,
+          "duration": 211,
+          "pitch": 76,
+          "velocity": 104
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 4800,
+          "duration": 211,
+          "pitch": 77,
+          "velocity": 87
+        },
+        {
+          "id": "bar-2-note-3",
+          "start": 6000,
+          "duration": 211,
+          "pitch": 81,
+          "velocity": 98
+        },
+        {
+          "id": "bar-2-note-4",
+          "start": 6960,
+          "duration": 211,
+          "pitch": 79,
+          "velocity": 79
+        },
+        {
+          "id": "bar-3-note-1",
+          "start": 7920,
+          "duration": 211,
+          "pitch": 76,
+          "velocity": 104
+        },
+        {
+          "id": "bar-3-note-2",
+          "start": 8640,
+          "duration": 211,
+          "pitch": 79,
+          "velocity": 87
+        },
+        {
+          "id": "bar-3-note-3",
+          "start": 9840,
+          "duration": 211,
+          "pitch": 84,
+          "velocity": 98
+        },
+        {
+          "id": "bar-3-note-4",
+          "start": 10800,
+          "duration": 211,
+          "pitch": 83,
+          "velocity": 79
+        },
+        {
+          "id": "bar-4-note-1",
+          "start": 11760,
+          "duration": 211,
+          "pitch": 74,
+          "velocity": 104
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 12480,
+          "duration": 211,
+          "pitch": 79,
+          "velocity": 87
+        },
+        {
+          "id": "bar-4-note-3",
+          "start": 13680,
+          "duration": 211,
+          "pitch": 81,
+          "velocity": 98
+        },
+        {
+          "id": "bar-4-note-4",
+          "start": 14640,
+          "duration": 211,
+          "pitch": 79,
+          "velocity": 79
+        },
+        {
+          "id": "bar-5-note-1",
+          "start": 15600,
+          "duration": 211,
+          "pitch": 81,
+          "velocity": 104
+        },
+        {
+          "id": "bar-5-note-2",
+          "start": 16320,
+          "duration": 211,
+          "pitch": 83,
+          "velocity": 87
+        },
+        {
+          "id": "bar-5-note-3",
+          "start": 17520,
+          "duration": 211,
+          "pitch": 84,
+          "velocity": 98
+        },
+        {
+          "id": "bar-5-note-4",
+          "start": 18480,
+          "duration": 211,
+          "pitch": 79,
+          "velocity": 79
+        },
+        {
+          "id": "bar-6-note-1",
+          "start": 19440,
+          "duration": 211,
+          "pitch": 77,
+          "velocity": 104
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 20160,
+          "duration": 211,
+          "pitch": 81,
+          "velocity": 87
+        },
+        {
+          "id": "bar-6-note-3",
+          "start": 21360,
+          "duration": 211,
+          "pitch": 84,
+          "velocity": 98
+        },
+        {
+          "id": "bar-6-note-4",
+          "start": 22320,
+          "duration": 211,
+          "pitch": 81,
+          "velocity": 79
+        },
+        {
+          "id": "bar-7-note-1",
+          "start": 23280,
+          "duration": 211,
+          "pitch": 79,
+          "velocity": 104
+        },
+        {
+          "id": "bar-7-note-2",
+          "start": 24000,
+          "duration": 211,
+          "pitch": 84,
+          "velocity": 87
+        },
+        {
+          "id": "bar-7-note-3",
+          "start": 25200,
+          "duration": 211,
+          "pitch": 83,
+          "velocity": 98
+        },
+        {
+          "id": "bar-7-note-4",
+          "start": 26160,
+          "duration": 211,
+          "pitch": 76,
+          "velocity": 79
+        },
+        {
+          "id": "bar-8-note-1",
+          "start": 27120,
+          "duration": 211,
+          "pitch": 74,
+          "velocity": 104
+        },
+        {
+          "id": "bar-8-note-2",
+          "start": 27840,
+          "duration": 211,
+          "pitch": 76,
+          "velocity": 87
+        }
+      ]
+    },
+    {
+      "kind": "instrument",
+      "id": "instrument-pad",
+      "name": "Triangle and Sine Pad",
+      "source": "return voice(({ note, vel }) => {\n  const hz = midiToHz(note);\n  return mix(osc(\"triangle\", hz).gain(0.11), osc(\"sine\", hz.mul(2)).gain(0.037))\n    .gain(vel).env(adsr(0.18, 0.28, 0.78, 0.22));\n});"
+    },
+    {
+      "kind": "score",
+      "id": "score-pad",
+      "name": "Am9 · Fmaj7 · Cmaj7 · G6",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-1-note-1",
+          "start": 0,
+          "duration": 3504,
+          "pitch": 57,
+          "velocity": 81
+        },
+        {
+          "id": "bar-1-note-2",
+          "start": 0,
+          "duration": 3504,
+          "pitch": 60,
+          "velocity": 81
+        },
+        {
+          "id": "bar-1-note-3",
+          "start": 0,
+          "duration": 3504,
+          "pitch": 64,
+          "velocity": 81
+        },
+        {
+          "id": "bar-1-note-4",
+          "start": 0,
+          "duration": 3504,
+          "pitch": 71,
+          "velocity": 81
+        },
+        {
+          "id": "bar-2-note-1",
+          "start": 3840,
+          "duration": 3504,
+          "pitch": 53,
+          "velocity": 81
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 3840,
+          "duration": 3504,
+          "pitch": 57,
+          "velocity": 81
+        },
+        {
+          "id": "bar-2-note-3",
+          "start": 3840,
+          "duration": 3504,
+          "pitch": 60,
+          "velocity": 81
+        },
+        {
+          "id": "bar-2-note-4",
+          "start": 3840,
+          "duration": 3504,
+          "pitch": 64,
+          "velocity": 81
+        },
+        {
+          "id": "bar-3-note-1",
+          "start": 7680,
+          "duration": 3504,
+          "pitch": 55,
+          "velocity": 81
+        },
+        {
+          "id": "bar-3-note-2",
+          "start": 7680,
+          "duration": 3504,
+          "pitch": 59,
+          "velocity": 81
+        },
+        {
+          "id": "bar-3-note-3",
+          "start": 7680,
+          "duration": 3504,
+          "pitch": 60,
+          "velocity": 81
+        },
+        {
+          "id": "bar-3-note-4",
+          "start": 7680,
+          "duration": 3504,
+          "pitch": 64,
+          "velocity": 81
+        },
+        {
+          "id": "bar-4-note-1",
+          "start": 11520,
+          "duration": 3504,
+          "pitch": 55,
+          "velocity": 81
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 11520,
+          "duration": 3504,
+          "pitch": 59,
+          "velocity": 81
+        },
+        {
+          "id": "bar-4-note-3",
+          "start": 11520,
+          "duration": 3504,
+          "pitch": 62,
+          "velocity": 81
+        },
+        {
+          "id": "bar-4-note-4",
+          "start": 11520,
+          "duration": 3504,
+          "pitch": 64,
+          "velocity": 81
+        },
+        {
+          "id": "bar-5-note-1",
+          "start": 15360,
+          "duration": 3504,
+          "pitch": 57,
+          "velocity": 81
+        },
+        {
+          "id": "bar-5-note-2",
+          "start": 15360,
+          "duration": 3504,
+          "pitch": 60,
+          "velocity": 81
+        },
+        {
+          "id": "bar-5-note-3",
+          "start": 15360,
+          "duration": 3504,
+          "pitch": 64,
+          "velocity": 81
+        },
+        {
+          "id": "bar-5-note-4",
+          "start": 15360,
+          "duration": 3504,
+          "pitch": 71,
+          "velocity": 81
+        },
+        {
+          "id": "bar-6-note-1",
+          "start": 19200,
+          "duration": 3504,
+          "pitch": 53,
+          "velocity": 81
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 19200,
+          "duration": 3504,
+          "pitch": 57,
+          "velocity": 81
+        },
+        {
+          "id": "bar-6-note-3",
+          "start": 19200,
+          "duration": 3504,
+          "pitch": 60,
+          "velocity": 81
+        },
+        {
+          "id": "bar-6-note-4",
+          "start": 19200,
+          "duration": 3504,
+          "pitch": 64,
+          "velocity": 81
+        },
+        {
+          "id": "bar-7-note-1",
+          "start": 23040,
+          "duration": 3504,
+          "pitch": 55,
+          "velocity": 81
+        },
+        {
+          "id": "bar-7-note-2",
+          "start": 23040,
+          "duration": 3504,
+          "pitch": 59,
+          "velocity": 81
+        },
+        {
+          "id": "bar-7-note-3",
+          "start": 23040,
+          "duration": 3504,
+          "pitch": 60,
+          "velocity": 81
+        },
+        {
+          "id": "bar-7-note-4",
+          "start": 23040,
+          "duration": 3504,
+          "pitch": 64,
+          "velocity": 81
+        },
+        {
+          "id": "bar-8-note-1",
+          "start": 26880,
+          "duration": 1824,
+          "pitch": 55,
+          "velocity": 81
+        },
+        {
+          "id": "bar-8-note-2",
+          "start": 26880,
+          "duration": 1824,
+          "pitch": 59,
+          "velocity": 81
+        },
+        {
+          "id": "bar-8-note-3",
+          "start": 26880,
+          "duration": 1824,
+          "pitch": 62,
+          "velocity": 81
+        },
+        {
+          "id": "bar-8-note-4",
+          "start": 26880,
+          "duration": 1824,
+          "pitch": 64,
+          "velocity": 81
+        }
+      ]
+    },
+    {
+      "kind": "instrument",
+      "id": "instrument-bass",
+      "name": "Soft Saw Bass",
+      "source": "return voice(({ note, vel }) => {\n  const hz = midiToHz(note);\n  return mix(osc(\"saw\", hz).gain(0.25), osc(\"sine\", hz).gain(0.14))\n    .gain(vel).env(adsr(0.012, 0.14, 0.6, 0.12));\n});"
+    },
+    {
+      "kind": "score",
+      "id": "score-bass",
+      "name": "Root and Fifth Bassline",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-1-note-1",
+          "start": 0,
+          "duration": 691,
+          "pitch": 33,
+          "velocity": 104
+        },
+        {
+          "id": "bar-1-note-2",
+          "start": 1440,
+          "duration": 307,
+          "pitch": 33,
+          "velocity": 83
+        },
+        {
+          "id": "bar-1-note-3",
+          "start": 1920,
+          "duration": 624,
+          "pitch": 40,
+          "velocity": 95
+        },
+        {
+          "id": "bar-1-note-4",
+          "start": 3120,
+          "duration": 269,
+          "pitch": 33,
+          "velocity": 81
+        },
+        {
+          "id": "bar-2-note-1",
+          "start": 3840,
+          "duration": 691,
+          "pitch": 29,
+          "velocity": 104
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 5280,
+          "duration": 307,
+          "pitch": 29,
+          "velocity": 83
+        },
+        {
+          "id": "bar-2-note-3",
+          "start": 5760,
+          "duration": 624,
+          "pitch": 36,
+          "velocity": 95
+        },
+        {
+          "id": "bar-2-note-4",
+          "start": 6960,
+          "duration": 269,
+          "pitch": 29,
+          "velocity": 81
+        },
+        {
+          "id": "bar-3-note-1",
+          "start": 7680,
+          "duration": 691,
+          "pitch": 36,
+          "velocity": 104
+        },
+        {
+          "id": "bar-3-note-2",
+          "start": 9120,
+          "duration": 307,
+          "pitch": 36,
+          "velocity": 83
+        },
+        {
+          "id": "bar-3-note-3",
+          "start": 9600,
+          "duration": 624,
+          "pitch": 43,
+          "velocity": 95
+        },
+        {
+          "id": "bar-3-note-4",
+          "start": 10800,
+          "duration": 269,
+          "pitch": 36,
+          "velocity": 81
+        },
+        {
+          "id": "bar-4-note-1",
+          "start": 11520,
+          "duration": 691,
+          "pitch": 31,
+          "velocity": 104
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 12960,
+          "duration": 307,
+          "pitch": 31,
+          "velocity": 83
+        },
+        {
+          "id": "bar-4-note-3",
+          "start": 13440,
+          "duration": 624,
+          "pitch": 38,
+          "velocity": 95
+        },
+        {
+          "id": "bar-4-note-4",
+          "start": 14640,
+          "duration": 269,
+          "pitch": 31,
+          "velocity": 81
+        },
+        {
+          "id": "bar-5-note-1",
+          "start": 15360,
+          "duration": 691,
+          "pitch": 33,
+          "velocity": 104
+        },
+        {
+          "id": "bar-5-note-2",
+          "start": 16800,
+          "duration": 307,
+          "pitch": 33,
+          "velocity": 83
+        },
+        {
+          "id": "bar-5-note-3",
+          "start": 17280,
+          "duration": 624,
+          "pitch": 40,
+          "velocity": 95
+        },
+        {
+          "id": "bar-5-note-4",
+          "start": 18480,
+          "duration": 269,
+          "pitch": 33,
+          "velocity": 81
+        },
+        {
+          "id": "bar-6-note-1",
+          "start": 19200,
+          "duration": 691,
+          "pitch": 29,
+          "velocity": 104
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 20640,
+          "duration": 307,
+          "pitch": 29,
+          "velocity": 83
+        },
+        {
+          "id": "bar-6-note-3",
+          "start": 21120,
+          "duration": 624,
+          "pitch": 36,
+          "velocity": 95
+        },
+        {
+          "id": "bar-6-note-4",
+          "start": 22320,
+          "duration": 269,
+          "pitch": 29,
+          "velocity": 81
+        },
+        {
+          "id": "bar-7-note-1",
+          "start": 23040,
+          "duration": 691,
+          "pitch": 36,
+          "velocity": 104
+        },
+        {
+          "id": "bar-7-note-2",
+          "start": 24480,
+          "duration": 307,
+          "pitch": 36,
+          "velocity": 83
+        },
+        {
+          "id": "bar-7-note-3",
+          "start": 24960,
+          "duration": 624,
+          "pitch": 43,
+          "velocity": 95
+        },
+        {
+          "id": "bar-7-note-4",
+          "start": 26160,
+          "duration": 269,
+          "pitch": 36,
+          "velocity": 81
+        },
+        {
+          "id": "bar-8-note-1",
+          "start": 26880,
+          "duration": 691,
+          "pitch": 31,
+          "velocity": 104
+        },
+        {
+          "id": "bar-8-note-2",
+          "start": 28320,
+          "duration": 307,
+          "pitch": 31,
+          "velocity": 83
+        }
+      ]
+    },
+    {
+      "kind": "score",
+      "id": "score-grain-snare",
+      "name": "Granular Snare Fills",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-2-note-1",
+          "start": 4560,
+          "duration": 134,
+          "pitch": 38,
+          "velocity": 92
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 5280,
+          "duration": 134,
+          "pitch": 38,
+          "velocity": 81
+        },
+        {
+          "id": "bar-4-note-1",
+          "start": 12240,
+          "duration": 134,
+          "pitch": 38,
+          "velocity": 92
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 12960,
+          "duration": 134,
+          "pitch": 38,
+          "velocity": 81
+        },
+        {
+          "id": "bar-6-note-1",
+          "start": 19920,
+          "duration": 134,
+          "pitch": 38,
+          "velocity": 92
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 20640,
+          "duration": 134,
+          "pitch": 38,
+          "velocity": 81
+        },
+        {
+          "id": "bar-8-note-1",
+          "start": 27600,
+          "duration": 134,
+          "pitch": 38,
+          "velocity": 92
+        },
+        {
+          "id": "bar-8-note-2",
+          "start": 28320,
+          "duration": 134,
+          "pitch": 38,
+          "velocity": 81
+        }
+      ]
+    },
+    {
+      "kind": "score",
+      "id": "score-grain-hat",
+      "name": "Granular Hi-Hat Fills",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-2-note-1",
+          "start": 4680,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 87
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 5400,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 72
+        },
+        {
+          "id": "bar-4-note-1",
+          "start": 12360,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 87
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 13080,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 72
+        },
+        {
+          "id": "bar-6-note-1",
+          "start": 20040,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 87
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 20760,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 72
+        },
+        {
+          "id": "bar-8-note-1",
+          "start": 27720,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 87
+        },
+        {
+          "id": "bar-8-note-2",
+          "start": 28440,
+          "duration": 77,
+          "pitch": 42,
+          "velocity": 72
+        }
+      ]
+    },
+    {
+      "kind": "score",
+      "id": "score-grain-texture",
+      "name": "Wide Grain Swells",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-1-note-1",
+          "start": 480,
+          "duration": 2496,
+          "pitch": 69,
+          "velocity": 82
+        },
+        {
+          "id": "bar-1-note-2",
+          "start": 960,
+          "duration": 2016,
+          "pitch": 76,
+          "velocity": 65
+        },
+        {
+          "id": "bar-3-note-1",
+          "start": 8160,
+          "duration": 2496,
+          "pitch": 69,
+          "velocity": 82
+        },
+        {
+          "id": "bar-3-note-2",
+          "start": 8640,
+          "duration": 2016,
+          "pitch": 76,
+          "velocity": 65
+        },
+        {
+          "id": "bar-5-note-1",
+          "start": 15840,
+          "duration": 2496,
+          "pitch": 69,
+          "velocity": 82
+        },
+        {
+          "id": "bar-5-note-2",
+          "start": 16320,
+          "duration": 2016,
+          "pitch": 76,
+          "velocity": 65
+        },
+        {
+          "id": "bar-7-note-1",
+          "start": 23520,
+          "duration": 2496,
+          "pitch": 69,
+          "velocity": 82
+        },
+        {
+          "id": "bar-7-note-2",
+          "start": 24000,
+          "duration": 2016,
+          "pitch": 76,
+          "velocity": 65
+        }
+      ]
+    },
+    {
+      "kind": "score",
+      "id": "score-chorus-keys",
+      "name": "Chorus Keys Phrase",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-2-note-1",
+          "start": 3840,
+          "duration": 307,
+          "pitch": 69,
+          "velocity": 95
+        },
+        {
+          "id": "bar-2-note-2",
+          "start": 4560,
+          "duration": 250,
+          "pitch": 72,
+          "velocity": 82
+        },
+        {
+          "id": "bar-2-note-3",
+          "start": 5280,
+          "duration": 250,
+          "pitch": 76,
+          "velocity": 92
+        },
+        {
+          "id": "bar-2-note-4",
+          "start": 5760,
+          "duration": 624,
+          "pitch": 74,
+          "velocity": 88
+        }
+      ]
+    },
+    {
+      "kind": "score",
+      "id": "score-flanger-keys",
+      "name": "Flanger Keys Phrase",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-4-note-1",
+          "start": 11520,
+          "duration": 307,
+          "pitch": 69,
+          "velocity": 95
+        },
+        {
+          "id": "bar-4-note-2",
+          "start": 12240,
+          "duration": 250,
+          "pitch": 72,
+          "velocity": 82
+        },
+        {
+          "id": "bar-4-note-3",
+          "start": 12960,
+          "duration": 250,
+          "pitch": 76,
+          "velocity": 92
+        },
+        {
+          "id": "bar-4-note-4",
+          "start": 13440,
+          "duration": 624,
+          "pitch": 74,
+          "velocity": 88
+        }
+      ]
+    },
+    {
+      "kind": "score",
+      "id": "score-wide-chorus-keys",
+      "name": "Wide Chorus Keys Phrase",
+      "ticksPerBeat": 960,
+      "notes": [
+        {
+          "id": "bar-6-note-1",
+          "start": 19200,
+          "duration": 307,
+          "pitch": 69,
+          "velocity": 95
+        },
+        {
+          "id": "bar-6-note-2",
+          "start": 19920,
+          "duration": 250,
+          "pitch": 72,
+          "velocity": 82
+        },
+        {
+          "id": "bar-6-note-3",
+          "start": 20640,
+          "duration": 250,
+          "pitch": 76,
+          "velocity": 92
+        },
+        {
+          "id": "bar-6-note-4",
+          "start": 21120,
+          "duration": 624,
+          "pitch": 74,
+          "velocity": 88
+        }
+      ]
+    },
+    {
+      "kind": "effect",
+      "id": "delay",
+      "name": "Delay",
+      "source": "// Adds a stereo echo. Time sets the tap spacing, Feedback controls repeats, and Mix blends echo with dry audio. Try an eighth note at 0.278 s instead of the dotted eighth.\nparams({\n  time: { default: 0.25, min: 0.001, max: 1.5, step: 0.001 },\n  feedback: { default: 0.35, min: 0, max: 0.9, step: 0.01 },\n  mix: { default: 0.35, min: 0, max: 1, step: 0.01 }\n});\n\nreturn effect(({ input }) => {\n  const wet = param(\"mix\");\n  return mix(input.gain(1 - wet), input.delay(param(\"time\"), param(\"feedback\")).gain(wet));\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "tremolo",
+      "name": "Tremolo",
+      "source": "// Pulses the lead level. Rate is in Hz and Depth sets the amount. Try 1.8 Hz for half the pulse rate.\nparams({\n  rate: { default: 4, min: 0, max: 30, step: 0.1 },\n  depth: { default: 0.5, min: 0, max: 1, step: 0.01 }\n});\n\nreturn effect(({ input }) => {\n  return input.tremolo(param(\"rate\"), param(\"depth\"));\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "bit-crusher",
+      "name": "Bit Crusher",
+      "source": "// Adds gentle quantization to the pad. Bits sets resolution and Hold sets how many samples share a value. Try 12 bits and Hold 1 to soften it.\nparams({\n  bits: { default: 12, min: 2, max: 24, step: 1 },\n  hold: { default: 4, min: 1, max: 4096, step: 1 }\n});\n\nreturn effect(({ input }) => {\n  return input.bitcrush(param(\"bits\"), param(\"hold\"));\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "warm-saturation",
+      "name": "Warm Saturation",
+      "source": "// Soft-clips the pad. Drive controls saturation and Level trims output. This insert starts bypassed. Turn Bypass off and compare at a low Drive.\nparams({\n  drive: { default: 2, min: 0, max: 16, step: 0.1 },\n  level: { default: 0.8, min: 0, max: 1, step: 0.01 }\n});\n\nreturn effect(({ input }) => {\n  return input.softClip(param(\"drive\")).gain(param(\"level\"));\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "low-pass",
+      "name": "Low-pass Filter",
+      "source": "// Rounds off the bass. Cutoff is in Hz and Q sets resonance. Try moving Cutoff from 420 Hz toward 1000 Hz.\nparams({\n  cutoff: { default: 2400, min: 10, max: 24000, step: 1 },\n  q: { default: 0.707, min: 0.1, max: 18, step: 0.001 }\n});\n\nreturn effect(({ input }) => {\n  return input.lp(param(\"cutoff\"), param(\"q\"));\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "dotted-echo",
+      "name": "Dotted Echo",
+      "source": "// Dotted Echo adds quiet filtered repeats to the chords.\n// Time is the gap in seconds, Feedback controls repeats, and Mix blends wet audio.\n// At 108 BPM, 0.417 s is a dotted eighth. Try 0.278 s for straight eighths.\nparams({\n  time: { default: 0.417, min: 0.05, max: 0.65, step: 0.001 },\n  feedback: { default: 0.22, min: 0, max: 0.45, step: 0.01 },\n  mix: { default: 0.24, min: 0, max: 0.5, step: 0.01 }\n});\nreturn effect(({ input }) => {\n  const wet = param(\"mix\");\n  const echo = input.delay(param(\"time\"), param(\"feedback\")).lp(1700);\n  return mix(input.gain(1 - wet), echo.gain(wet));\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "granular-texture",
+      "name": "Granular Texture",
+      "source": "// Compare with the dry drums. Edit the protect boolean in Code and apply to hear what happens to the snare and hi-hat attacks.\nparams({\n  size: { default: 0.064, min: 0.02, max: 0.2, step: 0.001 },\n  density: { default: 62.5, min: 5, max: 120, step: 0.1 },\n  pitch: { default: 1, min: 0.5, max: 2, step: 0.01 },\n  spread: { default: 0, min: 0, max: 1, step: 0.01 },\n  seed: { default: 305419896, min: 0, max: 4294967295, step: 1 }\n});\n\nreturn effect(({ input }) => {\n  return input.granular({ size: param(\"size\"), density: param(\"density\"), pitch: param(\"pitch\"),\n    spread: param(\"spread\"), protect: true, seed: param(\"seed\") });\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "granular-wide",
+      "name": "Granular Wide",
+      "source": "// Overlapping grains with stereo spread. Try Spread 0, then change Seed, Density or Pitch and listen to the held notes.\nparams({\n  size: { default: 0.064, min: 0.02, max: 0.2, step: 0.001 },\n  density: { default: 62.5, min: 5, max: 120, step: 0.1 },\n  pitch: { default: 1.33, min: 0.5, max: 2, step: 0.01 },\n  spread: { default: 0.7, min: 0, max: 1, step: 0.01 },\n  seed: { default: 305419896, min: 0, max: 4294967295, step: 1 }\n});\n\nreturn effect(({ input }) => {\n  return input.granular({ size: param(\"size\"), density: param(\"density\"), pitch: param(\"pitch\"),\n    spread: param(\"spread\"), protect: true, seed: param(\"seed\") });\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "chorus",
+      "name": "Chorus",
+      "source": "// A 50/50 blend of dry keys and modulated delay. Try Mix 0 versus 0.5, then change Depth.\nparams({\n  time: { default: 0.012, min: 0.006, max: 0.05, step: 0.0001 },\n  depth: { default: 0.004, min: 0, max: 0.005, step: 0.0001 },\n  rate: { default: 0.6, min: 0.05, max: 10, step: 0.01 },\n  feedback: { default: 0, min: -0.9, max: 0.9, step: 0.01 },\n  stereo: { default: 0.25, min: 0, max: 1, step: 0.01 },\n  mix: { default: 0.5, min: 0, max: 1, step: 0.01 }\n});\n\nreturn effect(({ input }) => {\n  const wet = param(\"mix\");\n  const delayed = input.modDelay({ time: param(\"time\"), depth: param(\"depth\"), rate: param(\"rate\"),\n    feedback: param(\"feedback\"), stereo: param(\"stereo\") });\n  return mix(input.gain(1 - wet), delayed.gain(wet));\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "flanger",
+      "name": "Flanger",
+      "source": "// A short modulated delay with feedback. Try Feedback 0, then 0.6, while listening to the sweep.\nparams({\n  time: { default: 0.003, min: 0.0025, max: 0.01, step: 0.0001 },\n  depth: { default: 0.002, min: 0, max: 0.0024, step: 0.0001 },\n  rate: { default: 0.25, min: 0.05, max: 10, step: 0.01 },\n  feedback: { default: 0.6, min: -0.9, max: 0.9, step: 0.01 },\n  stereo: { default: 0, min: 0, max: 1, step: 0.01 },\n  mix: { default: 0.5, min: 0, max: 1, step: 0.01 }\n});\n\nreturn effect(({ input }) => {\n  const wet = param(\"mix\");\n  const delayed = input.modDelay({ time: param(\"time\"), depth: param(\"depth\"), rate: param(\"rate\"),\n    feedback: param(\"feedback\"), stereo: param(\"stereo\") });\n  return mix(input.gain(1 - wet), delayed.gain(wet));\n});"
+    },
+    {
+      "kind": "effect",
+      "id": "wide-chorus",
+      "name": "Wide Chorus",
+      "source": "// Right and left taps are half an LFO cycle apart. Try Stereo 0, then 0.5.\nparams({\n  time: { default: 0.012, min: 0.006, max: 0.05, step: 0.0001 },\n  depth: { default: 0.004, min: 0, max: 0.005, step: 0.0001 },\n  rate: { default: 0.6, min: 0.05, max: 10, step: 0.01 },\n  feedback: { default: 0, min: -0.9, max: 0.9, step: 0.01 },\n  stereo: { default: 0.5, min: 0, max: 1, step: 0.01 },\n  mix: { default: 0.5, min: 0, max: 1, step: 0.01 }\n});\n\nreturn effect(({ input }) => {\n  const wet = param(\"mix\");\n  const delayed = input.modDelay({ time: param(\"time\"), depth: param(\"depth\"), rate: param(\"rate\"),\n    feedback: param(\"feedback\"), stereo: param(\"stereo\") });\n  return mix(input.gain(1 - wet), delayed.gain(wet));\n});"
+    }
+  ],
+  "clipFormatVersion": 12
+}

@@ -26,6 +26,8 @@ export const editorProjects = [
   { id: "sample-round-robin-complete", title: "Drum Kit Groups", category: "Music", description: "Round-robin / Layer · 120 BPM", music: true, projectUrl: new URL("../projects/tutorials/sample-round-robin/complete.json", import.meta.url).href },
   { id: "sample-reverse-start", projectUrl: new URL("../projects/tutorials/sample-reverse/start.json", import.meta.url).href },
   { id: "sample-reverse-complete", title: "Crash Riser & Loop", category: "Music", description: "Reverse Zone / Gate loop · 120 BPM", music: true, projectUrl: new URL("../projects/tutorials/sample-reverse/complete.json", import.meta.url).href },
+  { id: "music-effects-start", projectUrl: new URL("../projects/tutorials/music-effects/start.json", import.meta.url).href },
+  { id: "music-effects-complete", title: "Music Effects Demo", category: "Music", description: "Music Layer Inserts · 108 BPM", music: true, projectUrl: new URL("../projects/tutorials/music-effects/complete.json", import.meta.url).href },
   { id: "music-beat-start", projectUrl: new URL("../projects/tutorials/music-beat/start.json", import.meta.url).href },
   { id: "music-beat-complete", title: "8 Beat", category: "Music", description: "Note Kit · 120 BPM · 2 s", music: true, projectUrl: new URL("../projects/tutorials/music-beat/complete.json", import.meta.url).href },
   { id: "code-3d-start", projectUrl: new URL("../projects/tutorials/code-3d/start.json", import.meta.url).href },

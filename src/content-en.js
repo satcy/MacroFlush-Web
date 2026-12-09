@@ -2,6 +2,7 @@ import { sampleRoundRobinEnglish, sampleReverseEnglish } from "./sample-playback
 import { sampleZonesLessonEnglish } from "./sample-zones-tutorial.js";
 import { code3DLessonEnglish } from "./code-3d-tutorial.js";
 import { perlinMeshLessonEnglish } from "./perlin-mesh-tutorial.js";
+import { musicEffectsLessonEnglish } from "./music-effects-tutorial.js";
 import { musicBeatLessonEnglish } from "./music-beat-tutorial.js";
 import { featureGroupDescriptions, featureDescriptions } from "./reference-features.js";
 import { musicGroupDescriptions, musicDescriptions } from "./music-content.js";
@@ -118,6 +119,7 @@ export const lessonTranslations = {
   "timeline-3d": threeDLessonEnglish,
   "perlin-mesh": perlinMeshLessonEnglish,
   "music-beat": musicBeatLessonEnglish,
+  "music-effects": musicEffectsLessonEnglish,
   "sample-zones": sampleZonesLessonEnglish,
   "sample-round-robin": sampleRoundRobinEnglish,
   "sample-reverse": sampleReverseEnglish,

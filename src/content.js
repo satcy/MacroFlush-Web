@@ -2,6 +2,7 @@ import { sampleRoundRobinLesson, sampleReverseLesson } from "./sample-playback-t
 import { sampleZonesLesson } from "./sample-zones-tutorial.js";
 import { code3DLesson } from "./code-3d-tutorial.js";
 import { perlinMeshLesson } from "./perlin-mesh-tutorial.js";
+import { musicEffectsLesson } from "./music-effects-tutorial.js";
 import { musicBeatLesson } from "./music-beat-tutorial.js";
 import { extraGroups, extraApi } from "./reference-extra.js";
 import { featureGroups, featureApi } from "./reference-features.js";
@@ -84,6 +85,7 @@ const sourceLessons = [
   threeDLesson,
   perlinMeshLesson,
   musicBeatLesson,
+  musicEffectsLesson,
   sampleZonesLesson,
   sampleRoundRobinLesson,
   sampleReverseLesson,
