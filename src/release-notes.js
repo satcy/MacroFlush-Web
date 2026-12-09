@@ -23,6 +23,34 @@ const item = (kind, scope, ja, en) => ({ kind, scope, ja, en });
 
 export const releases = [
   {
+    version: "0.4.18",
+    headline: {
+      ja: "エフェクトに granular と modDelay（コーラス・フランジャー）が加わり、エフェクトの図から数値を編集できるようになりました。",
+      en: "Effects gained granular and modDelay (chorus and flanger), and the effect diagram can edit numeric values."
+    },
+    items: [
+      item("new", "editors",
+        "エフェクトの部品 **`granular`** が加わりました。`input.granular({ size, density, pitch, spread, protect, seed })` は、Layerの音をHann窓のグレインで重ねて、質感を変えます（音の長さは変わりません）。`size` は0.02〜0.2秒、`density` は1秒に5〜120、`pitch` は0.5〜2、`spread` は0〜1（広げても音圧が保たれます）、`protect: true` は打音の立ち上がりをドライのまま保ち、`seed` が同じなら同じグレインの並びになるので、ライブと書き出しは一致します。プリセットは、**Granular Texture**・**Shimmer**・**Low**・**Octave Up**・**Fine**・**Wide** です。",
+        "The effect part **`granular`** was added. `input.granular({ size, density, pitch, spread, protect, seed })` overlaps the Layer's sound as Hann-windowed grains to change its texture (the length of the sound never changes). `size` is 0.02 to 0.2 s, `density` 5 to 120 per second, `pitch` 0.5 to 2 and `spread` 0 to 1 (widening keeps the level); `protect: true` keeps the attack of a hit dry, and the same `seed` gives the same grain pattern, so live playback and export match. The presets are **Granular Texture**, **Shimmer**, **Low**, **Octave Up**, **Fine** and **Wide**."),
+      item("new", "editors",
+        "エフェクトの部品 **`modDelay`**（コーラスとフランジャー）が加わりました。`input.modDelay({ time, depth, rate, feedback, stereo })` は、サイン波のLFOで変調する短いステレオのディレイで、ウェット信号を返します。ドライとの比率は外側の `mix` で決めます。`time` は0.001〜0.05秒、`rate` は0.05〜10 Hz、`feedback` は−0.9〜0.9（負でフランジャー向き）、`stereo` は右チャンネルのLFOの位相の進みです。プリセットは、**Chorus**・**Flanger**・**Wide Chorus** です。",
+        "The effect part **`modDelay`** (chorus and flanger) was added. `input.modDelay({ time, depth, rate, feedback, stereo })` is a short stereo delay modulated by a sine LFO and returns the wet signal; an outer `mix` sets the ratio with the dry signal. `time` is 0.001 to 0.05 s, `rate` 0.05 to 10 Hz, `feedback` −0.9 to 0.9 (negative suits a flanger) and `stereo` is the right LFO's phase lead. The presets are **Chorus**, **Flanger** and **Wide Chorus**."),
+      item("improved", "editors",
+        "エフェクトのエディターの図が、0.4.17のInstrumentの図と同じように操作できます。ノードを選ぶとコードの該当範囲が選択され、カーソルに対応するノードが強調され、`delay`・`tremolo`・`bitcrush`・`granular`・`modDelay`・フィルター・`gain`・`softClip` の、直接書かれた数値の引数をノードから編集できます（確定ごとに1回のUndo、Escで戻します）。共有された信号・式・`param()`・`protect`・`params({...})` の宣言は、読み取り専用です。音はApplyのときだけ変わります。",
+        "The effect editor's diagram can now be operated like the 0.4.17 Instrument diagram. Selecting a node selects its range in the code, the cursor highlights the matching node, and a direct numeric argument of `delay`, `tremolo`, `bitcrush`, `granular`, `modDelay`, the filters, `gain` and `softClip` can be edited from the node (one Undo per commit, Esc reverts). Shared signals, expressions, `param()`, `protect` and the `params({...})` declaration stay read-only. The sound changes only on Apply."),
+      item("changed", "editors",
+        "エフェクトのインサートの電源ボタンは、有効のとき青、オフのときグレーで、ツールチップは Disable effect / Enable effect になりました。保存される値は従来どおりバイパスのフラグで、Undoも変わりません。",
+        "An effect insert's power button is now blue when enabled and gray when off, with the tooltip Disable effect / Enable effect. The stored value is still the bypass flag, and Undo is unchanged."),
+      item("changed", "editors",
+        "プロジェクト形式はV12のままです。**0.4.18より前のビルドは、`granular` と `modDelay` を「未知のメソッド」と報告します**。プロジェクトは開けますが、そのインサートのライブ再生は診断つきでドライになり、それを含む動画書き出しは失敗します。既存の部品とそのプリセットの音は変わりません。公開Playerも同様で、`music-raw-worklet.js` は約57 KBになります。",
+        "The project format stays V12. **Builds before 0.4.18 report `granular` and `modDelay` as unknown methods.** The project still opens, but live playback of that insert goes dry with a diagnostic and a movie export that includes it fails. The sound of the existing parts and their presets is unchanged. The public Player behaves the same way, and `music-raw-worklet.js` grows to about 57 KB.")
+    ],
+    notes: {
+      ja: "本体の作者が granular のプリセットを4つの素材で聴き、Texture・Shimmer・Low・Fine・Wide を採用しました（Octave Up は「まあまあ」で残しています）。modDelay のプリセットも問題ありませんでした。1人の試聴で、測定ではありません。実際の出力デバイス、Intel Mac、SafariとWindowsは確認しておらず、0.4.18のビルドはパッケージ化も起動もしていません。ピッチシフト、エフェクトのパラメータのオートメーション、図からの params({...}) の宣言の編集は、この版にはありません。192 kHzでは作業量の予算が固定なので、バイトの予算が許す構成（例: 16 msの modDelay を64段）が、128サンプルの量子を超えることがあります。",
+      en: "The app’s author listened to the granular presets on four materials and adopted Texture, Shimmer, Low, Fine and Wide (Octave Up was kept as “so-so”); the modDelay presets were fine as well. That is one person’s listening, not a measurement. A physical output device, an Intel Mac, Safari and Windows were not exercised, and the 0.4.18 build was neither packaged nor launched. A pitch-shift effect, automation of effect parameters and editing the params({...}) declaration from the diagram are not in this version. At 192 kHz the work budget is fixed, so a configuration the byte budget allows (for example, 64 stages of a 16 ms modDelay) can exceed the 128-sample quantum."
+    }
+  },
+  {
     version: "0.4.17",
     headline: {
       ja: "Music Layerに音声エフェクトを載せられるようになり、パッチ図が操作できるようになりました。",

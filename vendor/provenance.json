@@ -2,6 +2,6 @@
   "source": "MacroFlush/src/sample/sampleProject.json",
   "sourceSha256": "769a42a1bcae1742ccbf50f8b29f0a6179e929dcee3325515fef626137cbdd0a",
   "player": "MacroFlush/dist/player",
-  "playerSha256": "602f0fcd99e4a40e0955a15feef548454bc5c4c1639d642cea96451969c30937",
+  "playerSha256": "626ea1630799ddbab7f3e6e19751c1615e511356cae48c4c40f88688c144fd31",
   "adaptation": "Showcase: linked media embedded. Individual projects: original HTML Clip sources with centered standalone placement."
 }

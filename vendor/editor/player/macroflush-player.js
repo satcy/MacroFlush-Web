@@ -19884,7 +19884,7 @@ function rh(e, n) {
 				reason: null
 			});
 			let t = Fe;
-			import("./playerMusicRuntime-BihqjNY4.js").then((n) => {
+			import("./playerMusicRuntime-BV0f-2zq.js").then((n) => {
 				if (!M && t === Fe) {
 					let t = n.createPlayerMusicEngine({
 						compilerUrl: e.musicCompilerUrl,

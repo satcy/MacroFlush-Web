@@ -1,7 +1,7 @@
 import { noteKitPatch, beatVisualCode } from "./music-beat-code.js";
 
 // Music tutorial: an 8-beat bar (2 s at 120 BPM) with the Note Kit preset. Source: ../MacroFlush/README.md
-// "Instrument Clips and Scores" and the Piano Roll in src/components/PianoRoll.tsx (MacroFlush 0.4.17).
+// "Instrument Clips and Scores" and the Piano Roll in src/components/PianoRoll.tsx (MacroFlush 0.4.18).
 const id = "music-beat";
 const projectPath = `/projects/tutorials/${id}`;
 const patchLabel = "JavaScript / Instrument patch (Note Kit preset)";

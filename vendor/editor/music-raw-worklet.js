@@ -239,8 +239,32 @@
     return shaped === 0 ? 0 : (3 * shaped - shaped * shaped * shaped) / 2;
   }
 
+  // src/music/granularGeometry.ts
+  var MAX_GRANULAR_GRAINS = 24;
+  var GRANULAR_LOOK_SECONDS = 5e-3;
+  var JITTER_SECONDS = 5e-4;
+  var BASELINE_DELAY_SECONDS = 3e-3;
+  var BASELINE_WINDOW_SECONDS = 0.012;
+  function granularReadLagSeconds(size, pitchDistance) {
+    return GRANULAR_LOOK_SECONDS + 2 * JITTER_SECONDS + size * pitchDistance;
+  }
+  function granularReservation(size, density, pitchDistance, minSampleRate) {
+    const grains = Math.min(MAX_GRANULAR_GRAINS, Math.ceil((size + 0.5 / minSampleRate) * density));
+    return { size, pitchDistance, grains };
+  }
+  function granularGeometry({ size, pitchDistance, grains }, rate) {
+    const frames = Math.round(size * rate);
+    const look = Math.round(GRANULAR_LOOK_SECONDS * rate), jitter = Math.round(JITTER_SECONDS * rate);
+    const readAge = look + 2 * jitter + Math.ceil((frames - 1) * pitchDistance);
+    const ring = 2 ** Math.ceil(Math.log2(readAge + 3));
+    const baseline = Math.round(BASELINE_WINDOW_SECONDS * rate);
+    const detector = Math.round(BASELINE_DELAY_SECONDS * rate) + baseline;
+    const bytes = ring * 12 + detector * 4 + frames * 4 + grains * 36;
+    return { frames, look, jitter, ring, baseline, detector, bytes };
+  }
+
   // src/music/effectIr.ts
-  var EFFECT_IR_VERSION = 1;
+  var EFFECT_IR_VERSION = 3;
   var EFFECT_LIMITS = {
     nodes: 32,
     connections: 64,
@@ -268,8 +292,18 @@
     lowShelf: [frequency, db],
     highShelf: [frequency, db],
     delay: [control(1e-3, 1.5, 0.18), control(0, 0.9, 0.35)],
+    modDelay: [control(1e-3, 0.05, 0.012), control(0, 0.05, 4e-3), control(0.05, 10, 0.6), control(-0.9, 0.9, 0), control(0, 1, 0.25)],
     tremolo: [control(0, 30, 4), control(0, 1, 0.5)],
-    bitcrush: [control(2, 24, 8, true), control(1, 4096, 1, true)]
+    bitcrush: [control(2, 24, 8, true), control(1, 4096, 1, true)],
+    granular: [
+      control(0.02, 0.2, 0.064),
+      control(5, 120, 62.5),
+      control(0.5, 2, 1),
+      control(0, 1, 0),
+      control(0, 1, 1, true),
+      control(0, 4294967295, 305419896, true),
+      control(0, 1, 1)
+    ]
   };
   function invalid2(message) {
     throw new Error(message);
@@ -311,9 +345,9 @@
     return { min, max, integer: integer2 };
   }
   var EffectExpressionLimitError = class extends Error {
-    constructor(limit) {
-      super(limit === "depth" ? "Effect expression depth limit reached." : "Effect expression limit reached.");
-      __publicField(this, "limit", limit);
+    constructor(limit2) {
+      super(limit2 === "depth" ? "Effect expression depth limit reached." : "Effect expression limit reached.");
+      __publicField(this, "limit", limit2);
     }
   };
   var UnreachableEffectNodeError = class extends Error {
@@ -322,10 +356,10 @@
       __publicField(this, "nodeId", nodeId);
     }
   };
-  function analyzeEffectControl(value, limit, params, count = { expressions: 0 }) {
+  function analyzeEffectControl(value, limit2, params, count = { expressions: 0 }) {
     const bounds = inspect(value, 0);
-    if (bounds.min < limit.min || bounds.max > limit.max || limit.integer && !bounds.integer) {
-      invalid2(`Effect control must stay within ${limit.min}\u2013${limit.max}${limit.integer ? " (integers)" : ""}.`);
+    if (bounds.min < limit2.min || bounds.max > limit2.max || limit2.integer && !bounds.integer) {
+      invalid2(`Effect control must stay within ${limit2.min}\u2013${limit2.max}${limit2.integer ? " (integers)" : ""}.`);
     }
     return bounds;
     function inspect(expr, depth) {
@@ -358,7 +392,13 @@
     const repeats = feedback === 0 ? 0 : Math.ceil(Math.log(1e-3) / Math.log(feedback));
     return { tailSeconds: time * (1 + repeats), delayDecaySeconds: time * repeats };
   }
-  var stateful = (kind) => kind === "delay" || kind === "tremolo" || kind === "bitcrush";
+  function validateModDelayDepth(minTime, maxDepth) {
+    if (maxDepth >= minTime) invalid2("modDelay depth must be less than time for the entire declared range.");
+  }
+  function modDelayBufferFrames(maxDelaySeconds, sampleRate2) {
+    return Math.ceil(maxDelaySeconds * sampleRate2) + 1;
+  }
+  var stateful = (kind) => kind === "delay" || kind === "modDelay" || kind === "tremolo" || kind === "bitcrush" || kind === "granular";
   var work = {
     input: 2,
     mix: 2,
@@ -371,8 +411,10 @@
     lowShelf: 18,
     highShelf: 18,
     delay: 12,
+    modDelay: 48,
     tremolo: 8,
-    bitcrush: 10
+    bitcrush: 10,
+    granular: 24
   };
   function inspectEffectGraph(graph) {
     fields(
@@ -392,6 +434,9 @@
     const count = { expressions: 0 };
     let connections = 0, statefulParts = 0, delaySeconds = 0, workPerSample = 0;
     const tails = [], decays = [];
+    const granularStages = [];
+    const granular = [];
+    const modDelaySeconds = [];
     const ancestors = [];
     const stateIds = [];
     for (const [id, node] of graph.nodes.entries()) {
@@ -405,18 +450,47 @@
       if (connections > EFFECT_LIMITS.connections) invalid2("Effect connection limit reached.");
       const limits = effectNodeControls[kind];
       if (controls.length !== limits.length) invalid2("Incorrect Effect control count.");
-      const ranges = limits.map((limit, i) => analyzeEffectControl(controls[i], limit, params, count));
+      const ranges = limits.map((limit2, i) => analyzeEffectControl(controls[i], limit2, params, count));
       const prior = new Set(inputs);
       for (const input of inputs) for (const parent of ancestors[input]) prior.add(parent);
+      const upstreamStages = inputs.length ? granularStages[inputs[0]] : 0;
+      if (kind === "mix" && inputs.some((input) => granularStages[input] !== upstreamStages)) {
+        invalid2("Effect mix() inputs have different Granular latency. Use the granular mix option or arrange the parts in series.");
+      }
+      granularStages.push(upstreamStages + Number(kind === "granular"));
       if (stateful(kind)) {
         if (++statefulParts > EFFECT_LIMITS.stateful) invalid2("Effect stateful part limit reached.");
-        if (stateIds.some((previous) => !prior.has(previous))) invalid2("Effect stateful parts must be in series.");
+        const parallel = stateIds.find((previous) => !prior.has(previous));
+        if (parallel !== void 0) {
+          const granularHelp = granularStages[id] > 0 || granularStages[parallel] > 0 ? " Use the granular mix option to blend with its aligned dry input." : "";
+          invalid2("Effect stateful parts must be in series." + granularHelp);
+        }
         stateIds.push(id);
       }
-      const delay = kind === "delay" ? effectDelayTail(ranges[0].max, ranges[1].max) : void 0;
-      if (delay) delaySeconds += ranges[0].max;
+      let delay;
+      if (kind === "delay") {
+        delaySeconds += ranges[0].max;
+        delay = effectDelayTail(ranges[0].max, ranges[1].max);
+      }
+      if (kind === "modDelay") {
+        const [time, depth, , feedback] = ranges;
+        validateModDelayDepth(time.min, depth.max);
+        const maxDelay = time.max + depth.max;
+        modDelaySeconds.push(maxDelay);
+        delay = effectDelayTail(maxDelay, Math.max(Math.abs(feedback.min), Math.abs(feedback.max)));
+      }
+      let granularTail = 0;
+      if (kind === "granular") {
+        if (controls[4] !== 0 && controls[4] !== 1) invalid2("Granular protect must be a literal boolean.");
+        const [size, density, pitch] = ranges;
+        const pitchDistance = Math.max(1 - pitch.min, pitch.max - 1);
+        const reservation = granularReservation(size.max, density.max, pitchDistance, EFFECT_LIMITS.minSampleRate);
+        granular.push(reservation);
+        granularTail = size.max + granularReadLagSeconds(size.max, pitchDistance) + 0.032;
+        workPerSample += reservation.grains * 16;
+      }
       const hold = kind === "bitcrush" ? (ranges[1].max - 1) / EFFECT_LIMITS.minSampleRate : 0;
-      tails.push((delay?.tailSeconds ?? hold) + Math.max(0, ...inputs.map((input) => tails[input])));
+      tails.push((delay?.tailSeconds ?? hold + granularTail) + Math.max(0, ...inputs.map((input) => tails[input])));
       decays.push((delay?.delayDecaySeconds ?? 0) + Math.max(0, ...inputs.map((input) => decays[input])));
       workPerSample += work[kind] + (kind === "mix" ? 2 * inputs.length : 0);
       ancestors.push(prior);
@@ -424,13 +498,42 @@
     for (let id = 0; id < graph.nodes.length; id++) {
       if (id !== graph.output && !ancestors[graph.output].has(id)) throw new UnreachableEffectNodeError(id);
     }
-    return { tailSeconds: tails[graph.output], delayDecaySeconds: decays[graph.output], budget: { statefulParts, delaySeconds, workPerSample } };
+    return {
+      tailSeconds: tails[graph.output],
+      delayDecaySeconds: decays[graph.output],
+      budget: {
+        statefulParts,
+        delaySeconds,
+        workPerSample,
+        ...granular.length && { granular },
+        ...modDelaySeconds.length && { modDelaySeconds }
+      }
+    };
   }
   function validateEffectIr(value) {
     fields(value, ["version", "params", "nodes", "output", "tailSeconds", "delayDecaySeconds", "budget"]);
     const analysis = inspectEffectGraph(value);
-    fields(value.budget, ["statefulParts", "delaySeconds", "workPerSample"]);
+    const budgetFields = ["statefulParts", "delaySeconds", "workPerSample"];
+    fields(value.budget, [...budgetFields, "granular", "modDelaySeconds"], budgetFields);
     if (value.tailSeconds !== analysis.tailSeconds || value.delayDecaySeconds !== analysis.delayDecaySeconds || value.budget.statefulParts !== analysis.budget.statefulParts || value.budget.delaySeconds !== analysis.budget.delaySeconds || value.budget.workPerSample !== analysis.budget.workPerSample) invalid2("Effect IR budgets do not match the graph.");
+    const expectedModDelay = analysis.budget.modDelaySeconds;
+    if (expectedModDelay || own(value.budget, "modDelaySeconds")) {
+      const actual2 = value.budget.modDelaySeconds;
+      if (!expectedModDelay || !Array.isArray(actual2) || actual2.length !== expectedModDelay.length || Array.from(actual2).some((seconds, index2) => seconds !== expectedModDelay[index2])) {
+        invalid2("modDelay reservation does not match the graph.");
+      }
+    }
+    const expected = analysis.budget.granular;
+    if (!expected && !own(value.budget, "granular")) return;
+    const actual = value.budget.granular;
+    if (!expected || !Array.isArray(actual) || actual.length !== expected.length) invalid2("Invalid granular reservation.");
+    for (const [index2, item] of actual.entries()) {
+      fields(item, ["size", "pitchDistance", "grains"]);
+      const reservation = expected[index2];
+      if (item.size !== reservation.size || item.pitchDistance !== reservation.pitchDistance || item.grains !== reservation.grains) {
+        invalid2("Granular reservation does not match the graph.");
+      }
+    }
   }
   function resolveEffectParameters(params, overrides = {}, fallback = false) {
     const values = record(overrides) ? overrides : {};
@@ -452,16 +555,183 @@
     return typeof expr === "number" ? expr : "param" in expr ? params.get(expr.param) : applyEffectMath(expr.operator, evaluateEffectControl(expr.left, params), evaluateEffectControl(expr.right, params));
   }
 
-  // src/music/effectDsp.ts
+  // src/music/granularDsp.ts
   var TAU = 2 * Math.PI;
+  var PAN_SALT = 2654435769;
+  var limit = (value, min, max) => Math.min(max, Math.max(min, value));
+  function mixWord(word) {
+    word = Math.imul(word ^ word >>> 16, 2146121005);
+    word = Math.imul(word ^ word >>> 15, 2221713035);
+    return (word ^ word >>> 16) >>> 0;
+  }
+  function hashUnit(sample, seed) {
+    return mixWord(mixWord(sample >>> 0) + Math.imul(seed, PAN_SALT) >>> 0) / 4294967296;
+  }
+  function createGranularDsp(rate, reservation, initialSize, rampFrames) {
+    const { frames, look, jitter, ring, baseline, detector, bytes } = granularGeometry(reservation, rate);
+    const mask = ring - 1, capacity = reservation.grains;
+    const rawL = new Float32Array(ring), rawR = new Float32Array(ring), keep = new Float32Array(ring);
+    const differences = new Uint32Array(detector);
+    const window = new Float32Array(frames);
+    const starts = new Float64Array(capacity), reads = new Float64Array(capacity), pitches = new Float64Array(capacity);
+    const sizes = new Uint32Array(capacity);
+    const grainGainL = new Float32Array(capacity), grainGainR = new Float32Array(capacity);
+    const fade = Math.round(275e-5 * rate), hold = Math.round(0.01 * rate);
+    const levelMemory = Math.exp(-1 / (0.08 * rate)), levelUpdate = 1 - levelMemory;
+    let priorL = 0, priorR = 0, energy = 0, diffIndex = 0, lastOnset = -Infinity;
+    let count = 0, oldest = 0, next, first;
+    let windowed = 0, targetWindowed = 0;
+    const windowRampStep = 1 / rampFrames;
+    let left = 0, right = 0, windowSize = 0;
+    let centeredPower = 0, spreadPower = 0;
+    const hann = (age, size) => Math.fround(0.5 - 0.5 * Math.cos(TAU * (age + 0.5) / size));
+    function prepareSize(seconds) {
+      const size = limit(Math.round(seconds * rate), 1, frames);
+      if (windowSize === size) return;
+      windowSize = size;
+      for (let age = 0; age < size; age++) window[age] = hann(age, size);
+    }
+    prepareSize(initialSize);
+    function step(inputL, inputR, sample, position, controls, startupFrames) {
+      if (first === void 0) {
+        first = sample;
+        windowed = targetWindowed = Number(controls[0] * controls[1] < 1);
+      }
+      const slot = sample & mask, protection = controls[4] === 1;
+      const l = limit(inputL, -8, 8), r = limit(inputR, -8, 8);
+      const opening = startupFrames ? Math.min(1, (sample - first) / startupFrames) : 1;
+      rawL[slot] = l * opening;
+      rawR[slot] = r * opening;
+      if (protection) {
+        const delta = Math.max(Math.abs(l - priorL), Math.abs(r - priorR));
+        priorL = l;
+        priorR = r;
+        const recent = diffIndex + baseline;
+        energy += differences[recent >= detector ? recent - detector : recent] - differences[diffIndex];
+        const quantized = Math.round(Math.min(delta, 1) * 32768);
+        differences[diffIndex] = quantized * quantized;
+        if (++diffIndex === detector) diffIndex = 0;
+        if (delta >= 0.08 && delta * delta * baseline * 32768 ** 2 >= 12.96 * energy && sample - lastOnset > 4) {
+          lastOnset = sample;
+          for (let i = 1; i <= Math.min(fade, sample - first); i++) {
+            const past = sample - i & mask;
+            keep[past] = Math.min(keep[past], i / fade);
+          }
+        }
+      }
+      keep[slot] = 1 - limit((hold + fade - (sample - lastOnset)) / fade, 0, 1);
+      while (count && sample - starts[oldest] >= sizes[oldest]) {
+        if (++oldest === capacity) oldest = 0;
+        count--;
+      }
+      if (next === void 0) {
+        const hop = Math.ceil(rate / controls[1]);
+        next = sample + (hop - sample % hop) % hop;
+      }
+      if (sample === next) {
+        next = sample + Math.ceil(rate / controls[1]);
+        targetWindowed = Number(controls[0] * controls[1] < 1);
+        if (count < capacity) {
+          const slot2 = oldest + count++;
+          const grain = slot2 >= capacity ? slot2 - capacity : slot2;
+          const size = limit(Math.round(controls[0] * rate), 1, frames);
+          const pitch = controls[2], seed = Math.round(controls[5]) >>> 0;
+          const lag = look + jitter + Math.ceil((size - 1) * Math.max(0, pitch - 1));
+          starts[grain] = sample;
+          reads[grain] = sample - lag + Math.round((hashUnit(position, seed) * 2 - 1) * jitter);
+          pitches[grain] = pitch;
+          sizes[grain] = size;
+          const pan = Math.fround((hashUnit(position, seed ^ PAN_SALT) * 2 - 1) * controls[3]);
+          grainGainL[grain] = Math.sqrt(1 - pan);
+          grainGainR[grain] = Math.sqrt(1 + pan);
+        }
+      }
+      let wetL = 0, wetR = 0, centerL = 0, centerR = 0, weight = 0, panned = false;
+      for (let i = 0, grain = oldest; i < count; i++, grain = grain + 1 === capacity ? 0 : grain + 1) {
+        const age = sample - starts[grain], size = sizes[grain];
+        if (age >= size) continue;
+        const phase = reads[grain] + age * pitches[grain];
+        const index2 = Math.floor(phase), fraction = phase - index2;
+        const a = index2 & mask, b = index2 + 1 & mask;
+        const ka = index2 >= first ? keep[a] : 0, kb = index2 + 1 >= first && index2 < sample ? keep[b] : 0;
+        const w = size === windowSize ? window[age] : hann(age, size);
+        const gainL = grainGainL[grain], gainR = grainGainR[grain];
+        const grainL = (rawL[a] * ka * (1 - fraction) + rawL[b] * kb * fraction) * w;
+        const grainR = (rawR[a] * ka * (1 - fraction) + rawR[b] * kb * fraction) * w;
+        wetL += grainL * gainL;
+        wetR += grainR * gainR;
+        centerL += grainL;
+        centerR += grainR;
+        panned || (panned = gainL !== 1 || gainR !== 1);
+        weight += w;
+      }
+      const dryFrame = sample - look, dry = dryFrame & mask;
+      const dryAvailable = dryFrame >= first;
+      const protect = dryAvailable ? 1 - keep[dry] : 0;
+      if (windowed !== targetWindowed) windowed += limit(targetWindowed - windowed, -windowRampStep, windowRampStep);
+      const divisor = windowed === 1 ? Math.max(1, weight) : weight;
+      let wet = divisor > 0 ? (1 - protect) / divisor : 0;
+      if (windowed > 0 && windowed < 1) wet += ((1 - protect) / Math.max(1, weight) - wet) * windowed;
+      const update = levelUpdate * wet * wet;
+      centeredPower = centeredPower * levelMemory + update * (centerL * centerL + centerR * centerR);
+      spreadPower = spreadPower * levelMemory + update * (wetL * wetL + wetR * wetR);
+      if (panned) wet *= limit(Math.sqrt((centeredPower + 1e-20) / (spreadPower + 1e-20)), 0.5, 2);
+      left = limit(wet * wetL + protect * rawL[dry], -8, 8);
+      right = limit(wet * wetR + protect * rawR[dry], -8, 8);
+      const blend = controls[6];
+      if (blend !== 1) {
+        const dryWeight = dryAvailable ? 1 - blend : 0;
+        left = left * blend + rawL[dry] * dryWeight;
+        right = right * blend + rawR[dry] * dryWeight;
+      }
+    }
+    return {
+      bytes,
+      step,
+      prepareSize,
+      get left() {
+        return left;
+      },
+      get right() {
+        return right;
+      },
+      reset() {
+        count = oldest = priorL = priorR = energy = diffIndex = 0;
+        lastOnset = -Infinity;
+        next = first = void 0;
+        centeredPower = spreadPower = 0;
+        differences.fill(0);
+      }
+    };
+  }
+
+  // src/music/effectDsp.ts
+  var TAU2 = 2 * Math.PI;
   var FLOAT32_MAX = 34028234663852886e22;
   var EFFECT_QUANTUM_FRAMES = 128;
   var safeSample = (value) => Number.isFinite(value) && Math.abs(value) <= FLOAT32_MAX;
   var EFFECT_CONTROL_RAMP_SECONDS = 0.012;
   var EFFECT_APPLY_SECONDS = 0.03;
+  function createLfo(sampleRate2) {
+    let oldFrequency, previousFrame = 0, phase = 0, changing = false;
+    return {
+      step(frame, frequency2) {
+        const cyclesPerSample = frequency2 / sampleRate2;
+        changing || (changing = oldFrequency !== void 0 && frequency2 !== oldFrequency);
+        phase = changing ? (phase + (frame - previousFrame) * cyclesPerSample) % 1 : frame * cyclesPerSample % 1;
+        oldFrequency = frequency2;
+        previousFrame = frame;
+        return phase;
+      },
+      reset() {
+        oldFrequency = void 0;
+        changing = false;
+      }
+    };
+  }
   function biquad(kind, controls, sampleRate2) {
     const [frequency2, second, third] = controls;
-    const angle = TAU * Math.min(frequency2, 0.49 * sampleRate2) / sampleRate2;
+    const angle = TAU2 * Math.min(frequency2, 0.49 * sampleRate2) / sampleRate2;
     const c = Math.cos(angle), s = Math.sin(angle);
     const alpha = s / (2 * second);
     switch (kind) {
@@ -510,8 +780,10 @@
     const rampFrames = Math.max(1, Math.round(sampleRate2 * EFFECT_CONTROL_RAMP_SECONDS));
     const tapFadeFrames = Math.max(1, Math.round(sampleRate2 * EFFECT_APPLY_SECONDS));
     const left = new Float64Array(ir.nodes.length), right = new Float64Array(ir.nodes.length);
-    let failed = false, delayBytes = 0, outLeft = 0, outRight = 0;
+    let failed = false, delayBytes = 0, granularBytes = 0, granularIndex = 0, modDelayIndex = 0, outLeft = 0, outRight = 0;
     let positionOrigin = sample, fadeDelayIn = options.fadeDelayIn === true;
+    const granular = ir.budget.granular;
+    const modDelay = ir.budget.modDelaySeconds;
     const resets = [];
     const updates = [];
     const kernels = ir.nodes.slice(1).map((node, index2) => createKernel(node, index2 + 1));
@@ -612,21 +884,52 @@
           };
         }
         case "tremolo": {
-          let oldFrequency, previousFrame = 0, phase = 0, changing = false;
-          resets.push(() => {
-            oldFrequency = void 0;
-            changing = false;
-          });
+          const lfo = createLfo(sampleRate2);
+          resets.push(lfo.reset);
           return (frame) => {
             const [frequency2, b] = parameters.step();
-            const cyclesPerSample = frequency2 / sampleRate2;
-            changing || (changing = oldFrequency !== void 0 && frequency2 !== oldFrequency);
-            phase = changing ? (phase + (frame - previousFrame) * cyclesPerSample) % 1 : frame * cyclesPerSample % 1;
-            oldFrequency = frequency2;
-            previousFrame = frame;
-            const gain = 1 - b * (0.5 - 0.5 * Math.cos(TAU * phase));
+            const gain = 1 - b * (0.5 - 0.5 * Math.cos(TAU2 * lfo.step(frame, frequency2)));
             left[id] = left[input] * gain;
             right[id] = right[input] * gain;
+          };
+        }
+        case "modDelay": {
+          let read2 = function(buffer, delay) {
+            const age = Math.floor(delay), fraction = delay - age;
+            const index2 = (position + frames - age) % frames;
+            const newer = written >= age ? buffer[index2] : 0;
+            const older = written > age ? buffer[index2 === 0 ? frames - 1 : index2 - 1] : 0;
+            return newer * (1 - fraction) + older * fraction;
+          };
+          var read = read2;
+          const frames = modDelayBufferFrames(modDelay[modDelayIndex++], sampleRate2);
+          const l = new Float32Array(frames), r = new Float32Array(frames);
+          delayBytes += l.byteLength + r.byteLength;
+          const lfo = createLfo(sampleRate2);
+          let position = 0, written = 0;
+          resets.push(() => {
+            position = written = 0;
+            lfo.reset();
+          });
+          return (frame) => {
+            const [time, depth, frequency2, feedback, stereo] = parameters.step();
+            const phase = lfo.step(frame, frequency2);
+            const leftTap = Math.max(1, (time + depth * Math.sin(TAU2 * phase)) * sampleRate2);
+            const rightPhase = (phase + (stereo === 1 ? 0 : stereo)) % 1;
+            const rightTap = Math.max(1, (time + depth * Math.sin(TAU2 * rightPhase)) * sampleRate2);
+            const wetLeft = read2(l, leftTap), wetRight = read2(r, rightTap);
+            const opening = fadeDelayIn ? Math.min(1, written / tapFadeFrames) : 1;
+            const nextLeft = left[input] * opening + wetLeft * feedback, nextRight = right[input] * opening + wetRight * feedback;
+            if (!safeSample(nextLeft) || !safeSample(nextRight)) {
+              failed = true;
+              return;
+            }
+            l[position] = nextLeft;
+            r[position] = nextRight;
+            left[id] = wetLeft;
+            right[id] = wetRight;
+            written++;
+            if (++position === frames) position = 0;
           };
         }
         case "bitcrush": {
@@ -649,6 +952,17 @@
             }
             left[id] = l;
             right[id] = r;
+          };
+        }
+        case "granular": {
+          const processor = createGranularDsp(sampleRate2, granular[granularIndex++], controls[0], rampFrames);
+          granularBytes += processor.bytes;
+          if (options.live) updates.push((values) => processor.prepareSize(readControls(values)[0]));
+          resets.push(processor.reset);
+          return (frame) => {
+            processor.step(left[input], right[input], sample, frame, parameters.step(), fadeDelayIn ? tapFadeFrames : 0);
+            left[id] = processor.left;
+            right[id] = processor.right;
           };
         }
         default: {
@@ -737,6 +1051,9 @@
       },
       get delayBytes() {
         return delayBytes;
+      },
+      get granularBytes() {
+        return granularBytes;
       }
     };
   }

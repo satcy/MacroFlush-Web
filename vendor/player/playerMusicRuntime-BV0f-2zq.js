@@ -946,7 +946,7 @@ function W(e, t, n) {
 		endFrame: Math.floor((n - 1) * e) + Ge + 1
 	};
 }
-function G(e, t, n, r) {
+function et(e, t, n, r) {
 	let i = Math.max(0, t + e.startFrame), a = Math.min(n, t + e.endFrame);
 	return r ? {
 		startFrame: n - a,
@@ -956,7 +956,7 @@ function G(e, t, n, r) {
 		endFrame: a
 	};
 }
-function et(e, t, n, r, i) {
+function tt(e, t, n, r, i) {
 	if (Qe(e, t), n !== "forward" && n !== "reverse") throw RangeError("Invalid Sample direction.");
 	let a = Xe(r, i);
 	if (a === void 0) return;
@@ -966,7 +966,7 @@ function et(e, t, n, r, i) {
 	} : {
 		startInPlaybackOrder: e.frames - t.endFrame,
 		endInPlaybackOrder: e.frames - t.startFrame
-	}, s = Math.ceil((t.endFrame - t.startFrame) / a), c = Float32Array.BYTES_PER_ELEMENT * e.channels * s, l = W(a, 0, s), u = G(l, o.startInPlaybackOrder, e.frames, n === "reverse"), d = Float32Array.BYTES_PER_ELEMENT * (u.endFrame - u.startFrame) * e.channels, f = Float32Array.BYTES_PER_ELEMENT * (l.endFrame - l.startFrame), p = Float64Array.BYTES_PER_ELEMENT * Ke;
+	}, s = Math.ceil((t.endFrame - t.startFrame) / a), c = Float32Array.BYTES_PER_ELEMENT * e.channels * s, l = W(a, 0, s), u = et(l, o.startInPlaybackOrder, e.frames, n === "reverse"), d = Float32Array.BYTES_PER_ELEMENT * (u.endFrame - u.startFrame) * e.channels, f = Float32Array.BYTES_PER_ELEMENT * (l.endFrame - l.startFrame), p = Float64Array.BYTES_PER_ELEMENT * Ke;
 	return {
 		key: JSON.stringify([
 			Ue,
@@ -994,15 +994,15 @@ function et(e, t, n, r, i) {
 		workingBytes: d + f + p + 2 * c
 	};
 }
-function tt(e, t) {
+function nt(e, t) {
 	if (!e?.source || !e.forwardTrim || !e.tuning) throw RangeError("Missing bandlimited Sample recipe.");
-	let { source: n, forwardTrim: r, direction: i, tuning: a, note: o } = e, s = et(n, r, i, a, o);
+	let { source: n, forwardTrim: r, direction: i, tuning: a, note: o } = e, s = tt(n, r, i, a, o);
 	if (s === void 0 || s.key !== t) throw RangeError("Invalid bandlimited Sample plan key.");
 	return s;
 }
 //#endregion
 //#region src/music/sampleVoicePlan.ts
-function K(e, t) {
+function G(e, t) {
 	let n = e[0];
 	if (t < n.sample) return 0;
 	for (let r of e.slice(1)) {
@@ -1011,14 +1011,14 @@ function K(e, t) {
 	}
 	return n.gain;
 }
-function q(e, { startFrame: t, endFrame: n }) {
+function K(e, { startFrame: t, endFrame: n }) {
 	if (!Number.isSafeInteger(e) || !Number.isSafeInteger(t) || !Number.isSafeInteger(n) || t < 0 || t >= n || n > e) throw RangeError("Invalid decoded Sample frame range.");
 	return {
 		startFrame: e - n,
 		endFrame: e - t
 	};
 }
-function nt(e, t, n, r) {
+function rt(e, t, n, r) {
 	if (e.derivedSource) return null;
 	let i = e.loop;
 	if (!i || t <= e.startSample || t >= e.endSample) return null;
@@ -1027,70 +1027,70 @@ function nt(e, t, n, r) {
 		offsetSeconds: (o < i.endFrame ? o : i.startFrame + (o - i.startFrame) % s) / r,
 		envelope: [{
 			sample: t,
-			gain: K(e.envelope, t)
+			gain: G(e.envelope, t)
 		}, ...e.envelope.filter((e) => e.sample > t)]
 	};
 }
-var rt = 1 / 16, it = 16, at = class extends Error {
+var it = 1 / 16, at = 16, ot = class extends Error {
 	detail;
 	constructor(e) {
 		super(`${e} Edit this note in the Score.`), this.detail = e;
 	}
 };
-function J(e, t) {
+function q(e, t) {
 	let n = (e) => Math.round(e * t.sourceRate / 1e6);
 	return {
 		startFrame: n(e.trimStartUs),
 		endFrame: e.trimEndUs === "eof" ? t.frames : n(e.trimEndUs)
 	};
 }
-function Y(e, t, n) {
-	let { startFrame: r, endFrame: i } = J(e, t), a = (e) => Math.round(e * n.sampleRate / t.sourceRate), o = a(r), s = i === t.frames ? Math.min(a(i), n.length) : a(i);
+function J(e, t, n) {
+	let { startFrame: r, endFrame: i } = q(e, t), a = (e) => Math.round(e * n.sampleRate / t.sourceRate), o = a(r), s = i === t.frames ? Math.min(a(i), n.length) : a(i);
 	if (r < 0 || r >= i || i > t.frames || o >= s || s > n.length) throw new V("trim-range", `Reverse Sample trim frames [${o}, ${s}) must select at least one frame within the decoded buffer (${n.length} frames).`);
-	return q(n.length, {
+	return K(n.length, {
 		startFrame: o,
 		endFrame: s
 	});
 }
-function X(e, t, n, r) {
+function Y(e, t, n, r) {
 	if (r) return {
 		valid: !0,
 		...r
 	};
-	let { startFrame: i, endFrame: a } = J(e, t), o = i / t.sourceRate, s = Math.min(a / t.sourceRate, n.length / n.sampleRate) - o;
+	let { startFrame: i, endFrame: a } = q(e, t), o = i / t.sourceRate, s = Math.min(a / t.sourceRate, n.length / n.sampleRate) - o;
 	return {
 		valid: i < a && a <= t.frames,
 		offsetSeconds: o,
 		durationSeconds: s
 	};
 }
-function ot(e, t) {
+function st(e, t) {
 	return Math.fround(2 ** ((t - e.rootNote + e.cents / 100) / 12));
 }
-function st(e, t) {
-	let n = ot(e, t);
-	if (!Number.isFinite(n) || n < rt || n > it) throw new at(`Sample playback rate ${n} is outside the supported range 1/16–16.`);
+function ct(e, t) {
+	let n = st(e, t);
+	if (!Number.isFinite(n) || n < it || n > at) throw new ot(`Sample playback rate ${n} is outside the supported range 1/16–16.`);
 	return n;
 }
-function ct({ recipe: { forwardTrim: e } }) {
+function lt({ recipe: { forwardTrim: e } }) {
 	return e.endFrame - e.startFrame;
 }
-function lt(e, t, n, r) {
+function ut(e, t, n, r) {
 	if (r?.bandlimited) {
 		let i = Xe(e, t) ?? .5;
-		return Math.round(ct(r.bandlimited) * n / r.bandlimited.recipe.source.sampleRate / i);
+		return Math.round(lt(r.bandlimited) * n / r.bandlimited.recipe.source.sampleRate / i);
 	}
-	let i = Math.max(rt, ot(e, t)), a = r ? X(r.settings, r.info, r.buffer, r.trim).durationSeconds : Math.min(B.seconds, e.trimEndUs === "eof" ? B.seconds : (e.trimEndUs - e.trimStartUs) / 1e6 + 1 / B.minRate) + 1 / n;
+	let i = Math.max(it, st(e, t)), a = r ? Y(r.settings, r.info, r.buffer, r.trim).durationSeconds : Math.min(B.seconds, e.trimEndUs === "eof" ? B.seconds : (e.trimEndUs - e.trimStartUs) / 1e6 + 1 / B.minRate) + 1 / n;
 	return Math.ceil(Math.max(0, a) * n / i);
 }
-function ut(e, t, n, { startSample: r, offSample: i, clipEndSample: a, note: o }, s, c, l) {
+function dt(e, t, n, { startSample: r, offSample: i, clipEndSample: a, note: o }, s, c, l) {
 	let { sampleRate: u } = n;
 	if (l && (s || u !== 48e3 || u !== l.recipe.source.sampleRate || n.length !== l.outputFrames || o !== l.recipe.note || e.rootNote !== l.recipe.tuning.rootNote || e.cents !== l.recipe.tuning.cents)) throw Error("The prepared Sample interpolation does not match this voice.");
-	let d = l?.step ?? st(e, o), f = l ? ct(l) : void 0, { valid: p, offsetSeconds: m, durationSeconds: h } = l && f !== void 0 ? {
+	let d = l?.step ?? ct(e, o), f = l ? lt(l) : void 0, { valid: p, offsetSeconds: m, durationSeconds: h } = l && f !== void 0 ? {
 		valid: !0,
 		offsetSeconds: l.playbackTrim.startInPlaybackOrder / u,
 		durationSeconds: f / u
-	} : X(e, t, n, c);
+	} : Y(e, t, n, c);
 	if (!p) throw Error("Sample trim is outside the supported range.");
 	if (s) {
 		let e = (s.endFrame - s.startFrame) / d;
@@ -1119,8 +1119,8 @@ function ut(e, t, n, { startSample: r, offSample: i, clipEndSample: a, note: o }
 		gate: v
 	};
 }
-function dt(e, t, n, r, i, a, o) {
-	let { sampleRate: s } = n, { velocity: c } = r, l = ut(e, t, n, r, i, a, o), { startSample: u, hardEnd: d, offSample: f, endSample: p, gate: m } = l, h = Math.floor((p - u) / 2), g = Math.min(xe(s), h), _ = p === d ? p - g : p, v = Math.min(f, _), y = m ? Math.round(e.adsr.attack * s) : g, b = Math.min(v, u + (m && p - u > xe(s) ? y : Math.min(y, h))), x = e.gain * c / 127, S = m && y ? x * (b - u) / y : x, C = [{
+function ft(e, t, n, r, i, a, o) {
+	let { sampleRate: s } = n, { velocity: c } = r, l = dt(e, t, n, r, i, a, o), { startSample: u, hardEnd: d, offSample: f, endSample: p, gate: m } = l, h = Math.floor((p - u) / 2), g = Math.min(xe(s), h), _ = p === d ? p - g : p, v = Math.min(f, _), y = m ? Math.round(e.adsr.attack * s) : g, b = Math.min(v, u + (m && p - u > xe(s) ? y : Math.min(y, h))), x = e.gain * c / 127, S = m && y ? x * (b - u) / y : x, C = [{
 		sample: u,
 		gain: 0
 	}, {
@@ -1135,7 +1135,7 @@ function dt(e, t, n, r, i, a, o) {
 		});
 	}
 	if (m && f < _) {
-		let t = K(C, f);
+		let t = G(C, f);
 		C.push({
 			sample: f,
 			gain: t
@@ -1147,7 +1147,7 @@ function dt(e, t, n, r, i, a, o) {
 		});
 	} else C.push({
 		sample: _,
-		gain: K(C, _)
+		gain: G(C, _)
 	});
 	C.push({
 		sample: p,
@@ -1173,8 +1173,8 @@ function dt(e, t, n, r, i, a, o) {
 		...i ? { loop: i } : {}
 	};
 }
-function ft(e, t, n, r) {
-	let i = dt(e.settings, e.info, e.buffer, {
+function pt(e, t, n, r) {
+	let i = ft(e.settings, e.info, e.buffer, {
 		...n,
 		note: n.pitch,
 		clipEndSample: r
@@ -1191,7 +1191,7 @@ function ft(e, t, n, r) {
 }
 //#endregion
 //#region src/music/buildSampleVoice.ts
-function pt(e, t, n, r, i, a = 0) {
+function mt(e, t, n, r, i, a = 0) {
 	let o = e.createBufferSource(), s, c;
 	try {
 		return s = e.createGain(), s.gain.value = 0, i && (o.onended = i), o.buffer = n, o.playbackRate.value = r, o.connect(s), a ? (c = e.createGain(), c.gain.value = 0, s.connect(c), c.connect(t)) : s.connect(t), {
@@ -1212,10 +1212,10 @@ function pt(e, t, n, r, i, a = 0) {
 		throw e;
 	}
 }
-function mt(e, t, n) {
+function ht(e, t, n) {
 	e.loop = !0, e.loopStart = n.startFrame / t.sampleRate, e.loopEnd = n.endFrame / t.sampleRate;
 }
-function ht(e, { source: t, gain: n, fade: r }, i, a, o, s, c, l, u, d = 0) {
+function gt(e, { source: t, gain: n, fade: r }, i, a, o, s, c, l, u, d = 0) {
 	let f = (t) => s + (t - o) / e.sampleRate, p = a.endSample + c, m = !1, h, g = f(a.startSample + c);
 	n.gain.setValueAtTime(r ? a.envelope[0].gain : 0, g), r && (r.gain.setValueAtTime(0, g), r.gain.linearRampToValueAtTime(1, f(a.startSample + c + d)));
 	for (let e = 1; e < a.envelope.length; e++) {
@@ -1226,11 +1226,11 @@ function ht(e, { source: t, gain: n, fade: r }, i, a, o, s, c, l, u, d = 0) {
 		let { frames: n, sampleRate: r } = a.derivedSource;
 		if (e.sampleRate !== r || i.sampleRate !== r || i.length !== n || "loop" in a && a.loop || a.endSample - a.startSample > n || t.playbackRate.value !== 1) throw Error("Invalid Sample interpolation source coordinates.");
 		t.start(g, 0, (a.endSample - a.startSample) / r);
-	} else a.loop ? (l || mt(t, i, a.loop), t.start(g, a.offsetSeconds)) : t.start(g, a.offsetSeconds, a.durationSeconds);
+	} else a.loop ? (l || ht(t, i, a.loop), t.start(g, a.offsetSeconds)) : t.start(g, a.offsetSeconds, a.durationSeconds);
 	return t.stop(f(p)), {
 		cut(e, r) {
 			if (m || e >= p) return;
-			let i = Math.min(p, r), o = f(e), s = h && e >= h.start ? h.level * (h.end - e) / (h.end - h.start) : K(a.envelope, e - c);
+			let i = Math.min(p, r), o = f(e), s = h && e >= h.start ? h.level * (h.end - e) / (h.end - h.start) : G(a.envelope, e - c);
 			n.gain.cancelScheduledValues(o), n.gain.linearRampToValueAtTime(s, o), n.gain.linearRampToValueAtTime(0, f(i)), t.stop(f(i)), p = i, h = {
 				start: e,
 				end: i,
@@ -1257,10 +1257,10 @@ function ht(e, { source: t, gain: n, fade: r }, i, a, o, s, c, l, u, d = 0) {
 		}
 	};
 }
-function gt(e, t, n, r, i, a, o, s = 0) {
-	let c = pt(e, t, n, r.derivedSource ? 1 : r.rate, o, s);
+function _t(e, t, n, r, i, a, o, s = 0) {
+	let c = mt(e, t, n, r.derivedSource ? 1 : r.rate, o, s);
 	try {
-		return ht(e, c, n, r, i, a, 0, !1, o, s);
+		return gt(e, c, n, r, i, a, 0, !1, o, s);
 	} catch (e) {
 		try {
 			c.source.disconnect();
@@ -1274,7 +1274,7 @@ function gt(e, t, n, r, i, a, o, s = 0) {
 		throw e;
 	}
 }
-function _t(e, t, n, r, i, a) {
+function vt(e, t, n, r, i, a) {
 	let o, s, c, l = !1;
 	function u() {
 		if (!l) {
@@ -1302,15 +1302,15 @@ function _t(e, t, n, r, i, a) {
 		}
 	}
 	try {
-		let i = n.bandlimited ? 1 : st(n.settings, r);
-		o = t.acquire(), s = pt(e, o.node, n.buffer, i, a), n.loop && mt(s.source, n.buffer, n.loop);
+		let i = n.bandlimited ? 1 : ct(n.settings, r);
+		o = t.acquire(), s = mt(e, o.node, n.buffer, i, a), n.loop && ht(s.source, n.buffer, n.loop);
 	} catch (e) {
 		throw u(), e;
 	}
 	let d = s;
 	return {
 		start(t, r = 0) {
-			return c = ht(e, d, n.buffer, t, 0, 0, r, !0, a), {
+			return c = gt(e, d, n.buffer, t, 0, 0, r, !0, a), {
 				cut: c.cut,
 				dispose: u,
 				hasPendingWorkletTerminals: () => !1
@@ -1319,7 +1319,7 @@ function _t(e, t, n, r, i, a) {
 		dispose: u
 	};
 }
-function vt(e, t) {
+function yt(e, t) {
 	let n = e.createGain(), r = 0, i;
 	return {
 		acquire() {
@@ -1355,7 +1355,7 @@ function vt(e, t) {
 }
 //#endregion
 //#region src/music/musicOutputTiming.ts
-function yt(e, t, n, r, i, a) {
+function bt(e, t, n, r, i, a) {
 	if (!(Number.isFinite(t) && t > 0 && Number.isFinite(n) && n > 0) || ![
 		r,
 		i,
@@ -1370,12 +1370,12 @@ function yt(e, t, n, r, i, a) {
 }
 //#endregion
 //#region src/music/sampleAudition.ts
-var bt = (e, t) => ({
+var xt = (e, t) => ({
 	ok: !1,
 	reason: e,
 	message: t
 });
-function xt() {
+function St() {
 	let e = /* @__PURE__ */ new Set(), t = [], n = (e) => Math.ceil(e.currentTime * e.sampleRate);
 	function r(n, r) {
 		if (e.delete(n)) {
@@ -1447,21 +1447,21 @@ function xt() {
 			noteId: ""
 		}, p = [], m = [], h = !1;
 		try {
-			let t = vt(i, () => ({
+			let t = yt(i, () => ({
 				node: a,
 				release() {}
 			}));
 			for (let { prepared: e, lease: n } of c) {
 				let a;
 				try {
-					a = ft(e, f, {
+					a = pt(e, f, {
 						pitch: l,
 						velocity: u,
 						startSample: 0,
 						offSample: e.loop ? 60 * i.sampleRate : 2 ** 53 - 1
 					}, 2 ** 53 - 1).sample;
 				} catch (e) {
-					return bt("invalid-settings", e instanceof Error ? e.message : "Invalid Sample settings.");
+					return xt("invalid-settings", e instanceof Error ? e.message : "Invalid Sample settings.");
 				}
 				let o, s = new Promise((e) => {
 					o = e;
@@ -1469,9 +1469,9 @@ function xt() {
 				try {
 					d = n.retain();
 				} catch {
-					return bt("not-ready", "The Sample buffer is no longer ready.");
+					return xt("not-ready", "The Sample buffer is no longer ready.");
 				}
-				let m = _t(i, t, e, l, d, () => r(c, "ended"));
+				let m = vt(i, t, e, l, d, () => r(c, "ended"));
 				p.push({
 					graph: m,
 					start(t) {
@@ -1498,12 +1498,12 @@ function xt() {
 			try {
 				t.connectAt(_);
 			} catch {
-				return bt("graph-error", "Unable to connect the Sample layer before its attack.");
+				return xt("graph-error", "Unable to connect the Sample layer before its attack.");
 			}
 			for (let { voice: t } of m) e.add(t);
 			return h = !0, s(m, d);
 		} catch {
-			return bt("graph-error", "Unable to start the Sample audio graph.");
+			return xt("graph-error", "Unable to start the Sample audio graph.");
 		} finally {
 			if (!h) for (let { graph: e } of p) try {
 				e.dispose();
@@ -1521,7 +1521,7 @@ function xt() {
 			let s;
 			try {
 				let e = t.loop ? g + 60 * i.sampleRate : 2 ** 53 - 1;
-				s = ft(t, {
+				s = pt(t, {
 					occurrence: 0,
 					clipId: o,
 					scoreId: "",
@@ -1533,20 +1533,20 @@ function xt() {
 					offSample: e
 				}, 2 ** 53 - 1).sample;
 			} catch (e) {
-				return v(bt("invalid-settings", e instanceof Error ? e.message : "Invalid Sample settings."));
+				return v(xt("invalid-settings", e instanceof Error ? e.message : "Invalid Sample settings."));
 			}
 			let c;
 			try {
 				c = n.retain();
 			} catch {
-				return v(bt("not-ready", "The Sample buffer is no longer ready."));
+				return v(xt("not-ready", "The Sample buffer is no longer ready."));
 			}
 			let l, f = new Promise((e) => {
 				l = e;
 			}), p;
 			try {
 				p = {
-					graph: gt(i, a, n.buffer, s, 0, 0, () => r(p, "ended")),
+					graph: _t(i, a, n.buffer, s, 0, 0, () => r(p, "ended")),
 					context: i,
 					token: n,
 					release: () => c.release(),
@@ -1555,7 +1555,7 @@ function xt() {
 					complete: l
 				};
 			} catch {
-				return c.release(), v(bt("graph-error", "Unable to start the Sample audio graph."));
+				return c.release(), v(xt("graph-error", "Unable to start the Sample audio graph."));
 			}
 			e.add(p), _.push({
 				voice: p,
@@ -1580,13 +1580,13 @@ function xt() {
 }
 //#endregion
 //#region src/music/sampleWaveform.ts
-var St = 320, Ct = /* @__PURE__ */ new WeakMap();
-function wt(e, t) {
-	let n = Ct.get(e);
+var Ct = 320, wt = /* @__PURE__ */ new WeakMap();
+function Tt(e, t) {
+	let n = wt.get(e);
 	if (n) return n;
-	let r = Math.floor(t.frames * 1e6 / t.sourceRate), i = new Float32Array(St * 2), a = Array.from({ length: e.numberOfChannels }, (t, n) => e.getChannelData(n));
-	for (let t = 0; t < St; t++) {
-		let n = Math.floor(t * e.length / St), r = Math.min(e.length, Math.max(n + 1, Math.floor((t + 1) * e.length / St))), o = 0, s = 0;
+	let r = Math.floor(t.frames * 1e6 / t.sourceRate), i = new Float32Array(Ct * 2), a = Array.from({ length: e.numberOfChannels }, (t, n) => e.getChannelData(n));
+	for (let t = 0; t < Ct; t++) {
+		let n = Math.floor(t * e.length / Ct), r = Math.min(e.length, Math.max(n + 1, Math.floor((t + 1) * e.length / Ct))), o = 0, s = 0;
 		for (let e = n; e < r; e += Math.max(1, Math.floor((r - n) / 128))) for (let t of a) {
 			let n = t[e];
 			o = Math.min(o, n), s = Math.max(s, n);
@@ -1597,14 +1597,14 @@ function wt(e, t) {
 		durationUs: r,
 		peaks: i
 	};
-	return Ct.set(e, o), o;
+	return wt.set(e, o), o;
 }
 //#endregion
 //#region src/music/prepareSampleZone.ts
-function Tt(t, n) {
+function Et(t, n) {
 	return `Instrument ${e(t.name)}, Zone ${e(n.id)}`;
 }
-function Et(e, t, n) {
+function Dt(e, t, n) {
 	if (!e.loop) return;
 	let r = (e) => Math.round(e * t.sourceRate / 1e6), i = (e) => Math.round(e * n.sampleRate / t.sourceRate), a = r(e.loop.startUs), o = r(e.loop.endUs), s = r(e.trimStartUs), c = e.trimEndUs === "eof" ? t.frames : r(e.trimEndUs), l = i(a), u = i(o), d = o === t.frames && u === n.length + 1 && Math.floor(o * n.sampleRate / t.sourceRate) === n.length ? n.length : u;
 	if (s > a || a >= o || o > c || c > t.frames || l >= d || d > n.length) throw new V("loop-range", `Sample loop frames ${l}–${d} must fit the trim and the decoded buffer (${n.length} frames).`);
@@ -1616,7 +1616,7 @@ function Et(e, t, n) {
 		fade: f
 	};
 }
-async function Dt(e, t, n, r, i, a, o) {
+async function Ot(e, t, n, r, i, a, o) {
 	let s = {
 		...t,
 		mode: e.sample.mode,
@@ -1627,7 +1627,7 @@ async function Dt(e, t, n, r, i, a, o) {
 	};
 	try {
 		i.throwIfAborted();
-		let e = n.buffer, c = t.direction === "reverse", l = Et(t, n.info, e), u = l && c ? q(e.length, {
+		let e = n.buffer, c = t.direction === "reverse", l = Dt(t, n.info, e), u = l && c ? K(e.length, {
 			startFrame: l.first,
 			endFrame: l.last
 		}) : l && {
@@ -1646,7 +1646,7 @@ async function Dt(e, t, n, r, i, a, o) {
 			},
 			lease: n
 		};
-		let p = e.sampleRate, m = c ? Y(s, n.info, e) : void 0, h = d && u ? u.endFrame : e.length, g = e.numberOfChannels, _ = wt(n.buffer, n.info), v = c ? "reverse" : "forward", y = JSON.stringify(d && u ? [
+		let p = e.sampleRate, m = c ? J(s, n.info, e) : void 0, h = d && u ? u.endFrame : e.length, g = e.numberOfChannels, _ = Tt(n.buffer, n.info), v = c ? "reverse" : "forward", y = JSON.stringify(d && u ? [
 			v,
 			u.startFrame,
 			u.endFrame,
@@ -1657,7 +1657,7 @@ async function Dt(e, t, n, r, i, a, o) {
 				let r = e.getChannelData(n), i = t.getChannelData(n);
 				if (c) for (let t = 0; t < h; t++) i[t] = r[e.length - 1 - t];
 				else i.set(r.subarray(0, h));
-				d && u && Ot(i, u.startFrame, u.endFrame, d);
+				d && u && kt(i, u.startFrame, u.endFrame, d);
 			}
 			return t;
 		}, i, o);
@@ -1678,24 +1678,24 @@ async function Dt(e, t, n, r, i, a, o) {
 			lease: b
 		};
 	} catch (r) {
-		throw n.release(), i.throwIfAborted(), new V(r instanceof V ? r.code : "decode-failed", `${Tt(e, t)}: ${r instanceof Error ? r.message : String(r)}`);
+		throw n.release(), i.throwIfAborted(), new V(r instanceof V ? r.code : "decode-failed", `${Et(e, t)}: ${r instanceof Error ? r.message : String(r)}`);
 	}
 }
-function Ot(e, t, n, r) {
+function kt(e, t, n, r) {
 	for (let i = 0; i < r; i++) {
 		let a = r > 1 ? i / (r - 1) : 1, o = n - r + i;
 		e[o] = e[o] * (1 - a) + e[t + i] * a;
 	}
 }
-function kt(e, t, n, r, i) {
+function At(e, t, n, r, i) {
 	let a = r.bandlimitedSource(n);
 	if (a.sampleRate !== 48e3 || t?.loop) throw new V("sample-interpolation-prepare-failed", t?.loop ? "Sample interpolation requires a non-looping Sample." : "Sample interpolation requires 48000 Hz audio.");
 	let o = t ?? e;
-	return et(a, $e(o, n.info, a), t?.direction ?? "forward", o, i);
+	return tt(a, $e(o, n.info, a), t?.direction ?? "forward", o, i);
 }
 //#endregion
 //#region src/music/instrumentParameters.ts
-function At(e) {
+function jt(e) {
 	let t = ne(e);
 	return e.params.map(({ name: e, ...n }) => ({
 		...n,
@@ -1705,12 +1705,12 @@ function At(e) {
 		...t ? { writable: !1 } : {}
 	}));
 }
-function jt(e, t) {
+function Mt(e, t) {
 	return Math.max(e.min ?? -Infinity, Math.min(e.max ?? Infinity, t ?? e.default));
 }
 //#endregion
 //#region src/core/sampleInstrumentCommands.ts
-function Mt(e, t, n = []) {
+function Nt(e, t, n = []) {
 	let r = t.find((t) => t.id === e);
 	if (!r) return {
 		status: "missing-asset",
@@ -1748,7 +1748,7 @@ function Mt(e, t, n = []) {
 }
 //#endregion
 //#region src/music/sampleBandlimitedCache.ts
-function Nt(e = B.workingBytes) {
+function Pt(e = B.workingBytes) {
 	let t = Je, n = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map(), a = 0, o = 0, s = 0, c = 0, l = 0, u = 0;
 	function d(e) {
 		let t = o, r = [];
@@ -1875,12 +1875,12 @@ function Nt(e = B.workingBytes) {
 }
 //#endregion
 //#region src/music/sampleBandlimitedWorkerClient.ts
-var Pt = () => new Worker(new URL(
+var Ft = () => new Worker(new URL(
 	/* @vite-ignore */
 	"" + new URL("assets/sampleBandlimitedWorker-B-4zjI-9.js", import.meta.url).href,
 	"" + import.meta.url
-), { type: "module" }), Ft = (e = "The Sample interpolation Worker is unavailable.") => new V("sample-interpolation-prepare-failed", e, void 0, "worker-unavailable");
-function It(e, t, n) {
+), { type: "module" }), It = (e = "The Sample interpolation Worker is unavailable.") => new V("sample-interpolation-prepare-failed", e, void 0, "worker-unavailable");
+function Lt(e, t, n) {
 	if (!e || typeof e != "object" || !("id" in e) || e.id !== t || !("key" in e) || e.key !== n.key || !("kind" in e)) throw Error("Invalid Sample Worker response.");
 	if (e.kind === "failed") throw Error("Sample Worker could not derive PCM.");
 	if (e.kind !== "ready" || !("pcm" in e) || !Array.isArray(e.pcm) || e.pcm.length !== n.recipe.source.channels) throw Error("Invalid Sample Worker response.");
@@ -1891,13 +1891,13 @@ function It(e, t, n) {
 	}
 	return e.pcm;
 }
-async function Lt(e, t, n, r, i = Pt, a = 1e4) {
+async function Rt(e, t, n, r, i = Ft, a = 1e4) {
 	r.throwIfAborted();
 	let o;
 	try {
 		o = i();
 	} catch {
-		throw Ft();
+		throw It();
 	}
 	let s, c = () => {};
 	try {
@@ -1908,12 +1908,12 @@ async function Lt(e, t, n, r, i = Pt, a = 1e4) {
 			}
 			o.onmessage = (n) => {
 				try {
-					i(It(n.data, e, t));
+					i(Lt(n.data, e, t));
 				} catch (e) {
 					l(e);
 				}
 			}, o.onerror = (e) => {
-				e.preventDefault?.(), l(Ft("Sample Worker stopped unexpectedly."));
+				e.preventDefault?.(), l(It("Sample Worker stopped unexpectedly."));
 			}, o.onmessageerror = () => l(/* @__PURE__ */ Error("Sample Worker returned an unreadable message.")), s = setTimeout(() => l(/* @__PURE__ */ Error("Sample Worker did not respond.")), a);
 			let u = {
 				kind: "derive",
@@ -1930,10 +1930,10 @@ async function Lt(e, t, n, r, i = Pt, a = 1e4) {
 }
 //#endregion
 //#region src/music/sampleBandlimitedPreparation.ts
-var Rt = (e) => new V("sample-interpolation-prepare-failed", e), zt = (e) => new V("sample-interpolation-budget", "The Sample interpolation working budget is unavailable.", e);
-function Bt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
+var zt = (e) => new V("sample-interpolation-prepare-failed", e), Bt = (e) => new V("sample-interpolation-budget", "The Sample interpolation working budget is unavailable.", e);
+function Vt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
 	if (!Number.isSafeInteger(e) || e < 1 || e > B.workingBytes) throw RangeError("Invalid shared Sample working budget.");
-	let r = Nt(e), i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set(), s = 0, c = 0, l = new AbortController(), u = () => l.signal.aborted;
+	let r = Pt(e), i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set(), s = 0, c = 0, l = new AbortController(), u = () => l.signal.aborted;
 	function d() {
 		for (let e of o) e();
 	}
@@ -1960,15 +1960,15 @@ function Bt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
 	async function h(e, a, o, s, c, l, f) {
 		let p, m = o.controller.signal;
 		try {
-			if (m.throwIfAborted(), u()) throw Rt("Sample interpolation preparation is closed.");
-			let { startFrame: r, endFrame: i } = l.inputWindow, a = await Lt(e, l, Array.from({ length: s.buffer.numberOfChannels }, (e, t) => s.buffer.getChannelData(t).slice(r, i)), m, t, n);
+			if (m.throwIfAborted(), u()) throw zt("Sample interpolation preparation is closed.");
+			let { startFrame: r, endFrame: i } = l.inputWindow, a = await Rt(e, l, Array.from({ length: s.buffer.numberOfChannels }, (e, t) => s.buffer.getChannelData(t).slice(r, i)), m, t, n);
 			m.throwIfAborted();
 			let { sampleRate: o } = l.recipe.source, c = f(a.length, l.outputFrames, o);
 			if (c.numberOfChannels !== a.length || c.length !== l.outputFrames || c.sampleRate !== o) throw Error("Sample AudioBuffer dimensions do not match the interpolation plan.");
 			for (let [e, t] of a.entries()) c.copyToChannel(t, e);
 			m.throwIfAborted(), p = c;
 		} catch (e) {
-			throw m.aborted && m.reason instanceof V ? m.reason : e instanceof V && e.reason === "worker-unavailable" ? e : Rt(e instanceof Error ? e.message : "Sample interpolation preparation failed.");
+			throw m.aborted && m.reason instanceof V ? m.reason : e instanceof V && e.reason === "worker-unavailable" ? e : zt(e instanceof Error ? e.message : "Sample interpolation preparation failed.");
 		} finally {
 			r.settle(e, p) === "published" && (o.pin = r.acquire(a, l.key)), c.release(), i.delete(e), d();
 		}
@@ -1978,14 +1978,14 @@ function Bt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
 		let o = r.acquire(e, t);
 		if (!o) {
 			if (!a) return;
-			throw Rt("The prepared Sample interpolation is no longer available.");
+			throw zt("The prepared Sample interpolation is no longer available.");
 		}
 		let s = !1;
 		return {
 			buffer: o.value,
 			info: n,
 			retain() {
-				if (s || u()) throw Rt("The prepared Sample interpolation lease is unavailable.");
+				if (s || u()) throw zt("The prepared Sample interpolation lease is unavailable.");
 				return g(e, t, n, i);
 			},
 			release() {
@@ -1996,7 +1996,7 @@ function Bt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
 	function _(e, t, n) {
 		return e.clients++, new Promise((r, i) => {
 			let a = () => {
-				t.removeEventListener("abort", s), --e.clients === 0 && (e.controller.abort(Rt("Sample interpolation preparation was canceled.")), e.pin?.release(), e.pin = void 0, d());
+				t.removeEventListener("abort", s), --e.clients === 0 && (e.controller.abort(zt("Sample interpolation preparation was canceled.")), e.pin?.release(), e.pin = void 0, d());
 			}, o = !1, s = () => {
 				o || (o = !0, a(), i(t.reason));
 			};
@@ -2020,28 +2020,28 @@ function Bt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
 		c.throwIfAborted();
 		let l;
 		try {
-			l = tt(n, o);
+			l = nt(n, o);
 		} catch {
-			throw Rt("Sample interpolation plan does not match its reservation key.");
+			throw zt("Sample interpolation plan does not match its reservation key.");
 		}
 		let { source: p } = l.recipe;
-		if (t.buffer.sampleRate !== p.sampleRate || t.buffer.length !== p.frames || t.buffer.numberOfChannels !== p.channels) throw Rt("Decoded Sample does not match the interpolation plan.");
-		if (l.workingBytes + p.frames * p.channels * 4 > e) throw zt();
+		if (t.buffer.sampleRate !== p.sampleRate || t.buffer.length !== p.frames || t.buffer.numberOfChannels !== p.channels) throw zt("Decoded Sample does not match the interpolation plan.");
+		if (l.workingBytes + p.frames * p.channels * 4 > e) throw Bt();
 		let v = a.get(p.revision);
 		v || (v = new AbortController(), a.set(p.revision, v));
 		let y = v.signal, b = AbortSignal.any([c, y]), { generation: x } = r.stats();
 		for (;;) {
-			if (b.throwIfAborted(), u()) throw Rt("Sample interpolation preparation is closed.");
+			if (b.throwIfAborted(), u()) throw zt("Sample interpolation preparation is closed.");
 			let e = r.request(x, l, p.revision);
 			if (e.status === "ready") return g(x, o, t.info, y);
-			if (e.status === "stale") throw Rt("Sample interpolation preparation was invalidated.");
-			if (e.status === "budget") throw zt();
+			if (e.status === "stale") throw zt("Sample interpolation preparation was invalidated.");
+			if (e.status === "budget") throw Bt();
 			if (e.status === "busy") {
-				if (!m()) throw zt(!0);
+				if (!m()) throw Bt(!0);
 				await f(b);
 				continue;
 			}
-			if (e.status !== "started" && e.status !== "pending") throw Rt("Invalid Sample interpolation admission.");
+			if (e.status !== "started" && e.status !== "pending") throw zt("Invalid Sample interpolation admission.");
 			let { id: n } = e.job;
 			if (e.status === "pending") {
 				let e = i.get(n);
@@ -2057,7 +2057,7 @@ function Bt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
 			try {
 				a = t.retain();
 			} catch {
-				throw r.settle(n), d(), Rt("Sample interpolation input lease is unavailable.");
+				throw r.settle(n), d(), zt("Sample interpolation input lease is unavailable.");
 			}
 			let v = {
 				controller: new AbortController(),
@@ -2068,7 +2068,7 @@ function Bt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
 		}
 	}
 	function y(e) {
-		let t = Rt("Sample interpolation preparation was invalidated."), { invalidated: n } = e === void 0 ? r.advanceGeneration() : r.invalidateRevision(e);
+		let t = zt("Sample interpolation preparation was invalidated."), { invalidated: n } = e === void 0 ? r.advanceGeneration() : r.invalidateRevision(e);
 		if (e === void 0) {
 			for (let e of a.values()) e.abort(t);
 			a.clear();
@@ -2104,7 +2104,7 @@ function Bt({ workingBytes: e = B.workingBytes, spawn: t, timeoutMs: n } = {}) {
 }
 //#endregion
 //#region src/music/sampleDecodeCache.ts
-function Vt(e) {
+function Ht(e) {
 	let t = 0, n = [];
 	function r() {
 		t--, n.shift()?.();
@@ -2119,12 +2119,12 @@ function Vt(e) {
 		n.push(o), i.addEventListener("abort", s, { once: !0 });
 	}));
 }
-function Ht(e) {
-	let t = Bt(e), n = /* @__PURE__ */ new WeakMap(), r = 0;
+function Ut(e) {
+	let t = Vt(e), n = /* @__PURE__ */ new WeakMap(), r = 0;
 	return {
 		...t,
-		decodeSlot: Vt(B.concurrentDecodes),
-		inputAdmission: Vt(1),
+		decodeSlot: Ht(B.concurrentDecodes),
+		inputAdmission: Ht(1),
 		revision(e) {
 			if (typeof e == "string") return JSON.stringify(["source", e]);
 			let t = n.get(e);
@@ -2132,9 +2132,9 @@ function Ht(e) {
 		}
 	};
 }
-var Ut = /* @__PURE__ */ new WeakMap();
-function Wt(e) {
-	let t = Ht(e), n = /* @__PURE__ */ new Map(), r = {
+var Wt = /* @__PURE__ */ new WeakMap();
+function Gt(e) {
+	let t = Ut(e), n = /* @__PURE__ */ new Map(), r = {
 		workingBytes: e?.workingBytes ?? B.workingBytes,
 		invalidate: t.invalidate,
 		invalidateSource(e) {
@@ -2183,14 +2183,14 @@ function Wt(e) {
 			]);
 		}
 	};
-	return Ut.set(r, t), r;
+	return Wt.set(r, t), r;
 }
-function Gt({ decode: e, scope: t, workingBytes: n = t?.workingBytes ?? B.workingBytes, inputBytes: r = B.inputBytes }) {
+function Kt({ decode: e, scope: t, workingBytes: n = t?.workingBytes ?? B.workingBytes, inputBytes: r = B.inputBytes }) {
 	let i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Set();
 	if (t && n !== t.workingBytes) throw RangeError("Sample scope and decode cache must share one working limit.");
-	let o = t && Ut.get(t);
+	let o = t && Wt.get(t);
 	if (t && !o) throw RangeError("Invalid Sample preparation scope.");
-	let s = /* @__PURE__ */ new WeakMap(), c = o?.decodeSlot ?? Vt(B.concurrentDecodes), l = o?.inputAdmission ?? Vt(1), u = new AbortController(), d = o ? AbortSignal.any([u.signal, o.signal]) : u.signal, f = () => d.aborted, p = 0, m = 0, h = /* @__PURE__ */ new Set(), g = () => {
+	let s = /* @__PURE__ */ new WeakMap(), c = o?.decodeSlot ?? Ht(B.concurrentDecodes), l = o?.inputAdmission ?? Ht(1), u = new AbortController(), d = o ? AbortSignal.any([u.signal, o.signal]) : u.signal, f = () => d.aborted, p = 0, m = 0, h = /* @__PURE__ */ new Set(), g = () => {
 		for (let e of h) e();
 	};
 	function _(e, t) {
@@ -2472,7 +2472,7 @@ function Gt({ decode: e, scope: t, workingBytes: n = t?.workingBytes ?? B.workin
 		}
 	};
 }
-async function Kt(e, t, n = B.inputBytes, r) {
+async function qt(e, t, n = B.inputBytes, r) {
 	let i = AbortSignal.timeout(3e4), a = AbortSignal.any([t, i]), o = await fetch(e, {
 		signal: a,
 		redirect: r
@@ -2515,39 +2515,39 @@ async function Kt(e, t, n = B.inputBytes, r) {
 }
 //#endregion
 //#region src/music/sampleAudioSource.ts
-var qt = /* @__PURE__ */ new WeakMap();
-function Jt(e, t, n, r) {
+var Jt = /* @__PURE__ */ new WeakMap();
+function Yt(e, t, n, r) {
 	let i = e.revision?.(t);
 	if (e.cacheScope || r) return JSON.stringify([
 		e.cacheScope,
 		t,
 		i ? ["revision", i] : ["url", n]
 	]);
-	let a = qt.get(e);
-	a || qt.set(e, a = /* @__PURE__ */ new Map());
+	let a = Jt.get(e);
+	a || Jt.set(e, a = /* @__PURE__ */ new Map());
 	let o = a.get(t);
 	return o || a.set(t, o = {}), o;
 }
-function Yt(e, t, n) {
+function Xt(e, t, n) {
 	let r = n?.audioAssetId ?? (m(e) ? void 0 : e.sample.audioAssetId);
 	if (!r) throw new Ie("zone-required", `Instrument "${e.name}" requires a Sample Zone.`);
 	let i = `Instrument "${e.name}"${n ? `, Zone ${JSON.stringify(n.id)}` : ""}`;
 	if (t.sourcesReady === !1) throw new Ie("resolving", `${i} audio asset "${r}": audio is still resolving; try again when it is ready.`);
-	let a = t.assets.find((e) => e.id === r), o = t.deferredLinkedAudio?.get(r) ?? (a?.kind === "audio" ? a.sourceUrl : void 0), s = Mt(r, t.assets, t.states);
+	let a = t.assets.find((e) => e.id === r), o = t.deferredLinkedAudio?.get(r) ?? (a?.kind === "audio" ? a.sourceUrl : void 0), s = Nt(r, t.assets, t.states);
 	if (a?.kind !== "audio" || !o || s.status !== "ready") {
 		let e = s.status === "unresolved-source" ? `${s.code}: ${s.message ?? "resolver failed"}` : s.status === "pending" ? "audio is still resolving; try again when it is ready" : s.status;
 		throw new Ie(s.status === "unresolved-source" ? s.code : s.status === "pending" ? "resolving" : s.status === "ready" ? "no-url" : s.status, `${i} audio asset "${r}": ${e === "ready" ? "no resolved URL" : e}.`);
 	}
 	return {
-		key: Jt(t, r, o, n),
-		load: (e, n) => Kt(o, e, n, t.rejectRedirects ? "error" : void 0),
+		key: Yt(t, r, o, n),
+		load: (e, n) => qt(o, e, n, t.rejectRedirects ? "error" : void 0),
 		...t.retain ? { retain: () => t.retain() } : {}
 	};
 }
-function Xt(e, t, n) {
+function Zt(e, t, n) {
 	if (!n) return {};
 	try {
-		return { source: Yt(e, n, t) };
+		return { source: Xt(e, n, t) };
 	} catch (e) {
 		return { issue: {
 			code: "source-unavailable",
@@ -2557,7 +2557,7 @@ function Xt(e, t, n) {
 }
 //#endregion
 //#region src/music/sampleInterpolationDiagnostics.ts
-var Zt = {
+var Qt = {
 	"source-unavailable": "The Sample audio source is unavailable.",
 	"input-limit": `The Sample WAV exceeds the ${B.inputBytes / 1024 ** 2} MiB input limit.`,
 	"duration-limit": `The Sample WAV exceeds the ${B.seconds}-second limit.`,
@@ -2569,7 +2569,7 @@ var Zt = {
 	"trim-range": "The Sample trim is outside the decoded audio range.",
 	"sample-interpolation-budget": "The Sample interpolation working budget is unavailable.",
 	"sample-interpolation-prepare-failed": "Unable to prepare Sample interpolation."
-}, Qt = {
+}, $t = {
 	"missing-asset": "missing-asset. Restore the audio asset or choose another one.",
 	"wrong-asset-kind": "wrong-asset-kind. Choose an audio asset.",
 	"missing-source": "missing-source. Attach audio media to the asset.",
@@ -2583,8 +2583,8 @@ var Zt = {
 	"zone-required": "The Instrument requires a Sample Zone.",
 	timeout: "Reading the Sample audio timed out. Try again."
 };
-function Z(t, n, r, i, a) {
-	let o = t instanceof V ? t : void 0, s = o && Object.prototype.hasOwnProperty.call(Zt, o.code) ? o.code : "sample-interpolation-prepare-failed", c = s === "decode-budget" || s === "sample-interpolation-budget", l = o?.reason === "worker-unavailable", u = t instanceof Fe ? `The Sample WAV is ${Number(t.durationSeconds.toFixed(6))} seconds long and exceeds the ${B.seconds}-second limit.` : t instanceof Ie && Object.prototype.hasOwnProperty.call(Qt, t.sourceFailure) ? Qt[t.sourceFailure] : l ? "The Sample interpolation Worker is unavailable." : Zt[s], d = r?.audioAssetId ?? (n && !m(n) ? n.sample.audioAssetId : void 0), f = d === void 0 ? void 0 : a?.find((e) => e.id === d && e.kind === "audio"), p = [
+function X(t, n, r, i, a) {
+	let o = t instanceof V ? t : void 0, s = o && Object.prototype.hasOwnProperty.call(Qt, o.code) ? o.code : "sample-interpolation-prepare-failed", c = s === "decode-budget" || s === "sample-interpolation-budget", l = o?.reason === "worker-unavailable", u = t instanceof Fe ? `The Sample WAV is ${Number(t.durationSeconds.toFixed(6))} seconds long and exceeds the ${B.seconds}-second limit.` : t instanceof Ie && Object.prototype.hasOwnProperty.call($t, t.sourceFailure) ? $t[t.sourceFailure] : l ? "The Sample interpolation Worker is unavailable." : Qt[s], d = r?.audioAssetId ?? (n && !m(n) ? n.sample.audioAssetId : void 0), f = d === void 0 ? void 0 : a?.find((e) => e.id === d && e.kind === "audio"), p = [
 		n && `Instrument ${e(n.name)}`,
 		r && `Zone ${e(r.id)}`,
 		i === void 0 ? void 0 : `MIDI note ${i}`,
@@ -2604,9 +2604,9 @@ function Z(t, n, r, i, a) {
 }
 //#endregion
 //#region src/core/sampleZoneSelection.ts
-var $t = /* @__PURE__ */ new WeakMap(), en = /* @__PURE__ */ new WeakMap(), tn = /* @__PURE__ */ new WeakMap(), nn = Object.freeze([]);
-function rn(e) {
-	let t = $t.get(e);
+var en = /* @__PURE__ */ new WeakMap(), tn = /* @__PURE__ */ new WeakMap(), nn = /* @__PURE__ */ new WeakMap(), rn = Object.freeze([]);
+function an(e) {
+	let t = en.get(e);
 	if (t) return t;
 	let n = new Map(e.zones.map((e) => [e.id, e])), r = [];
 	for (let t of e.zoneGroups ?? []) {
@@ -2622,27 +2622,27 @@ function rn(e) {
 		mode: "single",
 		members: [e]
 	});
-	return $t.set(e, r), r;
-}
-function an(e, t, n) {
-	if (!(!Number.isInteger(t) || !Number.isInteger(n))) return e.find(({ members: [e] }) => t >= e.noteLow && t <= e.noteHigh && n >= (e.velocityLow ?? 1) && n <= (e.velocityHigh ?? 127));
+	return en.set(e, r), r;
 }
 function on(e, t, n) {
-	return an(rn(e), t, n);
+	if (!(!Number.isInteger(t) || !Number.isInteger(n))) return e.find(({ members: [e] }) => t >= e.noteLow && t <= e.noteHigh && n >= (e.velocityLow ?? 1) && n <= (e.velocityHigh ?? 127));
 }
-function sn(e, t) {
-	return e ? e.mode === "round-robin" ? !Number.isSafeInteger(t) || t === void 0 || t < 0 ? nn : [e.members[t % e.members.length]] : e.members : nn;
+function sn(e, t, n) {
+	return on(an(e), t, n);
 }
-function cn(e, n) {
-	let r = en.get(e.notes);
-	r || (r = /* @__PURE__ */ new WeakMap(), en.set(e.notes, r));
+function cn(e, t) {
+	return e ? e.mode === "round-robin" ? !Number.isSafeInteger(t) || t === void 0 || t < 0 ? rn : [e.members[t % e.members.length]] : e.members : rn;
+}
+function ln(e, n) {
+	let r = tn.get(e.notes);
+	r || (r = /* @__PURE__ */ new WeakMap(), tn.set(e.notes, r));
 	let i = r.get(n);
 	if (i) return i;
-	let a = /* @__PURE__ */ new Map(), o = rn(n);
+	let a = /* @__PURE__ */ new Map(), o = an(n);
 	if (o.some((e) => e.mode === "round-robin")) {
 		let n = /* @__PURE__ */ new Map(), r = e.notes.every((e, n, r) => n === 0 || t(r[n - 1], e) <= 0) ? e.notes : [...e.notes].sort(t);
 		for (let e of r) {
-			let t = an(o, e.pitch, e.velocity);
+			let t = on(o, e.pitch, e.velocity);
 			if (t?.mode !== "round-robin") continue;
 			let r = n.get(t.groupId) ?? 0;
 			a.set(e.id, r), n.set(t.groupId, r + 1);
@@ -2650,25 +2650,25 @@ function cn(e, n) {
 	}
 	return r.set(n, a), a;
 }
-function ln(e, t, n) {
-	let r = on(e, n.pitch, n.velocity);
-	return sn(r, r?.mode === "round-robin" ? cn(t, e).get(n.id) : void 0);
-}
 function un(e, t, n) {
-	let r = tn.get(t.notes);
-	r || (r = new Map(t.notes.map((e) => [e.id, e])), tn.set(t.notes, r));
-	let i = r.get(n);
-	return i ? ln(e, t, i) : nn;
+	let r = sn(e, n.pitch, n.velocity);
+	return cn(r, r?.mode === "round-robin" ? ln(t, e).get(n.id) : void 0);
 }
-function dn() {
+function dn(e, t, n) {
+	let r = nn.get(t.notes);
+	r || (r = new Map(t.notes.map((e) => [e.id, e])), nn.set(t.notes, r));
+	let i = r.get(n);
+	return i ? un(e, t, i) : rn;
+}
+function fn() {
 	let e = /* @__PURE__ */ new WeakMap();
 	return {
 		reset() {
 			e = /* @__PURE__ */ new WeakMap();
 		},
 		select(t, n, r, i, a) {
-			let o = on(r, i, a);
-			if (o?.mode !== "round-robin") return { zones: sn(o, void 0) };
+			let o = sn(r, i, a);
+			if (o?.mode !== "round-robin") return { zones: cn(o, void 0) };
 			let s = e.get(t);
 			s || (s = /* @__PURE__ */ new Map(), e.set(t, s));
 			let c = s.get(n);
@@ -2678,7 +2678,7 @@ function dn() {
 			}, s.set(n, c));
 			let { groupId: l, members: u } = o, { groups: d } = c, f = d.get(l) ?? 0, p = !1;
 			return {
-				zones: sn(o, f % u.length),
+				zones: cn(o, f % u.length),
 				commit() {
 					p || e.get(t) !== s || s.get(n)?.groups !== d || (p = !0, d.set(l, ((d.get(l) ?? 0) + 1) % u.length));
 				}
@@ -2688,7 +2688,7 @@ function dn() {
 }
 //#endregion
 //#region src/music/musicPlaybackComposition.ts
-function fn(e, t, n, r, i, a) {
+function pn(e, t, n, r, i, a) {
 	let o = new Map(r.map((e) => [e.id, e])), s = [], c = /* @__PURE__ */ new Map(), u = [], d = /* @__PURE__ */ new Map(), f = l(n.layers).active;
 	for (let [e, t] of n.layers.entries()) {
 		if (t.kind !== "music") continue;
@@ -2792,11 +2792,11 @@ function fn(e, t, n, r, i, a) {
 		soloActive: f
 	};
 }
-function pn({ clip: e, gain: t, score: n }, r) {
+function mn({ clip: e, gain: t, score: n }, r) {
 	return t > 0 && n.notes.length > 0 && e.inFrame < r && e.outFrame > 0;
 }
-var mn = /* @__PURE__ */ new WeakMap();
-function hn(e, t) {
+var hn = /* @__PURE__ */ new WeakMap();
+function gn(e, t) {
 	if (e === t) return !0;
 	let n = Object.entries(g(e)), r = Object.entries(g(t));
 	return n.length === r.length && n.every(([e, t], n) => {
@@ -2804,14 +2804,14 @@ function hn(e, t) {
 		return e === i && t.frame === a.frame && t.endFrame === a.endFrame && t.mode === a.mode;
 	});
 }
-function gn(e, t, n) {
+function _n(e, t, n) {
 	let r = Math.max(1, e.durationFrames), i = n && n.endFrame > t ? n : null, a = Math.min(r, i?.endFrame ?? r), o = {
 		endFrame: a,
 		wrapFrame: i && a === i.endFrame ? i.startFrame : 0
 	};
 	if (!e.cues) return o;
-	let s = mn.get(e.cues);
-	s || (s = [...new Map(Object.values(g(e.cues)).map((e) => [e.frame, e])).values()].sort((e, t) => e.frame - t.frame), mn.set(e.cues, s));
+	let s = hn.get(e.cues);
+	s || (s = [...new Map(Object.values(g(e.cues)).map((e) => [e.frame, e])).values()].sort((e, t) => e.frame - t.frame), hn.set(e.cues, s));
 	for (let [e, n] of s.entries()) {
 		if (n.frame >= a) break;
 		let o = s[e + 1]?.frame ?? r, c = Math.max(n.frame + 1, Math.min(r, n.endFrame ?? o));
@@ -2824,25 +2824,25 @@ function gn(e, t, n) {
 }
 //#endregion
 //#region src/music/musicTransportClock.ts
-var _n = Object.freeze({
+var vn = Object.freeze({
 	generation: 0,
 	anchor: null
 });
-function vn(e, t, n) {
+function yn(e, t, n) {
 	return e === "play" && t && n ? .02 : 0;
 }
-function yn(e, t) {
+function bn(e, t) {
 	let n = e / t;
 	return n * t > e ? n * (1 - 2 ** -52) : n;
 }
-function bn(e) {
+function xn(e) {
 	if (!Number.isSafeInteger(e)) throw Error("Music time exceeds the safe sample range.");
 	return e === 0 ? 0 : e;
 }
-function xn(e) {
+function Sn(e) {
 	if (!Number.isFinite(e) || e < 0) throw Error("Invalid audio clock time.");
 }
-function Sn(e, t, n) {
+function Cn(e, t, n) {
 	let { frame: r, fps: i, speed: a, playing: o, leadSeconds: s = 0 } = t, c = o && a > 0 && n !== "dispose" ? t.audio : null, l = e.anchor;
 	if (n === "tick" && (c === null ? l === null : l?.sampleRate === c.sampleRate && l.fps === i && l.speed === a)) return e;
 	let u = e.generation + 1;
@@ -2853,35 +2853,35 @@ function Sn(e, t, n) {
 	};
 	if (!Number.isFinite(r) || r < 0 || !Number.isFinite(i) || i <= 0 || !Number.isFinite(a)) throw Error("Invalid music transport position.");
 	if (!Number.isSafeInteger(c.sampleRate) || c.sampleRate <= 0) throw Error("Invalid audio sample rate.");
-	return xn(c.currentTime), xn(s), {
+	return Sn(c.currentTime), Sn(s), {
 		generation: u,
 		anchor: {
 			frame: r,
-			sample: bn(Math.round(c.currentTime * c.sampleRate) + Math.ceil(s * c.sampleRate)),
+			sample: xn(Math.round(c.currentTime * c.sampleRate) + Math.ceil(s * c.sampleRate)),
 			sampleRate: c.sampleRate,
 			fps: i,
 			speed: a
 		}
 	};
 }
-function Cn(e, t) {
-	let n = Math.round((t - e.frame / e.fps) * e.sampleRate / e.speed);
-	return bn(e.sample + n);
-}
 function wn(e, t) {
+	let n = Math.round((t - e.frame / e.fps) * e.sampleRate / e.speed);
+	return xn(e.sample + n);
+}
+function Tn(e, t) {
 	let n = e.anchor;
 	if (!n) return null;
-	xn(t);
-	let r = Math.max(0, bn(Math.round(t * n.sampleRate)) - n.sample);
+	Sn(t);
+	let r = Math.max(0, xn(Math.round(t * n.sampleRate)) - n.sample);
 	return n.frame + r / n.sampleRate * n.fps * n.speed;
 }
 //#endregion
 //#region src/music/sampleVariantRequirements.ts
-function Tn(e, t) {
+function En(e, t) {
 	let n = [], r = /* @__PURE__ */ new Set(), i = t.frame;
 	for (; i >= 0 && i < e.durationFrames && !r.has(i);) {
 		r.add(i);
-		let { endFrame: a, wrapFrame: o } = gn(e, i, t.loopRange);
+		let { endFrame: a, wrapFrame: o } = _n(e, i, t.loopRange);
 		if (a <= i || (n.push({
 			startFrame: i,
 			endFrame: a
@@ -2890,7 +2890,7 @@ function Tn(e, t) {
 	}
 	return n;
 }
-function En(t, n, r, i, a, o) {
+function Dn(t, n, r, i, a, o) {
 	let s = `Instrument ${e(t.name)}`;
 	if (!n.length) {
 		let e = m(t) ? t.sample.zones : void 0, n = e ? Math.min(...e.map((e) => e.noteLow)) : 0, a = e ? Math.max(...e.map((e) => e.noteHigh)) : 127, c = i.pitch < n || i.pitch > a;
@@ -2946,7 +2946,7 @@ function En(t, n, r, i, a, o) {
 	}
 	return c.length === n.length ? c : [];
 }
-function Dn({ composition: e, sections: t, speed: n, sampleRate: r, enabledInstrumentIds: a, reportDiagnostic: o }) {
+function On({ composition: e, sections: t, speed: n, sampleRate: r, enabledInstrumentIds: a, reportDiagnostic: o }) {
 	let s = [], c = o ?? ((e) => {
 		s.push(e);
 	}), l = /* @__PURE__ */ new Map();
@@ -2956,7 +2956,7 @@ function Dn({ composition: e, sections: t, speed: n, sampleRate: r, enabledInstr
 	};
 	let u = e.availableInstruments ?? new Map(e.instruments.map((e) => [e.id, e])), { fps: d, bpm: f } = e;
 	for (let o of e.placements) {
-		if (!a.has(o.clip.instrumentId) || !pn(o, e.durationFrames)) continue;
+		if (!a.has(o.clip.instrumentId) || !mn(o, e.durationFrames)) continue;
 		let { clip: s, score: p } = o, h = u.get(s.instrumentId);
 		if (!h || !i(h)) continue;
 		let g = m(h);
@@ -2968,7 +2968,7 @@ function Dn({ composition: e, sections: t, speed: n, sampleRate: r, enabledInstr
 				sampleRate: r,
 				fps: d,
 				speed: n
-			}, u = (e) => Cn(t, e), m = u(Math.min(o, e.durationFrames) / d), { notes: _ } = S(p, s, {
+			}, u = (e) => wn(t, e), m = u(Math.min(o, e.durationFrames) / d), { notes: _ } = S(p, s, {
 				fps: d,
 				bpm: f,
 				sampleRate: r
@@ -2982,7 +2982,7 @@ function Dn({ composition: e, sections: t, speed: n, sampleRate: r, enabledInstr
 					pitch: e.pitch,
 					sectionIndex: i,
 					startSample: e.startSample
-				}, n = En(h, g ? un(h.sample, p, e.noteId) : [void 0], e.velocity, t, r, c);
+				}, n = Dn(h, g ? dn(h.sample, p, e.noteId) : [void 0], e.velocity, t, r, c);
 				for (let e of n) {
 					let n = JSON.stringify(e), r = l.get(n);
 					r || (r = {
@@ -2998,7 +2998,7 @@ function Dn({ composition: e, sections: t, speed: n, sampleRate: r, enabledInstr
 		diagnostics: s
 	};
 }
-function On(e, t = B.workingBytes, { nativeBytes: n = 0, preparedBytes: r = 0 } = {}) {
+function kn(e, t = B.workingBytes, { nativeBytes: n = 0, preparedBytes: r = 0 } = {}) {
 	let { entryBytes: i, retainedBytes: a } = Je, o = [...new Map(e.map(({ plan: e }) => [e.key, e])).values()].sort((e, t) => t.workingBytes - t.outputBytes - (e.workingBytes - e.outputBytes)), s = [...new Set(e.map(({ raw: e }) => e))].reduce((e, t) => e + t.length * t.numberOfChannels * 4, 0), c = r, l = 0, u = n + s + r;
 	for (let e of o) l = Math.max(l, e.outputBytes), u = Math.max(u, n + s + c + e.workingBytes), c += e.outputBytes;
 	let d = {
@@ -3023,15 +3023,15 @@ function On(e, t = B.workingBytes, { nativeBytes: n = 0, preparedBytes: r = 0 } 
 }
 //#endregion
 //#region src/music/editorSampleInterpolation.ts
-function kn() {
+function An() {
 	return {
 		groups: /* @__PURE__ */ new Map(),
 		order: [],
 		attemptedOrders: /* @__PURE__ */ new Set()
 	};
 }
-var An = 256, jn = 64;
-function Mn({ asset: e, zone: t }) {
+var jn = 256, Mn = 64;
+function Nn({ asset: e, zone: t }) {
 	if (t) return {
 		...t,
 		mode: e.sample.mode,
@@ -3043,12 +3043,12 @@ function Mn({ asset: e, zone: t }) {
 	if (m(e)) throw Error("A Sample Zone is required.");
 	return e.sample;
 }
-var Nn = ({ asset: e, zone: t, pitch: n }) => JSON.stringify([
+var Pn = ({ asset: e, zone: t, pitch: n }) => JSON.stringify([
 	e.id,
 	t?.id ?? null,
 	n
 ]);
-function Pn({ asset: t, zone: n, pitch: r }, i, a, o) {
+function Fn({ asset: t, zone: n, pitch: r }, i, a, o) {
 	return {
 		code: i,
 		reason: a,
@@ -3058,7 +3058,7 @@ function Pn({ asset: t, zone: n, pitch: r }, i, a, o) {
 		zoneId: n?.id
 	};
 }
-function Fn(e, t) {
+function In(e, t) {
 	let n = null, r, i, a = new AbortController(), o = new AbortController(), s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new WeakMap(), l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Map(), d = /* @__PURE__ */ new Map(), f = /* @__PURE__ */ new Map(), p;
 	function h(e = !1) {
 		o.abort(), o = new AbortController(), x("score"), e && s.clear();
@@ -3072,7 +3072,7 @@ function Fn(e, t) {
 			if (a?.sourcesReady !== !1) for (let [t, { member: n, key: r }] of u) {
 				let i;
 				try {
-					a && (i = Yt(n.asset, a, n.zone).key);
+					a && (i = Xt(n.asset, a, n.zone).key);
 				} catch {}
 				i !== r && (o = !0, e.invalidateSource(r), u.delete(t), f.delete(r));
 			}
@@ -3082,7 +3082,7 @@ function Fn(e, t) {
 	}
 	function v(t, n = "score") {
 		if (!r) throw new V("source-unavailable", "Sample source snapshot is unavailable.");
-		let i = Yt(t.asset, r, t.zone);
+		let i = Xt(t.asset, r, t.zone);
 		return n !== "export" && e.keepLiveRevision(i.key), u.set(JSON.stringify([t.asset.id, t.zone?.id ?? null]), {
 			member: t,
 			key: i.key
@@ -3097,7 +3097,7 @@ function Fn(e, t) {
 	function y() {
 		if (!n || n.state !== "running" || n.sampleRate !== 48e3) return;
 		let t = n;
-		return i ??= Gt({
+		return i ??= Kt({
 			decode: (e) => t.decodeAudioData(e),
 			scope: e
 		}), {
@@ -3106,9 +3106,9 @@ function Fn(e, t) {
 		};
 	}
 	function b(e, t) {
-		let n = Nn(e), r = d.get(n);
+		let n = Pn(e), r = d.get(n);
 		if (!r) {
-			if (d.size >= jn) {
+			if (d.size >= Mn) {
 				let e = d.keys();
 				e.next();
 				let t = e.next().value;
@@ -3141,11 +3141,11 @@ function Fn(e, t) {
 						s.throwIfAborted();
 						let e = v(o);
 						c = await i.cache.acquire(e, 48e3, s, void 0, void 0, f.get(e.key));
-						let t = kt(Mn(o), o.zone, c, i.cache, o.pitch);
+						let t = At(Nn(o), o.zone, c, i.cache, o.pitch);
 						if (!t) continue;
 						let r = await i.cache.prepareBandlimited(c, t.recipe, t.key, i.allocate, s);
 						try {
-							s.throwIfAborted(), l.size >= An && l.delete(l.keys().next().value), l.set(n, {
+							s.throwIfAborted(), l.size >= jn && l.delete(l.keys().next().value), l.set(n, {
 								plan: t,
 								info: c.info
 							});
@@ -3154,7 +3154,7 @@ function Fn(e, t) {
 						}
 					} catch (e) {
 						if (!s.aborted) {
-							let n = Z(e, o.asset, o.zone, o.pitch, r?.assets);
+							let n = X(e, o.asset, o.zone, o.pitch, r?.assets);
 							for (let e of a.interests.values()) t(n, e, o.pitch);
 						}
 					} finally {
@@ -3180,12 +3180,12 @@ function Fn(e, t) {
 			}
 			let v = Xe(_, r) !== void 0;
 			if (h?.loop || !v || n && n.sampleRate !== 48e3) {
-				p = !0, h?.loop ? u(Pn(t, "sample-interpolation-loop", "loop", "Interpolation requires a non-looping Sample.")) : u(v ? Pn(t, "sample-interpolation-prepare-failed", "sample-rate", "Interpolation requires 48000 Hz audio.") : Pn(t, "sample-interpolation-range", "pitch-range", "Pitch is outside the supported ±1200 cents."));
+				p = !0, h?.loop ? u(Fn(t, "sample-interpolation-loop", "loop", "Interpolation requires a non-looping Sample.")) : u(v ? Fn(t, "sample-interpolation-prepare-failed", "sample-rate", "Interpolation requires 48000 Hz audio.") : Fn(t, "sample-interpolation-range", "pitch-range", "Pitch is outside the supported ±1200 cents."));
 				continue;
 			}
-			let y = Nn(t), x = s.get(y) ?? l.get(y), S = i, C = n?.state === "running" && x && S?.tryAcquireBandlimited(x.plan, x.info);
+			let y = Pn(t), x = s.get(y) ?? l.get(y), S = i, C = n?.state === "running" && x && S?.tryAcquireBandlimited(x.plan, x.info);
 			if (!x || !C || !S) {
-				f = !0, b(t, o), u(Pn(t, "sample-interpolation-preparing", "variant", "Preparing Sample interpolation. This note was skipped."));
+				f = !0, b(t, o), u(Fn(t, "sample-interpolation-preparing", "variant", "Preparing Sample interpolation. This note was skipped."));
 				continue;
 			}
 			let w = {
@@ -3199,7 +3199,7 @@ function Fn(e, t) {
 				release() {}
 			};
 			c.set(w, a.signal), C.release();
-			let T = Mn(t);
+			let T = Nn(t);
 			d.push({
 				prepared: {
 					settings: T,
@@ -3247,7 +3247,7 @@ function Fn(e, t) {
 		}
 		return n;
 	}
-	async function E(t, n, i, a, c, l = kn(), u = "score") {
+	async function E(t, n, i, a, c, l = An(), u = "score") {
 		let d = y();
 		if (!d) return {
 			ok: !1,
@@ -3343,13 +3343,13 @@ function Fn(e, t) {
 					let n = [], o = [], u = h.length, f = /* @__PURE__ */ new Map(), m = /* @__PURE__ */ new Set();
 					for (let e of i) {
 						x = e;
-						let t = kt(Mn(e), e.zone, s, d.cache, e.pitch);
+						let t = At(Nn(e), e.zone, s, d.cache, e.pitch);
 						if (!t) throw Error("Pitch changed during preparation.");
 						let r = {
 							plan: t,
 							info: s.info
 						};
-						if (f.set(Nn(e), r), b.set(Nn(e), r), g.has(t.key) || m.has(t.key)) continue;
+						if (f.set(Pn(e), r), b.set(Pn(e), r), g.has(t.key) || m.has(t.key)) continue;
 						m.add(t.key), o.push({
 							plan: t,
 							raw: s.buffer
@@ -3360,17 +3360,17 @@ function Fn(e, t) {
 							raw: s.buffer
 						});
 					}
-					let v = On(o, e.workingBytes);
+					let v = kn(o, e.workingBytes);
 					l.groups.set(t, {
 						bindings: f,
 						slack: Math.max(s.info.workingBytes, v.peakBytes) - v.outputBytes
 					});
-					let y = c.nativeBytes(), S = On(n, e.workingBytes, {
+					let y = c.nativeBytes(), S = kn(n, e.workingBytes, {
 						nativeBytes: y,
 						preparedBytes: _
 					});
 					if (!S.ok && _ > C) {
-						let t = On(o, e.workingBytes, {
+						let t = kn(o, e.workingBytes, {
 							nativeBytes: y,
 							preparedBytes: C
 						});
@@ -3410,10 +3410,10 @@ function Fn(e, t) {
 					for (let e of h.splice(0)) e.release();
 				},
 				readSample(e) {
-					let t = b.get(Nn(e)), n = t && d.cache.tryAcquireBandlimited(t.plan, t.info);
+					let t = b.get(Pn(e)), n = t && d.cache.tryAcquireBandlimited(t.plan, t.info);
 					if (!(!t || !n)) try {
 						return {
-							settings: Mn(e),
+							settings: Nn(e),
 							info: t.info,
 							buffer: n.buffer,
 							bandlimited: t.plan
@@ -3424,7 +3424,7 @@ function Fn(e, t) {
 				}
 			};
 		} catch (e) {
-			let t = Z(e, x?.asset, x?.zone, x?.pitch, r?.assets);
+			let t = X(e, x?.asset, x?.zone, x?.pitch, r?.assets);
 			return {
 				ok: !1,
 				...!p.aborted && t.code === "sample-interpolation-budget" && !t.transient && D() && { reorder: !0 },
@@ -3452,12 +3452,12 @@ function Fn(e, t) {
 }
 //#endregion
 //#region src/music/samplePlaybackAssets.ts
-var In = (e, t) => JSON.stringify([
+var Ln = (e, t) => JSON.stringify([
 	e.sample.mode,
 	e.sample.adsr,
 	t
 ]);
-function Ln(e, t) {
+function Rn(e, t) {
 	let n = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new WeakMap();
 	function o(e) {
 		let t = a.get(e);
@@ -3478,14 +3478,14 @@ function Ln(e, t) {
 		_.clear(), v = a.filter(i);
 		let f = new Map(v.map((e) => [e.id, e]));
 		for (let [e, t] of r) {
-			let n = f.get(t.instrumentId), r = n && m(n) ? n.sample.zones.find((e) => e.id === t.zone.id) : void 0, i = n && r ? Xt(n, r, o) : void 0;
-			(!n || !m(n) || !r || t.key !== (i?.source?.key ?? i?.issue?.message) || t.settings !== In(n, r)) && (u.delete(e), c.delete(e), l.delete(e), w(e, t));
+			let n = f.get(t.instrumentId), r = n && m(n) ? n.sample.zones.find((e) => e.id === t.zone.id) : void 0, i = n && r ? Zt(n, r, o) : void 0;
+			(!n || !m(n) || !r || t.key !== (i?.source?.key ?? i?.issue?.message) || t.settings !== Ln(n, r)) && (u.delete(e), c.delete(e), l.delete(e), w(e, t));
 		}
 		if (o) {
 			for (let e of v) if (!m(e)) try {
 				d.set(e.id, {
 					instrument: e,
-					source: Yt(e, o)
+					source: Xt(e, o)
 				});
 			} catch (t) {
 				_.set(e.id, {
@@ -3496,7 +3496,7 @@ function Ln(e, t) {
 		}
 		for (let [e, t] of n) d.get(e)?.source.key !== t.key && x(e, t);
 		if (s?.state === "running") {
-			b ??= Gt({
+			b ??= Kt({
 				decode: (e) => s.decodeAudioData(e),
 				scope: t
 			});
@@ -3555,12 +3555,12 @@ function Ln(e, t) {
 			if (_.issue?.code !== "decode-budget" || !u) return;
 			w(a, _);
 		}
-		let { source: v, issue: x } = Xt(n, i, m), S = new AbortController(), C = {
+		let { source: v, issue: x } = Zt(n, i, m), S = new AbortController(), C = {
 			key: v?.key ?? x.message,
 			controller: S,
 			instrumentId: n.id,
 			zone: i,
-			settings: In(n, i),
+			settings: Ln(n, i),
 			pins: 0,
 			lastUsed: ++p,
 			issue: x
@@ -3572,7 +3572,7 @@ function Ln(e, t) {
 				e.release();
 				return;
 			}
-			let s = t && o(e.buffer), c = await Dt(n, i, e, g, S.signal, (e, t, n) => d.createBuffer(e, t, n), D);
+			let s = t && o(e.buffer), c = await Ot(n, i, e, g, S.signal, (e, t, n) => d.createBuffer(e, t, n), D);
 			if (r.get(a) !== C) {
 				c.lease.release();
 				return;
@@ -3595,7 +3595,7 @@ function Ln(e, t) {
 			let t = e instanceof Error ? e.message : "Sample Zone could not be decoded.";
 			C.issue = {
 				code: e instanceof V ? e.code : "decode-failed",
-				message: t.startsWith("Instrument ") ? t : `${Tt(n, i)}: ${t}`
+				message: t.startsWith("Instrument ") ? t : `${Et(n, i)}: ${t}`
 			};
 		}).finally(() => {
 			r.get(a) === C && (l.delete(a), f === C && (f = void 0), E(), A(), e());
@@ -3688,13 +3688,13 @@ function Ln(e, t) {
 			if (m(e)) {
 				for (let n of e.sample.zones) {
 					let i = r.get(g(e.id, n.id));
-					if (i?.issue?.code === "duration-limit" && Xt(e, n, t).source?.key === i.key) return { zoneId: n.id };
+					if (i?.issue?.code === "duration-limit" && Zt(e, n, t).source?.key === i.key) return { zoneId: n.id };
 				}
 				return;
 			}
 			let i = n.get(e.id);
 			if (i?.issue?.code === "duration-limit") try {
-				if (Yt(e, t).key === i.key) return { zoneId: void 0 };
+				if (Xt(e, t).key === i.key) return { zoneId: void 0 };
 			} catch {}
 		},
 		readStates: () => v.flatMap((e) => {
@@ -3731,29 +3731,29 @@ function Ln(e, t) {
 }
 //#endregion
 //#region src/music/instrumentAutomationControls.ts
-var Rn = {
+var zn = {
 	names: [],
 	varying: [],
 	nonlinear: [],
 	conditional: []
-}, zn = /* @__PURE__ */ new WeakMap(), Bn = /* @__PURE__ */ new WeakMap(), Vn = (e) => [...new Set(e.flat())];
-function Hn(e) {
-	let t = zn.get(e);
+}, Bn = /* @__PURE__ */ new WeakMap(), Vn = /* @__PURE__ */ new WeakMap(), Hn = (e) => [...new Set(e.flat())];
+function Un(e) {
+	let t = Bn.get(e);
 	if (t) return t;
 	let n;
 	switch (e.kind) {
 		case "number":
 		case "note":
-		case "vel": return Rn;
+		case "vel": return zn;
 		case "param":
 			n = {
-				...Rn,
+				...zn,
 				names: [e.name],
 				varying: [e.name]
 			};
 			break;
 		case "midiToHz": {
-			let t = Hn(e.input);
+			let t = Un(e.input);
 			n = {
 				...t,
 				nonlinear: t.varying
@@ -3762,39 +3762,39 @@ function Hn(e) {
 		}
 		case "compare":
 		case "select": {
-			let t = Vn((e.kind === "compare" ? [e.left, e.right] : [
+			let t = Hn((e.kind === "compare" ? [e.left, e.right] : [
 				e.condition,
 				e.whenTrue,
 				e.whenFalse
-			]).map((e) => Hn(e).names));
+			]).map((e) => Un(e).names));
 			n = {
-				...Rn,
+				...zn,
 				names: t,
 				conditional: t
 			};
 			break;
 		}
 		default: {
-			let t = Hn(e.left), r = Hn(e.right), i = Vn([t.names, r.names]), a = Vn([t.varying, r.varying]);
+			let t = Un(e.left), r = Un(e.right), i = Hn([t.names, r.names]), a = Hn([t.varying, r.varying]);
 			n = {
 				names: i,
 				varying: a,
-				nonlinear: e.kind === "mul" && t.varying.length && r.varying.length || e.kind === "div" && r.varying.length ? a : Vn([t.nonlinear, r.nonlinear]),
-				conditional: Vn([t.conditional, r.conditional])
+				nonlinear: e.kind === "mul" && t.varying.length && r.varying.length || e.kind === "div" && r.varying.length ? a : Hn([t.nonlinear, r.nonlinear]),
+				conditional: Hn([t.conditional, r.conditional])
 			};
 		}
 	}
-	return zn.set(e, n), n;
-}
-function Un(e) {
-	return Hn(e).names;
+	return Bn.set(e, n), n;
 }
 function Wn(e) {
-	let t = Bn.get(e);
+	return Un(e).names;
+}
+function Gn(e) {
+	let t = Vn.get(e);
 	if (t) return t;
 	let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set();
 	function o(e, t) {
-		let { names: o, nonlinear: s, conditional: c } = Hn(e);
+		let { names: o, nonlinear: s, conditional: c } = Un(e);
 		for (let e of o) n.add(e);
 		if (t) for (let e of o) r.set(e, t);
 		for (let e of s) a.add(e);
@@ -3824,34 +3824,34 @@ function Wn(e) {
 			reason: o
 		} : { supported: !0 }];
 	}));
-	return Bn.set(e, c), c;
+	return Vn.set(e, c), c;
 }
 //#endregion
 //#region src/music/instrumentAdaptiveRamp.ts
-function Gn(e, t) {
+function Kn(e, t) {
 	return .8 * (t ? Math.min(1, .002 * Math.max(20, e)) : 2e-4);
 }
-function Kn(e, t) {
+function qn(e, t) {
 	return e >= 0 && e <= t;
 }
-function qn(e, t) {
+function Jn(e, t) {
 	let n = [0], r = [[0, e.length - 1]];
 	for (; r.length;) {
 		let [i, a] = r.pop(), o = e[i], s = e[a], c = 1, l = 0;
 		for (let n = i + 1; n < a; n++) {
-			let r = e[n], u = Jn(o, s, n - i, a - i);
-			if (Kn(r, t.max) && !Kn(u, t.max)) {
+			let r = e[n], u = Yn(o, s, n - i, a - i);
+			if (qn(r, t.max) && !qn(u, t.max)) {
 				l = n;
 				break;
 			}
-			let d = Math.abs(u - r) / Gn(r, t.frequency);
+			let d = Math.abs(u - r) / Kn(r, t.frequency);
 			d > c && (l = n, c = d);
 		}
 		l ? r.push([l, a], [i, l]) : n.push(a);
 	}
 	return n;
 }
-function Jn(e, t, n, r) {
+function Yn(e, t, n, r) {
 	if (e === t || n === 0) return e;
 	if (n === r) return t;
 	let i = n / r;
@@ -3859,7 +3859,7 @@ function Jn(e, t, n, r) {
 }
 //#endregion
 //#region src/music/instrumentRampCertificate.ts
-function Yn(e, t, n) {
+function Xn(e, t, n) {
 	if (e === "sineInOut") return Math.PI ** 2 / 2;
 	if (e === "sineIn" || e === "sineOut") return (Math.PI / 2) ** 2;
 	if (e === "smoothStep") return 6;
@@ -3876,33 +3876,33 @@ function Yn(e, t, n) {
 		2.5 / 2.75
 	].every((e) => n <= e || t >= e)) return 15.125;
 }
-function Q(e, t, n) {
+function Z(e, t, n) {
 	let r = 1 - e;
 	return 3 * r * r * e * t + 3 * r * e * e * n + e * e * e;
 }
-function Xn(e, t, n) {
+function Zn(e, t, n) {
 	let r = 1 - e;
 	return 3 * (r * r * t + 2 * r * e * (n - t) + e * e * (1 - n));
 }
-function Zn(e, t, n, r) {
+function Qn(e, t, n, r) {
 	if (e === 0 || e === 1) return e;
 	let i = e + (r ? 1e-14 : -1e-14), a = 0, o = 1;
 	for (let e = 0; e < 44; e++) {
 		let e = (a + o) * .5;
-		Q(e, t, n) < i ? a = e : o = e;
+		Z(e, t, n) < i ? a = e : o = e;
 	}
 	return r ? o : a;
 }
-function Qn(e, t, n, r) {
-	let i = (t - e) / 3, a = Q(e, n, r), o = Q(t, n, r);
+function $n(e, t, n, r) {
+	let i = (t - e) / 3, a = Z(e, n, r), o = Z(t, n, r);
 	return [
 		a,
-		a + i * Xn(e, n, r),
-		o - i * Xn(t, n, r),
+		a + i * Zn(e, n, r),
+		o - i * Zn(t, n, r),
 		o
 	];
 }
-function $n(e, t, n, r, i, a, o) {
+function er(e, t, n, r, i, a, o) {
 	let c = t.frame - e.frame, l = (n - e.frame) / c, u = (r - e.frame) / c;
 	if (u - l < 1e-8) return !1;
 	let d = t.value - e.value, f = s(e.easing, l, e.bezier), p = s(e.easing, u, e.bezier), m, h, g;
@@ -3912,36 +3912,36 @@ function $n(e, t, n, r, i, a, o) {
 			.1,
 			.25,
 			1
-		], a = Zn(l, t, r, !1), o = Zn(u, t, r, !0), s = Qn(a, o, t, r), c = Qn(a, o, n, i), d = (p - f) / (u - l);
+		], a = Qn(l, t, r, !1), o = Qn(u, t, r, !0), s = $n(a, o, t, r), c = $n(a, o, n, i), d = (p - f) / (u - l);
 		g = Math.max(...c.map((e, t) => Math.abs(e - (f + (s[t] - l) * d)))) + 1e-13 * (1 + Math.abs(d)), m = Math.min(...c), h = Math.max(...c);
 	} else {
-		let t = Yn(e.easing, l, u);
+		let t = Xn(e.easing, l, u);
 		if (t === void 0) return !1;
 		g = t * (u - l) ** 2 / 8, m = Math.min(f, p) - g, h = Math.max(f, p) + g;
 	}
 	let _ = e.value + d * m, v = e.value + d * h, y = Math.min(_, v), b = Math.max(_, v), x = (1 + Math.abs(e.value) + Math.abs(t.value)) * 1e-10;
-	return y - x >= Math.max(0, i.min ?? -Infinity) && b + x <= Math.min(a, i.max ?? Infinity) && g * Math.abs(d) + x <= Gn(y, o);
+	return y - x >= Math.max(0, i.min ?? -Infinity) && b + x <= Math.min(a, i.max ?? Infinity) && g * Math.abs(d) + x <= Kn(y, o);
 }
 //#endregion
 //#region src/music/instrumentAutomationSchedule.ts
-var $ = 4194304, er = 16384, tr = /* @__PURE__ */ new Map(), nr = /* @__PURE__ */ new Map(), rr = /* @__PURE__ */ new WeakMap(), ir = 0, ar = 0, or = 0;
-function sr(e) {
-	let t = rr.get(e);
-	return t === void 0 && rr.set(e, t = ++or), t;
-}
+var Q = 4194304, tr = 16384, nr = /* @__PURE__ */ new Map(), rr = /* @__PURE__ */ new Map(), ir = /* @__PURE__ */ new WeakMap(), ar = 0, or = 0, sr = 0;
 function cr(e) {
+	let t = ir.get(e);
+	return t === void 0 && ir.set(e, t = ++sr), t;
+}
+function lr(e) {
 	return e.offsets.byteLength + e.levels.byteLength + (e.outside?.byteLength ?? 0) + 128;
 }
-function lr(e, t, n, r, i, a) {
-	let o = e && tr.get(e);
-	if (o) return tr.delete(e), tr.set(e, o), o;
+function ur(e, t, n, r, i, a) {
+	let o = e && nr.get(e);
+	if (o) return nr.delete(e), nr.set(e, o), o;
 	let s;
 	if (a?.()) s = {
 		offsets: Uint16Array.of(0, n - t),
 		levels: Float64Array.of(r(t), r(n))
 	};
 	else {
-		let e = Float64Array.from({ length: n - t + 1 }, (e, n) => r(t + n)), a = qn(e, i);
+		let e = Float64Array.from({ length: n - t + 1 }, (e, n) => r(t + n)), a = Jn(e, i);
 		s = {
 			offsets: Uint16Array.from(a),
 			levels: Float64Array.from(a, (t) => e[t]),
@@ -3949,30 +3949,30 @@ function lr(e, t, n, r, i, a) {
 		};
 	}
 	if (!e) return s;
-	let c = cr(s);
-	for (; ir + c > $ && tr.size;) {
-		let [e, t] = tr.entries().next().value;
-		ir -= cr(t), tr.delete(e);
+	let c = lr(s);
+	for (; ar + c > Q && nr.size;) {
+		let [e, t] = nr.entries().next().value;
+		ar -= lr(t), nr.delete(e);
 	}
-	return tr.set(e, s), ir += c, s;
+	return nr.set(e, s), ar += c, s;
 }
-var ur = 1024, dr = 4096;
-function fr(e) {
+var dr = 1024, fr = 4096;
+function pr(e) {
 	return /* @__PURE__ */ Error(`Instrument automation exceeds the ${e} remaining point budget for one voice. Gain and cutoff curves together may reach the limit around 21 seconds. Shorten the note or automate fewer controls.`);
 }
-function pr(e, t, n) {
-	return n ? Math.min(dr, ur + 256 * Math.max(0, Math.ceil(e / t) - 1)) : ur;
-}
-function mr(e) {
-	return e.easing !== "linear" && e.easing !== "step";
+function mr(e, t, n) {
+	return n ? Math.min(fr, dr + 256 * Math.max(0, Math.ceil(e / t) - 1)) : dr;
 }
 function hr(e) {
-	return !!(e && Object.values(e).some((e) => e.some((t, n) => n + 1 < e.length && mr(t))));
+	return e.easing !== "linear" && e.easing !== "step";
 }
-function gr(e, t, n) {
-	return !!(e && Object.values(e).some((e) => e.some((r, i) => mr(r) && r.frame < n - 1 && e[i + 1]?.frame > t)));
+function gr(e) {
+	return !!(e && Object.values(e).some((e) => e.some((t, n) => n + 1 < e.length && hr(t))));
 }
-function _r(e, t) {
+function _r(e, t, n) {
+	return !!(e && Object.values(e).some((e) => e.some((r, i) => hr(r) && r.frame < n - 1 && e[i + 1]?.frame > t)));
+}
+function vr(e, t) {
 	if (!e.automation?.tracks) return;
 	let n = e.automation.offsetFrames ?? 0;
 	return Object.fromEntries(Object.entries(e.automation.tracks).map(([r, i]) => {
@@ -3990,9 +3990,9 @@ function _r(e, t) {
 		return [r, a];
 	}));
 }
-function vr(e, t, n) {
+function yr(e, t, n) {
 	if (!t) return;
-	let r = Wn(e), i = Object.entries(t).filter(([e]) => {
+	let r = Gn(e), i = Object.entries(t).filter(([e]) => {
 		let t = r[e];
 		if (!t) return !1;
 		if (t.supported) return !0;
@@ -4002,30 +4002,30 @@ function vr(e, t, n) {
 	});
 	return i.length === Object.keys(t).length ? t : i.length ? Object.fromEntries(i) : void 0;
 }
-function yr(e, t, n, r) {
+function br(e, t, n, r) {
 	for (let i of [n.min, n.max]) {
 		if (i === void 0 || i <= Math.min(e.value, t.value) || i >= Math.max(e.value, t.value)) continue;
 		let n = Math.max(Math.abs(e.value), Math.abs(t.value)), a = (i / n - e.value / n) / (t.value / n - e.value / n), o = e.frame + a * (t.frame - e.frame);
 		r(Math.floor(o)), r(Math.ceil(o));
 	}
 }
-function br(e, t, n, i, a, o, s, c) {
-	let l = Un(e).filter((e) => t[e]);
+function xr(e, t, n, i, a, o, s, c) {
+	let l = Wn(e).filter((e) => t[e]);
 	if (!l.length) return;
-	if (l.some((e) => t[e].some((e, t, n) => mr(e) && e.frame < a - 1 && n[t + 1]?.frame > i))) {
-		let r = c.cacheKey === void 0 ? void 0 : `${sr(t)}:${sr(e)}:${c.cacheKey}`;
-		if (c.unitScale === void 0 || l.length !== 1) return xr(l, t, n, i, a, o, s, c, r);
-		let u = l[0], d = `${sr(t[u])}:${sr(n.get(u))}:${c.sampleRate}:${c.max}:${c.frequency}:${c.unitScale}:${i}:${a}`, f = nr.get(d);
+	if (l.some((e) => t[e].some((e, t, n) => hr(e) && e.frame < a - 1 && n[t + 1]?.frame > i))) {
+		let r = c.cacheKey === void 0 ? void 0 : `${cr(t)}:${cr(e)}:${c.cacheKey}`;
+		if (c.unitScale === void 0 || l.length !== 1) return Sr(l, t, n, i, a, o, s, c, r);
+		let u = l[0], d = `${cr(t[u])}:${cr(n.get(u))}:${c.sampleRate}:${c.max}:${c.frequency}:${c.unitScale}:${i}:${a}`, f = rr.get(d);
 		if (f) {
-			if (f.length > s) throw fr(s);
-			return nr.delete(d), nr.set(d, f), f;
+			if (f.length > s) throw pr(s);
+			return rr.delete(d), rr.set(d, f), f;
 		}
-		let p = xr(l, t, n, i, a, o, s, c, r);
-		for (; ar + p.length > er && nr.size;) {
-			let [e, t] = nr.entries().next().value;
-			ar -= t.length, nr.delete(e);
+		let p = Sr(l, t, n, i, a, o, s, c, r);
+		for (; or + p.length > tr && rr.size;) {
+			let [e, t] = rr.entries().next().value;
+			or -= t.length, rr.delete(e);
 		}
-		return p.length <= er && (nr.set(d, p), ar += p.length), p;
+		return p.length <= tr && (rr.set(d, p), or += p.length), p;
 	}
 	let u = /* @__PURE__ */ new Map();
 	function d(e, t = "ramp") {
@@ -4037,7 +4037,7 @@ function br(e, t, n, i, a, o, s, c) {
 		for (let t = Math.max(0, r(o, i) - 1); t < o.length; t++) {
 			let r = o[t], i = o[t + 1];
 			if (r.frame >= a || (d(r.frame), !i)) break;
-			r.easing === "step" ? (d(i.frame - 1), d(i.frame, "set")) : yr(r, i, n.get(e), d);
+			r.easing === "step" ? (d(i.frame - 1), d(i.frame, "set")) : br(r, i, n.get(e), d);
 		}
 	}
 	return [...u].sort(([e], [t]) => e - t).map(([e, t]) => ({
@@ -4046,7 +4046,7 @@ function br(e, t, n, i, a, o, s, c) {
 		level: c.validate(o(e))
 	}));
 }
-function xr(e, t, n, i, a, o, s, l, u) {
+function Sr(e, t, n, i, a, o, s, l, u) {
 	let d = /* @__PURE__ */ new Map();
 	function f(e, t = "ramp") {
 		(!d.has(e) || t === "set") && d.set(e, t);
@@ -4056,7 +4056,7 @@ function xr(e, t, n, i, a, o, s, l, u) {
 		for (let t = s; t < e.length; t++) {
 			let r = e[t], i = e[t + 1];
 			if (f(r.frame, e[t - 1]?.easing === "step" ? "set" : "ramp"), r.frame >= a || !i) break;
-			r.easing === "step" ? f(i.frame - 1) : r.easing === "linear" && yr(r, i, n.get(o), f);
+			r.easing === "step" ? f(i.frame - 1) : r.easing === "linear" && br(r, i, n.get(o), f);
 		}
 	}
 	let p = [...d.keys()].sort((e, t) => e - t), m = /* @__PURE__ */ new Map(), h = l.unitScale === void 0 || e.length !== 1 ? void 0 : {
@@ -4069,7 +4069,7 @@ function xr(e, t, n, i, a, o, s, l, u) {
 			sample: e,
 			level: l.validate(t),
 			kind: e === i ? "set" : n
-		}), m.size > s)) throw fr(s);
+		}), m.size > s)) throw pr(s);
 	}
 	i < p[0] && v(i, o(i)), a - 1 > p[p.length - 1] && v(a - 1, o(a - 1));
 	for (let n = 0; n < p.length; n++) {
@@ -4083,7 +4083,7 @@ function xr(e, t, n, i, a, o, s, l, u) {
 		}
 		if (!e.some((e) => {
 			let n = t[e], i = r(n, s);
-			return i > 0 && i < n.length && mr(n[i - 1]);
+			return i > 0 && i < n.length && hr(n[i - 1]);
 		})) {
 			v(m, o(m)), v(y, o(y));
 			continue;
@@ -4095,46 +4095,46 @@ function xr(e, t, n, i, a, o, s, l, u) {
 			let n;
 			if (h && x > 0 && x < h.track.length) {
 				let r = h.track[x - 1], i = h.track[x];
-				n = lr(`unit:${sr(h.track)}:${sr(h.declaration)}:${l.sampleRate}:${l.max}:${l.frequency}:${e}:${t}`, e, t, (e) => jt(h.declaration, c(h.track, e)), l, () => $n(r, i, e, t, h.declaration, l.max, l.frequency)), n.outside && (n = void 0);
+				n = ur(`unit:${cr(h.track)}:${cr(h.declaration)}:${l.sampleRate}:${l.max}:${l.frequency}:${e}:${t}`, e, t, (e) => Mt(h.declaration, c(h.track, e)), l, () => er(r, i, e, t, h.declaration, l.max, l.frequency)), n.outside && (n = void 0);
 			}
-			let { offsets: r, levels: s, outside: d } = n ?? lr(u === void 0 ? void 0 : `${u}:${e}:${t}`, e, t, o, l), p = n ? h.scale : 1;
+			let { offsets: r, levels: s, outside: d } = n ?? ur(u === void 0 ? void 0 : `${u}:${e}:${t}`, e, t, o, l), p = n ? h.scale : 1;
 			if (d) for (let n = Math.max(i, e); n <= Math.min(a - 1, t); n++) l.validate(d[n - e]);
 			for (let t = 1; t < r.length; t++) {
 				let n = r[t - 1], i = r[t], a = Math.max(m - e, n), o = Math.min(y - e, i);
-				a > o || (v(e + a, Jn(s[t - 1] * p, s[t] * p, a - n, i - n)), v(e + o, Jn(s[t - 1] * p, s[t] * p, o - n, i - n)));
+				a > o || (v(e + a, Yn(s[t - 1] * p, s[t] * p, a - n, i - n)), v(e + o, Yn(s[t - 1] * p, s[t] * p, o - n, i - n)));
 			}
 		}
 	}
 	return v(i, m.get(i)?.level ?? o(i), "set"), v(a - 1, m.get(a - 1)?.level ?? o(a - 1)), [...m.values()].sort((e, t) => e.sample - t.sample);
 }
-function Sr(e, t, n, r) {
-	return t ? jt(e, c(t, n)) : r;
+function Cr(e, t, n, r) {
+	return t ? Mt(e, c(t, n)) : r;
 }
 //#endregion
 //#region src/music/voicePlan.ts
-var Cr = /* @__PURE__ */ new WeakMap();
-function wr(e) {
-	let t = Cr.get(e);
+var wr = /* @__PURE__ */ new WeakMap();
+function Tr(e) {
+	let t = wr.get(e);
 	if (t !== void 0) return t;
 	let n = 0;
-	return e.kind === "note" ? n = 1 : e.kind === "vel" ? n = 2 : e.kind === "midiToHz" ? n = wr(e.input) : e.kind === "select" ? n = wr(e.condition) | wr(e.whenTrue) | wr(e.whenFalse) : "left" in e && (n = wr(e.left) | wr(e.right)), Cr.set(e, n), n;
+	return e.kind === "note" ? n = 1 : e.kind === "vel" ? n = 2 : e.kind === "midiToHz" ? n = Tr(e.input) : e.kind === "select" ? n = Tr(e.condition) | Tr(e.whenTrue) | Tr(e.whenFalse) : "left" in e && (n = Tr(e.left) | Tr(e.right)), wr.set(e, n), n;
 }
-function Tr(e, t, n, r) {
+function Er(e, t, n, r) {
 	if (!Number.isFinite(e) || e < t || e > n) throw Error(`Instrument ${r} must be between ${t} and ${n}.`);
 	return e;
 }
-function Er(e) {
+function Dr(e) {
 	if (!Number.isSafeInteger(e) || e <= 0 || e > (2 ** 53 - 1) / 60) throw Error("Invalid Instrument sample rate.");
 }
-function Dr(e, t) {
-	return ve(e), Er(t), {
+function Or(e, t) {
+	return ve(e), Dr(t), {
 		attackSamples: Math.round(e.attack * t),
 		decaySamples: Math.round(e.decay * t),
 		sustain: e.sustain,
 		releaseSamples: Math.round(e.release * t)
 	};
 }
-function Or(e, t) {
+function kr(e, t) {
 	if (e.oneShot !== void 0) return {
 		releaseSamples: 0,
 		oneShotSamples: Math.max(1, Math.round(e.oneShot * t))
@@ -4153,7 +4153,7 @@ function Or(e, t) {
 	}
 	return { releaseSamples: Math.round(n * t) };
 }
-function kr(e, t, n, r) {
+function Ar(e, t, n, r) {
 	if (r.oneShotSamples !== void 0) {
 		let t = e + Math.min(r.oneShotSamples, n - e);
 		return {
@@ -4169,10 +4169,10 @@ function kr(e, t, n, r) {
 		boundaryFade: a === n
 	};
 }
-function Ar(e, { note: t, velocity: n, sampleRate: r, parameterValues: i, automation: a }) {
+function jr(e, { note: t, velocity: n, sampleRate: r, parameterValues: i, automation: a }) {
 	if (!Number.isInteger(t) || !Number.isInteger(n)) throw Error("Instrument note and velocity must be MIDI integers.");
-	Tr(t, 0, 127, "note"), Tr(n, 0, 127, "velocity"), Er(r);
-	let o = r / 2, s = n / 127, c = new Map(e.params.map((e) => [e.name, jt(e, i?.[e.name])])), l = new Map(a ? e.params.map((e) => [e.name, e]) : []), u = a && gr(a.tracks, a.start, a.end), d = a ? pr(a.end - a.start, r, !!u) : 0, f = 0;
+	Er(t, 0, 127, "note"), Er(n, 0, 127, "velocity"), Dr(r);
+	let o = r / 2, s = n / 127, c = new Map(e.params.map((e) => [e.name, Mt(e, i?.[e.name])])), l = new Map(a ? e.params.map((e) => [e.name, e]) : []), u = a && _r(a.tracks, a.start, a.end), d = a ? mr(a.end - a.start, r, !!u) : 0, f = 0;
 	function p(e, n) {
 		let r;
 		switch (e.kind) {
@@ -4187,7 +4187,7 @@ function Ar(e, { note: t, velocity: n, sampleRate: r, parameterValues: i, automa
 				break;
 			case "param": {
 				let t = c.get(e.name) ?? NaN;
-				r = n === void 0 || !a ? t : Sr(l.get(e.name), a.tracks[e.name], n, t);
+				r = n === void 0 || !a ? t : Cr(l.get(e.name), a.tracks[e.name], n, t);
 				break;
 			}
 			case "midiToHz":
@@ -4214,23 +4214,23 @@ function Ar(e, { note: t, velocity: n, sampleRate: r, parameterValues: i, automa
 		return r;
 	}
 	function m(e, i, o) {
-		let m = e.kind === "value" ? e.value : e.scale, h = m.kind === "param" ? 1 : o === "gain" && m.kind === "mul" && (m.left.kind === "param" && m.right.kind === "vel" || m.right.kind === "param" && m.left.kind === "vel") ? s : void 0, g = u ? wr(m) : 0, _ = u && a ? JSON.stringify([
+		let m = e.kind === "value" ? e.value : e.scale, h = m.kind === "param" ? 1 : o === "gain" && m.kind === "mul" && (m.left.kind === "param" && m.right.kind === "vel" || m.right.kind === "param" && m.left.kind === "vel") ? s : void 0, g = u ? Tr(m) : 0, _ = u && a ? JSON.stringify([
 			r,
 			i,
 			g & 1 ? t : 0,
 			g & 2 ? n : 0,
-			Un(m).filter((e) => !a.tracks[e]).map((e) => c.get(e))
-		]) : void 0, v = a && br(m, a.tracks, l, a.start, a.end, (e) => p(m, e), d - f, {
+			Wn(m).filter((e) => !a.tracks[e]).map((e) => c.get(e))
+		]) : void 0, v = a && xr(m, a.tracks, l, a.start, a.end, (e) => p(m, e), d - f, {
 			sampleRate: r,
 			max: i,
 			cacheKey: _,
 			unitScale: h,
 			frequency: o === "filter cutoff",
-			validate: (e) => Tr(e, 0, i, o)
+			validate: (e) => Er(e, 0, i, o)
 		});
 		return f += v?.length ?? 0, {
-			value: v?.[0].level ?? Tr(p(m), 0, i, o),
-			...e.kind === "envelope" ? { envelope: Dr(e.adsr, r) } : {},
+			value: v?.[0].level ?? Er(p(m), 0, i, o),
+			...e.kind === "envelope" ? { envelope: Or(e.adsr, r) } : {},
 			...v ? { automation: v } : {}
 		};
 	}
@@ -4244,9 +4244,9 @@ function Ar(e, { note: t, velocity: n, sampleRate: r, parameterValues: i, automa
 						id: t,
 						kind: "osc",
 						wave: n,
-						frequency: Tr(p(i), 0, o, "oscillator frequency")
+						frequency: Er(p(i), 0, o, "oscillator frequency")
 					};
-					let a = Math.min(o, P.portableNyquist), s = Tr(p(i.from), 0, a, "pitch sweep frequency"), c = Tr(p(i.to), 0, a, "pitch sweep frequency");
+					let a = Math.min(o, P.portableNyquist), s = Er(p(i.from), 0, a, "pitch sweep frequency"), c = Er(p(i.to), 0, a, "pitch sweep frequency");
 					if (i.curve === "exponential" && (s < te || c < te)) throw Error("Exponential pitch sweeps require positive frequencies at or above the smallest normal AudioParam value.");
 					return {
 						id: t,
@@ -4265,7 +4265,7 @@ function Ar(e, { note: t, velocity: n, sampleRate: r, parameterValues: i, automa
 				case "bp": return {
 					...e,
 					cutoff: m(e.cutoff, o, "filter cutoff"),
-					q: Tr(p(e.q), 0, P.filterQ, "filter Q")
+					q: Er(p(e.q), 0, P.filterQ, "filter Q")
 				};
 				case "gain": return {
 					...e,
@@ -4273,7 +4273,7 @@ function Ar(e, { note: t, velocity: n, sampleRate: r, parameterValues: i, automa
 				};
 				case "softClip": return {
 					...e,
-					drive: Tr(p(e.drive), 0, P.softClipDrive, "softClip drive")
+					drive: Er(p(e.drive), 0, P.softClipDrive, "softClip drive")
 				};
 				case "mix":
 				case "noise": return e;
@@ -4295,7 +4295,7 @@ function Ar(e, { note: t, velocity: n, sampleRate: r, parameterValues: i, automa
 		...u ? { nonlinearAutomation: !0 } : {}
 	};
 }
-function jr(e, t, n) {
+function Mr(e, t, n) {
 	let { attackSamples: r, decaySamples: i, sustain: a, releaseSamples: o } = e;
 	if (![
 		r,
@@ -4305,7 +4305,7 @@ function jr(e, t, n) {
 		n,
 		n + o
 	].every((e) => Number.isSafeInteger(e) && e >= 0) || t >= n) throw Error("Invalid Instrument envelope sample range.");
-	Tr(a, 0, 1, "sustain");
+	Er(a, 0, 1, "sustain");
 	let s = r > 0 ? 0 : i > 0 ? 1 : a, c = [{
 		sample: t,
 		level: s,
@@ -4340,13 +4340,13 @@ function jr(e, t, n) {
 }
 //#endregion
 //#region src/music/instrumentNoise.ts
-var Mr = /* @__PURE__ */ new WeakMap(), Nr = (e) => 2 ** Math.min(19, Math.ceil(Math.log2(e * 3)));
-function Pr(e, t) {
-	let n = Mr.get(e);
-	n || (n = {}, Mr.set(e, n));
+var Nr = /* @__PURE__ */ new WeakMap(), Pr = (e) => 2 ** Math.min(19, Math.ceil(Math.log2(e * 3)));
+function Fr(e, t) {
+	let n = Nr.get(e);
+	n || (n = {}, Nr.set(e, n));
 	let r = n[t];
 	if (!r) {
-		r = e.createBuffer(1, Nr(e.sampleRate), e.sampleRate);
+		r = e.createBuffer(1, Pr(e.sampleRate), e.sampleRate);
 		let i = r.getChannelData(0), a = t === "white" ? 569420461 : 1935289751, o = () => (a ^= a << 13, a ^= a >>> 17, a ^= a << 5, (a >>> 0) / 2147483648 - 1);
 		if (t === "white") for (let e = 0; e < i.length; e++) i[e] = o() * .7;
 		else {
@@ -4370,12 +4370,12 @@ function Pr(e, t) {
 	}
 	return r;
 }
-function Fr(e, t) {
-	let n = Mr.get(e);
-	if (!(n?.white && n.pink)) for (let r of t.nodes) r.kind === "noise" && !n?.[r.color] && Pr(e, r.color);
+function Ir(e, t) {
+	let n = Nr.get(e);
+	if (!(n?.white && n.pink)) for (let r of t.nodes) r.kind === "noise" && !n?.[r.color] && Fr(e, r.color);
 }
-function Ir(e, t, n) {
-	let r = Pr(e, t), i = e.createBufferSource();
+function Lr(e, t, n) {
+	let r = Fr(e, t), i = e.createBufferSource();
 	return i.buffer = r, i.loop = !0, {
 		node: i,
 		offset: (Math.imul(n, 2654435761) & r.length - 1) / e.sampleRate
@@ -4383,7 +4383,7 @@ function Ir(e, t, n) {
 }
 //#endregion
 //#region src/music/orderedAudioMix.ts
-function Lr(e, t) {
+function Rr(e, t) {
 	let n = [], r = 0;
 	return {
 		setDestination(e) {
@@ -4410,7 +4410,7 @@ function Lr(e, t) {
 }
 //#endregion
 //#region src/music/buildVoiceGraph.ts
-function Rr(e) {
+function zr(e) {
 	switch (e) {
 		case "raw-non-finite": return "Raw processing produced a non-finite sample.";
 		case "raw-processor-error": return "Raw audio processor failed.";
@@ -4418,14 +4418,14 @@ function Rr(e) {
 		case "soft-clip-processor-error": return "Instrument softClip audio processor failed.";
 	}
 }
-function zr(e, t) {
+function Br(e, t) {
 	let { identity: n, startSample: r, offSample: i, hardEndSample: a, note: o, velocity: s } = t;
 	if (![
 		r,
 		i,
 		a
 	].every((e) => Number.isSafeInteger(e) && e >= 0) || r >= i || i > a) throw Error("Invalid Instrument note interval.");
-	let c = Or(e, t.sampleRate), l = kr(r, i, a, c), u = vr(e, t.automationTracks, t.onUnsupportedAutomation), d = Ar(e, {
+	let c = kr(e, t.sampleRate), l = Ar(r, i, a, c), u = yr(e, t.automationTracks, t.onUnsupportedAutomation), d = jr(e, {
 		...t,
 		automation: u && {
 			tracks: u,
@@ -4445,10 +4445,10 @@ function zr(e, t) {
 		...f && !p ? { worklets: f } : {}
 	};
 }
-function Br(e, t, n, r, i, a) {
+function Vr(e, t, n, r, i, a) {
 	let { plan: o, note: s, velocity: c, startSample: l, offSample: u, endSample: d, boundaryFade: f } = t;
 	if (o.sampleRate !== e.sampleRate || n.context !== e) throw Error("Instrument voice context mismatch.");
-	let p = (e) => yn(e, o.sampleRate), m = e.createGain();
+	let p = (e) => bn(e, o.sampleRate), m = e.createGain();
 	m.gain.value = 0;
 	let h = [m], g = [], _ = [], v = [], y = [], b = (t.automationSampleOffset ?? 0) - (i?.originSample ?? 0), x = !1, S = d, w = t.releaseFadeSamples !== void 0 && u < d ? u : f ? Math.max(l, d - xe(o.sampleRate)) : d, T = 1, E = i !== void 0 || t.worklets !== void 0, D = E ? Ee(t) : 0;
 	function O(e, t) {
@@ -4480,7 +4480,7 @@ function Br(e, t, n, r, i, a) {
 			return;
 		}
 		e.value = 0;
-		for (let n of jr(t.envelope, l, u)) {
+		for (let n of Mr(t.envelope, l, u)) {
 			let r = n.level * t.value;
 			n.kind === "ramp" ? e.linearRampToValueAtTime(r, p(n.sample)) : e.setValueAtTime(r, p(n.sample));
 		}
@@ -4520,7 +4520,7 @@ function Br(e, t, n, r, i, a) {
 					return t;
 				}
 				case "noise": {
-					let t = Ir(e, n.color, n.seed);
+					let t = Lr(e, n.color, n.seed);
 					return h.push(t.node), g.push(t), t.node;
 				}
 				case "lp":
@@ -4599,7 +4599,7 @@ function Br(e, t, n, r, i, a) {
 			let s = r[a];
 			if (i && o.nodes[a].kind === "mix") {
 				let t = u.get(a);
-				t || u.set(a, t = Lr(e, s)), s = t.add().node, h.push(s);
+				t || u.set(a, t = Rr(e, s)), s = t.add().node, h.push(s);
 			}
 			(t?.get(n) ?? r[n]).connect(s);
 		}
@@ -4617,64 +4617,64 @@ function Br(e, t, n, r, i, a) {
 }
 //#endregion
 //#region node_modules/@noble/hashes/_u64.js
-var Vr = (e) => e / 2 ** 32 | 0, Hr = (e) => e >>> 0;
-function Ur(e, t, n, r) {
-	let i = Vr(n), a = Hr(n);
+var Hr = (e) => e / 2 ** 32 | 0, Ur = (e) => e >>> 0;
+function Wr(e, t, n, r) {
+	let i = Hr(n), a = Ur(n);
 	e.setUint32(t, r ? a : i, r), e.setUint32(t + 4, r ? i : a, r);
 }
 //#endregion
 //#region node_modules/@noble/hashes/utils.js
-function Wr(e) {
+function Gr(e) {
 	return e instanceof Uint8Array || ArrayBuffer.isView(e) && e.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in e && e.BYTES_PER_ELEMENT === 1;
 }
-var Gr = (e) => e ? `"${e}" ` : "";
-function Kr(e, t = "") {
-	if (typeof e != "number") throw TypeError(Gr(t) + "expected number, got " + typeof e);
-	if (!Number.isSafeInteger(e) || e < 0) throw RangeError(Gr(t) + "expected integer >= 0, got " + e);
+var Kr = (e) => e ? `"${e}" ` : "";
+function qr(e, t = "") {
+	if (typeof e != "number") throw TypeError(Kr(t) + "expected number, got " + typeof e);
+	if (!Number.isSafeInteger(e) || e < 0) throw RangeError(Kr(t) + "expected integer >= 0, got " + e);
 	return e;
 }
-function qr(e, t, n = "") {
-	if (Wr(e) && (t === void 0 || e.length === t)) return e;
-	t !== void 0 && Kr(t, "length");
-	let r = Wr(e), i = t === void 0 ? "" : ` of length ${t}`, a = r ? `length=${e.length}` : `type=${typeof e}`, o = Gr(n) + "expected Uint8Array" + i + ", got " + a;
+function Jr(e, t, n = "") {
+	if (Gr(e) && (t === void 0 || e.length === t)) return e;
+	t !== void 0 && qr(t, "length");
+	let r = Gr(e), i = t === void 0 ? "" : ` of length ${t}`, a = r ? `length=${e.length}` : `type=${typeof e}`, o = Kr(n) + "expected Uint8Array" + i + ", got " + a;
 	throw r ? RangeError(o) : TypeError(o);
 }
-var Jr = (e, t) => {
+var Yr = (e, t) => {
 	if (typeof e != "object" || !e || Array.isArray(e)) throw TypeError((t === "object" ? "" : `"${t}" `) + "expected object, got type=" + typeof e);
-}, Yr = (e, t) => {
-	Jr(e, t);
+}, Xr = (e, t) => {
+	Yr(e, t);
 	let n = Object.getPrototypeOf(e);
 	if (n !== Object.prototype && n !== null) throw TypeError(`"${t}" expected plain object`);
 	if (Object.hasOwn(e, "__proto__")) throw TypeError(`"${t}.__proto__" is not allowed`);
 };
-function Xr(e, t = !0) {
+function Zr(e, t = !0) {
 	if (e.destroyed) throw Error("hash was destroyed");
 	if (t && e.finished) throw Error("digest() was already called");
 }
-function Zr(e, t) {
-	qr(e, void 0, "output");
+function Qr(e, t) {
+	Jr(e, void 0, "output");
 	let n = t.outputLen;
 	if (!(e.length >= n)) throw RangeError("\"output\" expected length >= " + n);
 }
-function Qr(...e) {
+function $r(...e) {
 	for (let t = 0; t < e.length; t++) e[t].fill(0);
 }
-function $r(e) {
+function ei(e) {
 	return new DataView(e.buffer, e.byteOffset, e.byteLength);
 }
-function ei(e, t) {
+function ti(e, t) {
 	return e << 32 - t | e >>> t;
 }
-function ti(e, t, n = "opts") {
-	return Yr(e, "defaults"), t !== void 0 && Yr(t, n), Object.assign(Object.create(null), e, t);
+function ni(e, t, n = "opts") {
+	return Xr(e, "defaults"), t !== void 0 && Xr(t, n), Object.assign(Object.create(null), e, t);
 }
-function ni(e, t = {}) {
+function ri(e, t = {}) {
 	if (typeof e != "function") throw TypeError("\"hashCons\" expected function, got type=" + typeof e);
-	t = ti({}, t, "info");
+	t = ni({}, t, "info");
 	let n = (t, n) => e(n).update(t).digest(), r = e(void 0);
 	return n.outputLen = r.outputLen, n.blockLen = r.blockLen, n.canXOF = r.canXOF, n.create = (t) => e(t), Object.assign(n, t), Object.freeze(n);
 }
-var ri = (e) => ({ oid: Uint8Array.from([
+var ii = (e) => ({ oid: Uint8Array.from([
 	6,
 	9,
 	96,
@@ -4689,13 +4689,13 @@ var ri = (e) => ({ oid: Uint8Array.from([
 ]) });
 //#endregion
 //#region node_modules/@noble/hashes/_md.js
-function ii(e, t, n) {
+function ai(e, t, n) {
 	return e & t ^ ~e & n;
 }
-function ai(e, t, n) {
+function oi(e, t, n) {
 	return e & t ^ e & n ^ t & n;
 }
-var oi = class {
+var si = class {
 	blockLen;
 	outputLen;
 	canXOF = !1;
@@ -4708,15 +4708,15 @@ var oi = class {
 	pos = 0;
 	destroyed = !1;
 	constructor(e, t, n, r) {
-		this.blockLen = e, this.outputLen = t, this.padOffset = n, this.isLE = r, this.buffer = new Uint8Array(e), this.view = $r(this.buffer);
+		this.blockLen = e, this.outputLen = t, this.padOffset = n, this.isLE = r, this.buffer = new Uint8Array(e), this.view = ei(this.buffer);
 	}
 	update(e) {
-		Xr(this), qr(e);
+		Zr(this), Jr(e);
 		let { view: t, buffer: n, blockLen: r } = this, i = e.length, a = !1;
 		for (let o = 0; o < i;) {
 			let s = Math.min(r - this.pos, i - o);
 			if (s === r) {
-				let t = $r(e);
+				let t = ei(e);
 				for (; r <= i - o; o += r) this.process(t, o);
 				a = !0;
 				continue;
@@ -4726,10 +4726,10 @@ var oi = class {
 		return this.length += e.length, a && this.roundClean(), this;
 	}
 	digestInto(e) {
-		Xr(this), Zr(e, this), this.finished = !0;
+		Zr(this), Qr(e, this), this.finished = !0;
 		let { buffer: t, view: n, blockLen: r, isLE: i } = this, { pos: a } = this;
-		t[a++] = 128, t.fill(0, a), this.padOffset > r - a && (this.process(n, 0), t.fill(0)), Ur(n, r - 8, this.length * 8, i), this.process(n, 0), this.roundClean();
-		let o = e === t ? n : $r(e), s = this.outputLen, c = s / 4, l = this.get();
+		t[a++] = 128, t.fill(0, a), this.padOffset > r - a && (this.process(n, 0), t.fill(0)), Wr(n, r - 8, this.length * 8, i), this.process(n, 0), this.roundClean();
+		let o = e === t ? n : ei(e), s = this.outputLen, c = s / 4, l = this.get();
 		if (s % 4 || c > l.length) throw Error("invalid outputLen");
 		for (let e = 0; e < c; e++) o.setUint32(4 * e, l[e], i);
 	}
@@ -4746,7 +4746,7 @@ var oi = class {
 	clone() {
 		return this._cloneInto();
 	}
-}, si = /* @__PURE__ */ Uint32Array.from([
+}, ci = /* @__PURE__ */ Uint32Array.from([
 	1779033703,
 	3144134277,
 	1013904242,
@@ -4755,7 +4755,7 @@ var oi = class {
 	2600822924,
 	528734635,
 	1541459225
-]), ci = /* @__PURE__ */ Uint32Array.from([
+]), li = /* @__PURE__ */ Uint32Array.from([
 	1116352408,
 	1899447441,
 	3049323471,
@@ -4820,7 +4820,7 @@ var oi = class {
 	2756734187,
 	3204031479,
 	3329325298
-]), li = /* @__PURE__ */ new Uint32Array(64), ui = class extends oi {
+]), ui = /* @__PURE__ */ new Uint32Array(64), di = class extends si {
 	A = 0;
 	B = 0;
 	C = 0;
@@ -4852,36 +4852,58 @@ var oi = class {
 		return (e ||= new this.constructor()).set(...this.get()), this._cloneIntoMeta(e);
 	}
 	process(e, t) {
-		for (let n = 0; n < 16; n++, t += 4) li[n] = e.getUint32(t, !1);
+		for (let n = 0; n < 16; n++, t += 4) ui[n] = e.getUint32(t, !1);
 		for (let e = 16; e < 64; e++) {
-			let t = li[e - 15], n = li[e - 2], r = ei(t, 7) ^ ei(t, 18) ^ t >>> 3, i = ei(n, 17) ^ ei(n, 19) ^ n >>> 10;
-			li[e] = i + li[e - 7] + r + li[e - 16] | 0;
+			let t = ui[e - 15], n = ui[e - 2], r = ti(t, 7) ^ ti(t, 18) ^ t >>> 3, i = ti(n, 17) ^ ti(n, 19) ^ n >>> 10;
+			ui[e] = i + ui[e - 7] + r + ui[e - 16] | 0;
 		}
 		let { A: n, B: r, C: i, D: a, E: o, F: s, G: c, H: l } = this;
 		for (let e = 0; e < 64; e++) {
-			let t = ei(o, 6) ^ ei(o, 11) ^ ei(o, 25), u = l + t + ii(o, s, c) + ci[e] + li[e] | 0, d = (ei(n, 2) ^ ei(n, 13) ^ ei(n, 22)) + ai(n, r, i) | 0;
+			let t = ti(o, 6) ^ ti(o, 11) ^ ti(o, 25), u = l + t + ai(o, s, c) + li[e] + ui[e] | 0, d = (ti(n, 2) ^ ti(n, 13) ^ ti(n, 22)) + oi(n, r, i) | 0;
 			l = c, c = s, s = o, o = a + u | 0, a = i, i = r, r = n, n = u + d | 0;
 		}
 		n = n + this.A | 0, r = r + this.B | 0, i = i + this.C | 0, a = a + this.D | 0, o = o + this.E | 0, s = s + this.F | 0, c = c + this.G | 0, l = l + this.H | 0, this.set(n, r, i, a, o, s, c, l);
 	}
 	roundClean() {
-		Qr(li);
+		$r(ui);
 	}
 	destroy() {
-		this.destroyed = !0, this.set(0, 0, 0, 0, 0, 0, 0, 0), Qr(this.buffer);
+		this.destroyed = !0, this.set(0, 0, 0, 0, 0, 0, 0, 0), $r(this.buffer);
 	}
-}, di = class extends ui {
+}, fi = class extends di {
 	constructor() {
-		super(32, si);
+		super(32, ci);
 	}
-}, fi = /* @__PURE__ */ ni(() => new di(), /* @__PURE__ */ ri(1)), pi = {
+}, pi = /* @__PURE__ */ ri(() => new fi(), /* @__PURE__ */ ii(1)), mi = {
+	tokens: 12e3,
+	nesting: 64,
+	tokenLength: 256
+}, hi = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:([eE])([+-]?)(\d+))?$/, gi = /^([+-]?)(0[xX][\da-fA-F]+|0[bB][01]+|0[oO][0-7]+)$/, _i = /^([+-]?)0([0-7]+)$/;
+function vi(e) {
+	let t = _i.exec(e), n = gi.exec(e), r = t ? (t[1] === "-" ? -1 : 1) * Number(`0o${t[2]}`) : n ? (n[1] === "-" ? -1 : 1) * Number(n[2]) : hi.test(e) ? Number(e) : NaN;
+	return Number.isFinite(r) ? r === 0 ? 0 : r : void 0;
+}
+function yi(e, t) {
+	if (typeof e != "number" || !Number.isSafeInteger(e) || e < 0 || e > t.length) return !1;
+	let n = t.charCodeAt(e - 1), r = t.charCodeAt(e);
+	return !(n >= 55296 && n <= 56319 && r >= 56320 && r <= 57343);
+}
+function bi(e) {
+	return !!e && typeof e == "object" && !Array.isArray(e);
+}
+function xi(e, t) {
+	return bi(e) && Object.keys(e).length === 2 && yi(e.start, t) && yi(e.end, t) && e.start < e.end;
+}
+//#endregion
+//#region src/music/patchSourceMap.ts
+var Si = {
 	frequency: P.portableNyquist,
 	seed: 4294967295,
 	cutoff: P.portableNyquist,
 	q: P.filterQ,
 	level: P.gain,
 	drive: P.softClipDrive
-}, mi = {
+}, Ci = {
 	osc: [["frequency", 1]],
 	noise: [["seed", 1]],
 	gain: [["level", 0]],
@@ -4891,7 +4913,7 @@ var oi = class {
 	bp: [["cutoff", 0], ["q", 1]],
 	mix: [],
 	raw: []
-}, hi = [
+}, wi = [
 	"shared",
 	"compound",
 	"generated",
@@ -4900,59 +4922,47 @@ var oi = class {
 	"parameter",
 	"expression",
 	"default"
-], gi = [
+], Ti = [
 	"shared",
 	"compound",
 	"generated",
 	"raw"
-], _i = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:([eE])([+-]?)(\d+))?$/, vi = /^([+-]?)(0[xX][\da-fA-F]+|0[bB][01]+|0[oO][0-7]+)$/, yi = /^([+-]?)0([0-7]+)$/;
-function bi(e) {
-	let t = yi.exec(e), n = vi.exec(e), r = t ? (t[1] === "-" ? -1 : 1) * Number(`0o${t[2]}`) : n ? (n[1] === "-" ? -1 : 1) * Number(n[2]) : _i.test(e) ? Number(e) : NaN;
-	return Number.isFinite(r) ? r === 0 ? 0 : r : void 0;
-}
-function xi(e, t) {
-	if (typeof e != "number" || !Number.isSafeInteger(e) || e < 0 || e > t.length) return !1;
-	let n = t.charCodeAt(e - 1), r = t.charCodeAt(e);
-	return !(n >= 55296 && n <= 56319 && r >= 56320 && r <= 57343);
-}
-function Si(e) {
+];
+function Ei(e) {
 	return !!e && typeof e == "object" && !Array.isArray(e);
 }
-function Ci(e, t) {
-	return Si(e) && Object.keys(e).length === 2 && xi(e.start, t) && xi(e.end, t) && e.start < e.end;
+function Di(e) {
+	return wi.includes(e);
 }
-function wi(e) {
-	return hi.includes(e);
-}
-function Ti(e, t, n) {
+function Oi(e, t, n) {
 	return e.kind === "raw" ? t === "raw" && n !== null : t === "generated" ? e.kind === "gain" ? n === null : e.kind === "mix" && n !== null : n === null ? !1 : t === "compound" ? e.kind === "gain" : t === void 0 || t === "shared";
 }
-function Ei(e, t) {
-	return e === "seed" ? fe(t) : typeof t == "number" && Number.isFinite(t) && t >= 0 && t <= pi[e];
+function ki(e, t) {
+	return e === "seed" ? fe(t) : typeof t == "number" && Number.isFinite(t) && t >= 0 && t <= Si[e];
 }
-function Di(e, t) {
+function Ai(e, t) {
 	if (e.kind === "noise") return t === "seed" ? e.seed : void 0;
 	let n = e.kind === "osc" ? e.frequency : e.kind === "softClip" ? e.drive : e.kind === "gain" ? e.level.kind === "value" ? e.level.value : void 0 : e.kind === "lp" || e.kind === "hp" || e.kind === "bp" ? t === "q" ? e.q : e.cutoff.kind === "value" ? e.cutoff.value : void 0 : void 0;
 	return n?.kind === "number" ? n.value : void 0;
 }
-function Oi(e, t, n) {
+function ji(e, t, n) {
 	let r = () => {
 		throw Error("Invalid Instrument patch source map.");
 	};
 	if (!Array.isArray(e) || e.length !== n.nodes.length) return r();
 	let i = [];
 	for (let [a, o] of e.entries()) {
-		let e = n.nodes[a], s = mi[e.kind];
-		if (!Si(o) || Object.keys(o).length !== (o.readOnly === void 0 ? 3 : 4) || o.nodeId !== a || o.range !== null && !Ci(o.range, t) || !Ti(e, o.readOnly, o.range) || !Si(o.arguments) || Object.keys(o.arguments).length !== s.length) return r();
+		let e = n.nodes[a], s = Ci[e.kind];
+		if (!Ei(o) || Object.keys(o).length !== (o.readOnly === void 0 ? 3 : 4) || o.nodeId !== a || o.range !== null && !xi(o.range, t) || !Oi(e, o.readOnly, o.range) || !Ei(o.arguments) || Object.keys(o.arguments).length !== s.length) return r();
 		let c = 0;
 		for (let [n] of s) {
 			let a = o.arguments[n];
-			if (!Si(a)) return r();
-			if (wi(a.readOnly)) {
-				if (Object.keys(a).length !== 1 || (o.readOnly === void 0 ? gi.some((e) => e === a.readOnly) || a.readOnly === "default" && n !== "seed" && n !== "q" : a.readOnly !== o.readOnly)) return r();
+			if (!Ei(a)) return r();
+			if (Di(a.readOnly)) {
+				if (Object.keys(a).length !== 1 || (o.readOnly === void 0 ? Ti.some((e) => e === a.readOnly) || a.readOnly === "default" && n !== "seed" && n !== "q" : a.readOnly !== o.readOnly)) return r();
 				continue;
 			}
-			if (o.readOnly !== void 0 || !Ci(o.range, t) || Object.keys(a).length !== 2 || !Ci(a.range, t) || a.range.start < Math.max(o.range.start, c) || a.range.end > o.range.end || !Ei(n, a.value) || Di(e, n) !== a.value || bi(t.slice(a.range.start, a.range.end)) !== a.value) return r();
+			if (o.readOnly !== void 0 || !xi(o.range, t) || Object.keys(a).length !== 2 || !xi(a.range, t) || a.range.start < Math.max(o.range.start, c) || a.range.end > o.range.end || !ki(n, a.value) || Ai(e, n) !== a.value || vi(t.slice(a.range.start, a.range.end)) !== a.value) return r();
 			c = a.range.end, i.push(a.range);
 		}
 	}
@@ -4960,8 +4970,8 @@ function Oi(e, t, n) {
 }
 //#endregion
 //#region src/music/instrumentCompilerProtocol.ts
-var ki = N.bytes + 4096, Ai = N.nodes * 512, ji = new TextEncoder(), Mi = new TextDecoder("utf-8", { fatal: !0 }), Ni = (e) => typeof e == "number" && Number.isSafeInteger(e) && e >= 0, Pi = (e) => typeof e == "string" && e.length > 0 && e.length <= 256, Fi = Ni, Ii = Pi, Li = (e) => e.length <= 1048576 && ji.encode(e).byteLength <= 1048576;
-function Ri(e, t) {
+var Mi = N.bytes + 4096, Ni = N.nodes * 512, Pi = new TextEncoder(), Fi = new TextDecoder("utf-8", { fatal: !0 }), Ii = (e) => typeof e == "number" && Number.isSafeInteger(e) && e >= 0, Li = (e) => typeof e == "string" && e.length > 0 && e.length <= 256, Ri = Ii, zi = Li, Bi = (e) => e.length <= 1048576 && Pi.encode(e).byteLength <= 1048576;
+function Vi(e, t) {
 	return {
 		ok: !1,
 		diagnostic: {
@@ -4975,46 +4985,46 @@ function Ri(e, t) {
 		}
 	};
 }
-var zi = [100, 250];
-function Bi(e, t) {
-	return e === "worker-timeout" || e === "worker-unavailable" ? zi[t - 1] : void 0;
+var Hi = [100, 250];
+function Ui(e, t) {
+	return e === "worker-timeout" || e === "worker-unavailable" ? Hi[t - 1] : void 0;
 }
-async function Vi(e) {
-	let t = ji.encode(e), n = globalThis.crypto?.subtle ? new Uint8Array(await crypto.subtle.digest("SHA-256", t)) : fi(t);
+async function Wi(e) {
+	let t = Pi.encode(e), n = globalThis.crypto?.subtle ? new Uint8Array(await crypto.subtle.digest("SHA-256", t)) : pi(t);
 	return Array.from(n, (e) => e.toString(16).padStart(2, "0")).join("");
 }
-function Hi(e, t) {
+function Gi(e, t) {
 	return !e || typeof e != "object" || Array.isArray(e) ? !1 : Object.keys(e).length === t.length && t.every((t) => Object.prototype.hasOwnProperty.call(e, t));
 }
-var Ui = [
+var Ki = [
 	"requestId",
 	"projectGeneration",
 	"instrumentId",
 	"sourceDigest",
 	"compilerVersion"
 ];
-function Wi(e) {
-	if (!Hi(e, Ui) || !Ni(e.requestId) || !Ni(e.projectGeneration) || !Pi(e.instrumentId) || typeof e.sourceDigest != "string" || !/^[0-9a-f]{64}$/.test(e.sourceDigest) || e.compilerVersion !== 6) throw Error("Invalid Instrument compiler identity.");
+function qi(e) {
+	if (!Gi(e, Ki) || !Ii(e.requestId) || !Ii(e.projectGeneration) || !Li(e.instrumentId) || typeof e.sourceDigest != "string" || !/^[0-9a-f]{64}$/.test(e.sourceDigest) || e.compilerVersion !== 6) throw Error("Invalid Instrument compiler identity.");
 	return e;
 }
-function Gi(e, t) {
-	return qi(e, t).result;
+function Ji(e, t) {
+	return Xi(e, t).result;
 }
-function Ki(e, t, n) {
-	return qi(e, t, n);
+function Yi(e, t, n) {
+	return Xi(e, t, n);
 }
-function qi(e, t, n) {
-	if (!(e instanceof ArrayBuffer) || e.byteLength > ki + (n === void 0 ? 0 : Ai)) throw Error("Invalid Instrument compiler response size or type.");
-	let r = JSON.parse(Mi.decode(e));
-	if (!Hi(r, ["identity", "result"]) && (n === void 0 || !Hi(r, [
+function Xi(e, t, n) {
+	if (!(e instanceof ArrayBuffer) || e.byteLength > Mi + (n === void 0 ? 0 : Ni)) throw Error("Invalid Instrument compiler response size or type.");
+	let r = JSON.parse(Fi.decode(e));
+	if (!Gi(r, ["identity", "result"]) && (n === void 0 || !Gi(r, [
 		"identity",
 		"result",
 		"sourceMap"
 	]))) throw Error("Invalid Instrument compiler response.");
-	let i = Wi(r.identity);
-	if (Ui.some((e) => i[e] !== t[e])) throw Error("Stale Instrument compiler response.");
+	let i = qi(r.identity);
+	if (Ki.some((e) => i[e] !== t[e])) throw Error("Stale Instrument compiler response.");
 	let a = r.result;
-	if ((Hi(a, ["ok", "ir"]) || Hi(a, [
+	if ((Gi(a, ["ok", "ir"]) || Gi(a, [
 		"ok",
 		"ir",
 		"warning"
@@ -5023,20 +5033,20 @@ function qi(e, t, n) {
 		let e = {
 			ok: !0,
 			ir: a.ir,
-			..."warning" in a ? { warning: Yi(a.warning, !0) } : {}
+			..."warning" in a ? { warning: Qi(a.warning, !0) } : {}
 		};
-		return n === void 0 ? { result: e } : (Oi(r.sourceMap, n, a.ir), {
+		return n === void 0 ? { result: e } : (ji(r.sourceMap, n, a.ir), {
 			result: e,
-			sourceMap: Ji(i, n, r.sourceMap)
+			sourceMap: Zi(i, n, r.sourceMap)
 		});
 	}
-	if (!Hi(a, ["ok", "diagnostic"]) || a.ok !== !1 || "sourceMap" in r) throw Error("Invalid Instrument compiler status.");
+	if (!Gi(a, ["ok", "diagnostic"]) || a.ok !== !1 || "sourceMap" in r) throw Error("Invalid Instrument compiler status.");
 	return { result: {
 		ok: !1,
-		diagnostic: Yi(a.diagnostic, !1)
+		diagnostic: Qi(a.diagnostic, !1)
 	} };
 }
-function Ji(e, t, n) {
+function Zi(e, t, n) {
 	for (let e of n) {
 		Object.freeze(e.range);
 		for (let t of Object.values(e.arguments)) t && "range" in t && Object.freeze(t.range), Object.freeze(t);
@@ -5048,8 +5058,8 @@ function Ji(e, t, n) {
 		nodes: Object.freeze(n)
 	});
 }
-function Yi(e, t) {
-	if (!Hi(e, [
+function Qi(e, t) {
+	if (!Gi(e, [
 		"phase",
 		"code",
 		"message",
@@ -5077,20 +5087,20 @@ function Yi(e, t) {
 		e.column,
 		e.endLine,
 		e.endColumn
-	].every((e) => Ni(e) && e >= 1)) throw Error("Invalid Instrument compiler diagnostic.");
+	].every((e) => Ii(e) && e >= 1)) throw Error("Invalid Instrument compiler diagnostic.");
 	return e;
 }
 //#endregion
 //#region src/music/instrumentParameterValidation.ts
-var Xi = /* @__PURE__ */ new WeakMap();
-function Zi(e, t) {
+var $i = /* @__PURE__ */ new WeakMap();
+function ea(e, t) {
 	return Number.isFinite(e) && Number.isFinite(t) ? {
 		min: e,
 		max: t
 	} : void 0;
 }
-function Qi(e, t, n) {
-	if (e === ">" || e === ">=") return Qi(e === ">" ? "<" : "<=", n, t);
+function ta(e, t, n) {
+	if (e === ">" || e === ">=") return ta(e === ">" ? "<" : "<=", n, t);
 	if (e === "===" || e === "!==") {
 		let r = t.max < n.min || n.max < t.min, i = t.min === t.max && n.min === n.max && t.min === n.min;
 		if (!r && !i) return {
@@ -5111,7 +5121,7 @@ function Qi(e, t, n) {
 		max: Number(t.min <= n.max)
 	};
 }
-function $i(e, t) {
+function na(e, t) {
 	switch (e.kind) {
 		case "number": return {
 			min: e.value,
@@ -5127,28 +5137,28 @@ function $i(e, t) {
 		};
 		case "param": return t.get(e.name);
 		case "midiToHz": {
-			let n = $i(e.input, t);
-			return n ? Zi(440 * 2 ** ((n.min - 69) / 12), 440 * 2 ** ((n.max - 69) / 12)) : void 0;
+			let n = na(e.input, t);
+			return n ? ea(440 * 2 ** ((n.min - 69) / 12), 440 * 2 ** ((n.max - 69) / 12)) : void 0;
 		}
 		case "compare": {
-			let n = $i(e.left, t), r = $i(e.right, t);
-			return n && r ? Qi(e.operator, n, r) : void 0;
+			let n = na(e.left, t), r = na(e.right, t);
+			return n && r ? ta(e.operator, n, r) : void 0;
 		}
 		case "select": {
-			let n = $i(e.condition, t);
-			if (n?.min === 0 && n.max === 0) return $i(e.whenFalse, t);
-			if (n && (n.min > 0 || n.max < 0)) return $i(e.whenTrue, t);
-			let r = $i(e.whenTrue, t), i = $i(e.whenFalse, t);
+			let n = na(e.condition, t);
+			if (n?.min === 0 && n.max === 0) return na(e.whenFalse, t);
+			if (n && (n.min > 0 || n.max < 0)) return na(e.whenTrue, t);
+			let r = na(e.whenTrue, t), i = na(e.whenFalse, t);
 			return n && r && i ? {
 				min: Math.min(r.min, i.min),
 				max: Math.max(r.max, i.max)
 			} : void 0;
 		}
 		default: {
-			let n = $i(e.left, t), r = $i(e.right, t);
+			let n = na(e.left, t), r = na(e.right, t);
 			if (!n || !r) return;
-			if (e.kind === "add") return Zi(n.min + r.min, n.max + r.max);
-			if (e.kind === "sub") return Zi(n.min - r.max, n.max - r.min);
+			if (e.kind === "add") return ea(n.min + r.min, n.max + r.max);
+			if (e.kind === "sub") return ea(n.min - r.max, n.max - r.min);
 			if (e.kind === "div" && r.min <= 0 && r.max >= 0) return;
 			let i = e.kind === "mul" ? (e, t) => e * t : (e, t) => e / t, a = [
 				i(n.min, r.min),
@@ -5156,12 +5166,12 @@ function $i(e, t) {
 				i(n.max, r.min),
 				i(n.max, r.max)
 			];
-			return Zi(Math.min(...a), Math.max(...a));
+			return ea(Math.min(...a), Math.max(...a));
 		}
 	}
 }
-function ea(e) {
-	let t = Xi.get(e);
+function ra(e) {
+	let t = $i.get(e);
 	if (t) return t;
 	let n = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map();
 	for (let { name: t, min: n, max: i } of e.params) n !== void 0 && i !== void 0 && r.set(t, {
@@ -5169,7 +5179,7 @@ function ea(e) {
 		max: i
 	});
 	let i = (e, t, r, i = 0) => {
-		for (let a of Un(e)) {
+		for (let a of Wn(e)) {
 			let o = {
 				expression: e,
 				label: t,
@@ -5209,21 +5219,21 @@ function ea(e) {
 			max: t
 		}), o = /* @__PURE__ */ new Map();
 		for (let { expression: n, label: r, min: s, max: c } of i) {
-			let i = $i(n, a), l = `${r} must be between ${s} and ${c}`;
+			let i = na(n, a), l = `${r} must be between ${s} and ${c}`;
 			if (i && (i.max < s || i.min > c)) throw Error(`Instrument parameter "${e}" (${t}) is out of range: ${l} for every note.`);
 			(!i || i.min < s || i.max > c) && o.set(r, l);
 		}
 		return o.size ? `Instrument parameter "${e}" (${t}) may be out of range for some notes. ${[...o.values()].join(". ")}.` : null;
 	};
-	return Xi.set(e, o), o;
+	return $i.set(e, o), o;
 }
 //#endregion
 //#region src/music/instrumentPatchStore.ts
-var ta = 2, na = 64, ra = 120;
-function ia(e, t, r, i = ra) {
+var ia = 2, aa = 64, oa = 120;
+function sa(e, t, r, i = oa) {
 	let a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map(), s = 0, c = 0, l = !1, u = !1, d;
 	function f() {
-		if (clearTimeout(d), l || u || s >= ta) return;
+		if (clearTimeout(d), l || u || s >= ia) return;
 		let e = performance.now(), n = Infinity;
 		for (let r of a.values()) if (r.status.phase === "queued") {
 			if (r.changedAt > e) {
@@ -5235,14 +5245,14 @@ function ia(e, t, r, i = ra) {
 				phase: "compiling"
 			}, p(r, c).finally(() => {
 				s--, f();
-			}), t(), s >= ta) break;
+			}), t(), s >= ia) break;
 		}
-		s < ta && Number.isFinite(n) && (d = setTimeout(f, Math.max(0, n - performance.now())));
+		s < ia && Number.isFinite(n) && (d = setTimeout(f, Math.max(0, n - performance.now())));
 	}
 	async function p(n, i) {
 		let { instrumentId: s } = n.status, u = () => !l && c === i && a.get(s) === n && !n.controller.signal.aborted, d = (e, r, a) => {
 			if (!u()) return;
-			let o = Bi(e, n.attempts);
+			let o = Ui(e, n.attempts);
 			o !== void 0 && (n.changedAt = performance.now() + o);
 			let c = n.status.requestedDigest, l = a && a.phase !== "worker" && c ? {
 				...a,
@@ -5261,11 +5271,11 @@ function ia(e, t, r, i = ra) {
 			}, t();
 		};
 		try {
-			if (!Li(n.source)) {
+			if (!Bi(n.source)) {
 				d("source-limit", "Instrument source is too large.");
 				return;
 			}
-			let a = await Vi(n.source);
+			let a = await Wi(n.source);
 			if (!u()) return;
 			n.status = {
 				...n.status,
@@ -5287,11 +5297,11 @@ function ia(e, t, r, i = ra) {
 				l = {
 					digest: a,
 					ir: t.ir,
-					parameters: At(t.ir),
+					parameters: jt(t.ir),
 					warning: t.warning
 				};
 			}
-			o.delete(c), o.set(c, l), o.size > na && o.delete(o.keys().next().value);
+			o.delete(c), o.set(c, l), o.size > aa && o.delete(o.keys().next().value);
 			let f = n.pending[n.pending.length - 1]?.patch ?? n.applied;
 			if (f?.digest !== l.digest) {
 				let e;
@@ -5421,8 +5431,8 @@ function ia(e, t, r, i = ra) {
 			return n && r && i?.digest === n ? {
 				patchDigest: n,
 				definitions: r,
-				capabilities: Wn(i.ir),
-				validateValue: ea(i.ir)
+				capabilities: Gn(i.ir),
+				validateValue: ra(i.ir)
 			} : null;
 		},
 		getStatuses: () => [...a.values()].map((e) => e.status),
@@ -5450,7 +5460,7 @@ function ia(e, t, r, i = ra) {
 }
 //#endregion
 //#region src/music/midiRecordingClicks.ts
-function aa(e, t, n) {
+function ca(e, t, n) {
 	let r = t * 60 / n;
 	return [
 		4,
@@ -5459,8 +5469,8 @@ function aa(e, t, n) {
 		1
 	].map((t) => e - Math.round(t * r));
 }
-function oa(e, t, n, r, i) {
-	let a = yn(n, e.sampleRate), o = e.createOscillator(), s = e.createGain();
+function la(e, t, n, r, i) {
+	let a = bn(n, e.sampleRate), o = e.createOscillator(), s = e.createGain();
 	return o.frequency.value = r ? 1320 : 880, s.gain.setValueAtTime(r ? .12 : .08, a), s.gain.linearRampToValueAtTime(0, a + .025), o.connect(s), s.connect(t), o.onended = () => {
 		o.disconnect(), s.disconnect(), i();
 	}, o.start(a), o.stop(a + .026), () => {
@@ -5473,7 +5483,7 @@ function oa(e, t, n, r, i) {
 }
 //#endregion
 //#region src/music/midiRecordingClock.ts
-function sa(e, t, n, r, i, a) {
+function ua(e, t, n, r, i, a) {
 	let o = a(), s;
 	try {
 		s = i.getOutputTimestamp?.();
@@ -5499,10 +5509,10 @@ function sa(e, t, n, r, i, a) {
 }
 //#endregion
 //#region src/music/musicAudition.ts
-var ca = 8, la = 5e3, ua = 10, da = 60;
-function fa(e, t, n) {
+var da = 8, fa = 5e3, pa = 10, ma = 60;
+function ha(e, t, n) {
 	if (!t?.tracks || n === void 0) return t?.values;
-	let r = n + (t.offsetFrames ?? 0), i = Wn(e), a = { ...t.values };
+	let r = n + (t.offsetFrames ?? 0), i = Gn(e), a = { ...t.values };
 	for (let [e, n] of Object.entries(t.tracks)) {
 		if (!i[e]?.supported) continue;
 		let t = c(n, r);
@@ -5510,7 +5520,7 @@ function fa(e, t, n) {
 	}
 	return a;
 }
-function pa(e) {
+function ga(e) {
 	let t = 0, n = /* @__PURE__ */ new Map();
 	function r(e, t) {
 		let r = n.get(e);
@@ -5593,8 +5603,8 @@ function pa(e) {
 				}
 				try {
 					let i = t.context.sampleRate;
-					Fr(t.context, n.ir);
-					let a = Math.round(t.context.currentTime * i) + 256, { oneShotSamples: c } = Or(n.ir, i), d = a + (c ?? i * ua), f = zr(n.ir, {
+					Ir(t.context, n.ir);
+					let a = Math.round(t.context.currentTime * i) + 256, { oneShotSamples: c } = kr(n.ir, i), d = a + (c ?? i * pa), f = Br(n.ir, {
 						identity: {
 							occurrence: 0,
 							clipId: "",
@@ -5603,7 +5613,7 @@ function pa(e) {
 						},
 						note: u.pitch,
 						velocity: u.velocity,
-						parameterValues: fa(n.ir, u.automation, u.automationFrame),
+						parameterValues: ha(n.ir, u.automation, u.automationFrame),
 						startSample: a,
 						offSample: d,
 						hardEndSample: d,
@@ -5611,7 +5621,7 @@ function pa(e) {
 					}), p = o(f);
 					p ? s(l, u, p) : (u.graphs = [{
 						plan: f,
-						graph: Br(t.context, f, t.destination, () => {
+						graph: Vr(t.context, f, t.destination, () => {
 							r(l, "graph-error"), e.onChanged();
 						}),
 						end: f.endSample,
@@ -5645,7 +5655,7 @@ function pa(e) {
 		}), u = {
 			...t,
 			...a,
-			deadline: performance.now() + la,
+			deadline: performance.now() + fa,
 			resolve: o,
 			resolveEnded: c
 		};
@@ -5689,7 +5699,7 @@ function pa(e) {
 		};
 	}
 	function h(e) {
-		return a() >= ca ? {
+		return a() >= da ? {
 			ok: !1,
 			reason: "voice-budget"
 		} : m(e, ++t);
@@ -5702,18 +5712,18 @@ function pa(e) {
 			noteId: String(c)
 		}, u = [], d = r[0], h = !1, g, _ = !1;
 		try {
-			let t = vt(a, s ?? (() => ({
+			let t = yt(a, s ?? (() => ({
 				node: o,
 				release() {}
 			})));
 			for (let o of r) {
 				d = o;
-				let { prepared: r, lease: s } = o, m = r.settings.mode === "one-shot", g = !m && r.loop ? da * a.sampleRate : void 0, _ = Math.round(r.settings.adsr.release * a.sampleRate), v = ft(r, l, {
+				let { prepared: r, lease: s } = o, m = r.settings.mode === "one-shot", g = !m && r.loop ? ma * a.sampleRate : void 0, _ = Math.round(r.settings.adsr.release * a.sampleRate), v = pt(r, l, {
 					startSample: 0,
 					offSample: g ?? 2 ** 53 - 1,
 					pitch: n.pitch,
 					velocity: n.velocity
-				}, 2 ** 53 - 1), y, b = _t(a, t, r, n.pitch, s.retain(), () => {
+				}, 2 ** 53 - 1), y, b = vt(a, t, r, n.pitch, s.retain(), () => {
 					f(y, Math.round(a.currentTime * a.sampleRate)), p(c, y, "released"), e.onChanged();
 				});
 				u.push({
@@ -5736,7 +5746,7 @@ function pa(e) {
 							holdLimit: g === void 0 ? void 0 : {
 								sample: e + g,
 								report() {
-									h || (h = !0, i.holdLimit(da));
+									h || (h = !0, i.holdLimit(ma));
 								}
 							}
 						}, y;
@@ -5766,7 +5776,7 @@ function pa(e) {
 			ok: !1,
 			reason: "not-ready"
 		};
-		if (a() + r.length > ca) return {
+		if (a() + r.length > da) return {
 			ok: !1,
 			reason: "voice-budget"
 		};
@@ -5791,12 +5801,12 @@ function pa(e) {
 			let { prepared: r } = t, a = r.settings.mode === "one-shot", o = Math.round(r.settings.adsr.release * d.sampleRate), l, u;
 			try {
 				u = t.lease.retain(), l = c?.(), y ??= Math.round(d.currentTime * d.sampleRate) + 128;
-				let i = !a && r.loop ? y + da * d.sampleRate : 2 ** 53 - 1, m = ft(r, v, {
+				let i = !a && r.loop ? y + ma * d.sampleRate : 2 ** 53 - 1, m = pt(r, v, {
 					startSample: y,
 					offSample: i,
 					pitch: n.pitch,
 					velocity: n.velocity
-				}, 2 ** 53 - 1), g = gt(d, l?.node ?? h, r.buffer, m.sample, 0, 0, () => {
+				}, 2 ** 53 - 1), g = _t(d, l?.node ?? h, r.buffer, m.sample, 0, 0, () => {
 					f(S, Math.round(d.currentTime * d.sampleRate)), p(_, S, "released"), e.onChanged();
 				}), S = {
 					plan: m,
@@ -5806,7 +5816,7 @@ function pa(e) {
 					holdLimit: i === 2 ** 53 - 1 ? void 0 : {
 						sample: i,
 						report() {
-							x || (x = !0, s.holdLimit(da));
+							x || (x = !0, s.holdLimit(ma));
 						}
 					},
 					graph: {
@@ -5885,13 +5895,13 @@ function pa(e) {
 }
 //#endregion
 //#region src/music/musicMasterLimiter.ts
-function ma(e) {
+function _a(e) {
 	let t = e.createWaveShaper();
 	return t.curve = new Float32Array([-1, 1]), t.oversample = "none", t;
 }
 //#endregion
 //#region src/music/musicStereoMix.ts
-function ha(e, t, n) {
+function va(e, t, n) {
 	let r = t.add(n);
 	return e.connect(r.node), () => {
 		try {
@@ -5901,7 +5911,7 @@ function ha(e, t, n) {
 		}
 	};
 }
-function ga(e, t, n) {
+function ya(e, t, n) {
 	let r = e.createGain();
 	r.channelCount = 2, r.channelCountMode = "explicit", r.channelInterpretation = "speakers", r.gain.value = t;
 	let i = e.createChannelSplitter(2), a = e.createChannelMerger(2), o = e.createGain(), s = e.createGain();
@@ -5923,18 +5933,18 @@ function ga(e, t, n) {
 		}
 	};
 }
-function _a(e, t) {
-	let n = Lr(e, t), r = /* @__PURE__ */ new Map();
+function ba(e, t) {
+	let n = Rr(e, t), r = /* @__PURE__ */ new Map();
 	function i(t) {
 		let i = r.get(t.id);
 		if (i) return i.update(t), i;
-		let a = ga(e, t.gain, t.balance), o = t.order, s = ha(a.output, n, o), c = {
-			mix: Lr(e, a.input),
+		let a = ya(e, t.gain, t.balance), o = t.order, s = va(a.output, n, o), c = {
+			mix: Rr(e, a.input),
 			count: 0,
 			retained: !1,
 			destination: a.input,
 			update(e) {
-				e.order !== o && (s(), o = e.order, s = ha(a.output, n, o)), a.update(e.gain, e.balance);
+				e.order !== o && (s(), o = e.order, s = va(a.output, n, o)), a.update(e.gain, e.balance);
 			},
 			releaseIfUnused() {
 				if (!(c.retained || c.count || r.get(t.id) !== c)) {
@@ -5966,7 +5976,7 @@ function _a(e, t) {
 			};
 		},
 		addClip(t) {
-			let n = ga(e, t.gain, t.balance), r = i(t.layer), a = ha(n.output, r.mix, t.order), o = !0, s = t;
+			let n = ya(e, t.gain, t.balance), r = i(t.layer), a = va(n.output, r.mix, t.order), o = !0, s = t;
 			r.count++;
 			function c() {
 				try {
@@ -5976,12 +5986,12 @@ function _a(e, t) {
 				}
 			}
 			return {
-				mix: Lr(e, n.input),
+				mix: Rr(e, n.input),
 				update(e) {
 					if (o) {
 						if (e.layer.id !== s.layer.id || e.order !== s.order) {
 							let t = i(e.layer);
-							t.count++, c(), r = t, a = ha(n.output, r.mix, e.order);
+							t.count++, c(), r = t, a = va(n.output, r.mix, e.order);
 						} else r.update(e.layer);
 						n.update(e.gain, e.balance), s = e;
 					}
@@ -6002,7 +6012,7 @@ function _a(e, t) {
 }
 //#endregion
 //#region src/music/musicPlaybackStatus.ts
-var va = {
+var xa = {
 	compositionId: null,
 	documentGeneration: null,
 	starting: !1,
@@ -6026,7 +6036,7 @@ var va = {
 };
 //#endregion
 //#region src/music/musicScheduler.ts
-function ya(e, t) {
+function Sa(e, t) {
 	let n = 0, r = e.length;
 	for (; n < r;) {
 		let i = n + Math.floor((r - n) / 2);
@@ -6034,21 +6044,21 @@ function ya(e, t) {
 	}
 	return n;
 }
-function ba(e, t, n) {
-	return n <= t ? 0 : ya(e, n) - ya(e, t);
+function Ca(e, t, n) {
+	return n <= t ? 0 : Sa(e, n) - Sa(e, t);
 }
-function* xa(e, t, n, r, i) {
+function* wa(e, t, n, r, i) {
 	let a = -1, o = 0;
-	for (let s = ya(e, t); s < e.length && e[s].startSample < n; s++) {
+	for (let s = Sa(e, t); s < e.length && e[s].startSample < n; s++) {
 		let t = e[s];
 		if (r && (a !== t.startSample && (a = t.startSample, o = 0), ++o > 40)) {
-			i?.(t), s = ya(e, t.startSample + 1) - 1;
+			i?.(t), s = Sa(e, t.startSample + 1) - 1;
 			continue;
 		}
 		yield t;
 	}
 }
-function Sa(e, t) {
+function Ta(e, t) {
 	if (![
 		t.start,
 		t.end,
@@ -6060,7 +6070,7 @@ function Sa(e, t) {
 		...n === void 0 ? {} : { origin: n },
 		...r === void 0 ? {} : { sequence: r }
 	}), o = (e) => t.onInvalidNote(a(e), /* @__PURE__ */ Error("Instrument automation exceeds 40 simultaneous candidate attacks for one placement. Spread the note starts or simplify the automation."));
-	for (let s of xa(e, t.start, n, hr(t.automationTracks), o)) {
+	for (let s of wa(e, t.start, n, gr(t.automationTracks), o)) {
 		let { pitch: e, velocity: n, startSample: o, offSample: c } = s, l = a(s);
 		try {
 			let a = t.getPatch(o);
@@ -6076,7 +6086,7 @@ function Sa(e, t) {
 				parameterValues: t.parameterValues,
 				automationTracks: t.automationTracks,
 				onUnsupportedAutomation: t.onUnsupportedAutomation
-			}, u = (t.resolveVoice ?? zr)(a, s);
+			}, u = (t.resolveVoice ?? Br)(a, s);
 			if (!u) {
 				if (!t.onPendingVoice) throw Error("Instrument curve planning did not finish before the reservation deadline.");
 				t.onPendingVoice(l);
@@ -6098,12 +6108,12 @@ function Sa(e, t) {
 }
 //#endregion
 //#region src/music/sampleSeekRecovery.ts
-var Ca = Object.freeze({
+var Ea = Object.freeze({
 	seconds: 8,
 	voices: 512,
 	inventory: 8192
 });
-function wa(e, t, n, r) {
+function Da(e, t, n, r) {
 	let i = e.filter((e) => e.endSample + (Ee(e) ? r : 0) > t), a = De(i);
 	if (a.count > ee.scheduledNodes || Oe(a) || i.filter((e) => e.identity.origin === "script").length > x.liveVoices) return !1;
 	let o = /* @__PURE__ */ new Map();
@@ -6124,13 +6134,13 @@ function wa(e, t, n, r) {
 	for (let [, e] of [...o].sort(([e], [t]) => e - t)) if (c += e.active, l += e.retiring, c > be.active || l > be.retiring) return !1;
 	return !0;
 }
-function Ta(e, t, n, r) {
+function Oa(e, t, n, r) {
 	let i = {
 		ok: !1,
 		code: "sample-seek-history-unavailable"
 	};
-	if (!Number.isSafeInteger(e) || e < 0 || e === 2 ** 53 - 1 || !Number.isSafeInteger(t) || t <= 0 || !Number.isSafeInteger(t * Ca.seconds)) throw RangeError("Invalid Sample seek position or rate.");
-	let a = we(t), o = Te(a), s = Math.max(0, e - t * Ca.seconds), c = 0;
+	if (!Number.isSafeInteger(e) || e < 0 || e === 2 ** 53 - 1 || !Number.isSafeInteger(t) || t <= 0 || !Number.isSafeInteger(t * Ea.seconds)) throw RangeError("Invalid Sample seek position or rate.");
+	let a = we(t), o = Te(a), s = Math.max(0, e - t * Ea.seconds), c = 0;
 	function l(t) {
 		let r = n({
 			fromSample: t,
@@ -6139,7 +6149,7 @@ function Ta(e, t, n, r) {
 		if (r === null) return i;
 		let a = [];
 		for (let t of r) {
-			if (++c > Ca.inventory) return {
+			if (++c > Ea.inventory) return {
 				ok: !1,
 				code: "sample-seek-history-voices"
 			};
@@ -6184,7 +6194,7 @@ function Ta(e, t, n, r) {
 		t.startSample < p && n > p && (p = t.startSample);
 	}
 	let m = f.filter((e) => e.startSample >= p);
-	if (p >= s && m.length <= Ca.voices) {
+	if (p >= s && m.length <= Ea.voices) {
 		let n = Pe(xe(t), a), r = [], o = /* @__PURE__ */ new Map(), s;
 		try {
 			s = n.schedule(m, e + 1);
@@ -6207,7 +6217,7 @@ function Ta(e, t, n, r) {
 		fading: []
 	};
 	let g = h.startSample, _ = g < s ? l(g) : d;
-	return _.ok ? _ !== d && _.attacks.find((t) => t.endSample > e)?.startSample !== g ? i : wa(_.attacks, g, e, o) ? {
+	return _.ok ? _ !== d && _.attacks.find((t) => t.endSample > e)?.startSample !== g ? i : Da(_.attacks, g, e, o) ? {
 		ok: !0,
 		replayFrom: null,
 		...u(_.attacks.filter((e) => !e.layerMember?.index).map((e) => _.layers.get(e) ?? [e]), /* @__PURE__ */ new Map())
@@ -6218,8 +6228,8 @@ function Ta(e, t, n, r) {
 }
 //#endregion
 //#region src/music/musicVoicePlanningClient.ts
-var Ea = 64, Da = 163840, Oa = 256, ka = "Instrument curve planning Worker is unavailable.";
-function Aa(e, t, n) {
+var ka = 64, Aa = 163840, ja = 256, Ma = "Instrument curve planning Worker is unavailable.";
+function Na(e, t, n) {
 	let r, i = 0, a = 0, o = 0, s = !1, c = !1, l = !0, u = /* @__PURE__ */ new WeakMap(), d = /* @__PURE__ */ new Map(), f = /* @__PURE__ */ new Set(), p = /* @__PURE__ */ new Map(), m = /* @__PURE__ */ new Map(), h = /* @__PURE__ */ new Map();
 	function g(e) {
 		if (!e) return 0;
@@ -6234,7 +6244,7 @@ function Aa(e, t, n) {
 			response: e,
 			attack: r,
 			consumed: !1
-		}), ("voice" in e) && (a += e.voice.plan.automationEvents ?? 0); (a > Da || h.size > Oa) && h.size > 1;) {
+		}), ("voice" in e) && (a += e.voice.plan.automationEvents ?? 0); (a > Aa || h.size > ja) && h.size > 1;) {
 			let e, t = -Infinity;
 			for (let [n, r] of h) {
 				let i = r.consumed || r.attack < o ? Infinity : r.attack;
@@ -6245,7 +6255,7 @@ function Aa(e, t, n) {
 		}
 	}
 	function v() {
-		r?.terminate(), r = void 0, p.clear(), m.clear(), f.clear(), c = !l, l = !1, n?.(ka), queueMicrotask(e);
+		r?.terminate(), r = void 0, p.clear(), m.clear(), f.clear(), c = !l, l = !1, n?.(Ma), queueMicrotask(e);
 	}
 	function y() {
 		if (r) return r;
@@ -6295,14 +6305,14 @@ function Aa(e, t, n) {
 			let C = y();
 			if (!C) {
 				if (!c && !s) return;
-				throw Error(ka);
+				throw Error(Ma);
 			}
 			let w = m.get(x);
 			if (w) {
 				w.attack = n.startSample;
 				return;
 			}
-			if (p.size >= Ea) return;
+			if (p.size >= ka) return;
 			let T = ++i, E = {
 				key: x,
 				attack: n.startSample
@@ -6329,7 +6339,7 @@ function Aa(e, t, n) {
 			try {
 				C.postMessage(O), D && (f.size === 32 && f.delete(f.values().next().value), f.add(l));
 			} catch {
-				if (v(), c) throw Error(ka);
+				if (v(), c) throw Error(Ma);
 			}
 		},
 		dispose() {
@@ -6338,7 +6348,30 @@ function Aa(e, t, n) {
 		reset: b
 	};
 }
-var ja = {
+var Pa = .005, Fa = 5e-4, Ia = .003, La = .012;
+function Ra(e, t) {
+	return .006 + e * t;
+}
+function za(e, t, n, r) {
+	return {
+		size: e,
+		pitchDistance: n,
+		grains: Math.min(24, Math.ceil((e + .5 / r) * t))
+	};
+}
+function Ba({ size: e, pitchDistance: t, grains: n }, r) {
+	let i = Math.round(e * r), a = Math.round(Pa * r), o = Math.round(Fa * r), s = a + 2 * o + Math.ceil((i - 1) * t), c = 2 ** Math.ceil(Math.log2(s + 3)), l = Math.round(La * r), u = Math.round(Ia * r) + l;
+	return {
+		frames: i,
+		look: a,
+		jitter: o,
+		ring: c,
+		baseline: l,
+		detector: u,
+		bytes: c * 12 + u * 4 + i * 4 + n * 36
+	};
+}
+var Va = {
 	nodes: 32,
 	connections: 64,
 	params: 16,
@@ -6348,45 +6381,75 @@ var ja = {
 	minSampleRate: 8e3,
 	maxSampleRate: 192e3,
 	bytes: 65536
-}, Ma = (e, t, n, r = !1) => ({
+}, Ha = (e, t, n, r = !1) => ({
 	min: e,
 	max: t,
 	fallback: n,
 	integer: r
-}), Na = Ma(10, 24e3, 1e3), Pa = Ma(.1, 18, Math.SQRT1_2), Fa = Ma(-24, 24, 0), Ia = {
+}), Ua = Ha(10, 24e3, 1e3), Wa = Ha(.1, 18, Math.SQRT1_2), Ga = Ha(-24, 24, 0), Ka = [
+	"size",
+	"density",
+	"pitch",
+	"spread",
+	"protect",
+	"seed",
+	"mix"
+], qa = [
+	"time",
+	"depth",
+	"rate",
+	"feedback",
+	"stereo"
+], Ja = {
 	input: [],
 	mix: [],
-	gain: [Ma(0, 16, 1)],
-	softClip: [Ma(0, 16, 1)],
-	lp: [Na, Pa],
-	hp: [Na, Pa],
-	bp: [Na, Pa],
+	gain: [Ha(0, 16, 1)],
+	softClip: [Ha(0, 16, 1)],
+	lp: [Ua, Wa],
+	hp: [Ua, Wa],
+	bp: [Ua, Wa],
 	peaking: [
-		Na,
-		Pa,
-		Fa
+		Ua,
+		Wa,
+		Ga
 	],
-	lowShelf: [Na, Fa],
-	highShelf: [Na, Fa],
-	delay: [Ma(.001, 1.5, .18), Ma(0, .9, .35)],
-	tremolo: [Ma(0, 30, 4), Ma(0, 1, .5)],
-	bitcrush: [Ma(2, 24, 8, !0), Ma(1, 4096, 1, !0)]
+	lowShelf: [Ua, Ga],
+	highShelf: [Ua, Ga],
+	delay: [Ha(.001, 1.5, .18), Ha(0, .9, .35)],
+	modDelay: [
+		Ha(.001, .05, .012),
+		Ha(0, .05, .004),
+		Ha(.05, 10, .6),
+		Ha(-.9, .9, 0),
+		Ha(0, 1, .25)
+	],
+	tremolo: [Ha(0, 30, 4), Ha(0, 1, .5)],
+	bitcrush: [Ha(2, 24, 8, !0), Ha(1, 4096, 1, !0)],
+	granular: [
+		Ha(.02, .2, .064),
+		Ha(5, 120, 62.5),
+		Ha(.5, 2, 1),
+		Ha(0, 1, 0),
+		Ha(0, 1, 1, !0),
+		Ha(0, 4294967295, 305419896, !0),
+		Ha(0, 1, 1)
+	]
 };
-function La(e) {
+function $(e) {
 	throw Error(e);
 }
-var Ra = (e) => !!e && typeof e == "object" && !Array.isArray(e), za = (e, t) => Object.prototype.hasOwnProperty.call(e, t);
-function Ba(e, t, n = t) {
-	(!Ra(e) || Object.keys(e).some((e) => !t.includes(e)) || n.some((t) => !za(e, t))) && La("Unexpected or missing Effect fields.");
+var Ya = (e) => !!e && typeof e == "object" && !Array.isArray(e), Xa = (e, t) => Object.prototype.hasOwnProperty.call(e, t);
+function Za(e, t, n = t) {
+	(!Ya(e) || Object.keys(e).some((e) => !t.includes(e)) || n.some((t) => !Xa(e, t))) && $("Unexpected or missing Effect fields.");
 }
-var Va = (e) => typeof e == "number" && Number.isFinite(e), Ha = (e, t) => Va(e) && Number.isSafeInteger(e) && e >= 0 && e < t;
-function Ua(e) {
-	return typeof e == "string" && za(Ia, e);
+var Qa = (e) => typeof e == "number" && Number.isFinite(e), $a = (e, t) => Qa(e) && Number.isSafeInteger(e) && e >= 0 && e < t;
+function eo(e) {
+	return typeof e == "string" && Xa(Ja, e);
 }
-function Wa(e) {
+function to(e) {
 	return e === "add" || e === "sub" || e === "mul" || e === "div";
 }
-function Ga(e, t, n) {
+function no(e, t, n) {
 	switch (e) {
 		case "add": return t + n;
 		case "sub": return t - n;
@@ -6394,16 +6457,16 @@ function Ga(e, t, n) {
 		case "div": return t / n;
 	}
 }
-function Ka(e) {
-	Ba(e, [
+function ro(e) {
+	Za(e, [
 		"name",
 		"default",
 		"min",
 		"max",
 		"step"
-	], ["name", "default"]), (!v(e.name) || !Va(e.default) || za(e, "min") && (!Va(e.min) || e.min > e.default) || za(e, "max") && (!Va(e.max) || e.max < e.default) || za(e, "step") && (!Va(e.step) || e.step <= 0)) && La("Invalid Effect parameter declaration.");
+	], ["name", "default"]), (!v(e.name) || !Qa(e.default) || Xa(e, "min") && (!Qa(e.min) || e.min > e.default) || Xa(e, "max") && (!Qa(e.max) || e.max < e.default) || Xa(e, "step") && (!Qa(e.step) || e.step <= 0)) && $("Invalid Effect parameter declaration.");
 }
-function qa(e) {
+function io(e) {
 	let t = e.min ?? e.default, n = e.max ?? e.default;
 	return {
 		min: t,
@@ -6411,47 +6474,47 @@ function qa(e) {
 		integer: Number.isInteger(t) && Number.isInteger(n) && Number.isInteger(e.default) && (t === n || e.step !== void 0 && Number.isInteger(e.step))
 	};
 }
-var Ja = class extends Error {
+var ao = class extends Error {
 	limit;
 	constructor(e) {
 		super(e === "depth" ? "Effect expression depth limit reached." : "Effect expression limit reached."), this.limit = e;
 	}
-}, Ya = class extends Error {
+}, oo = class extends Error {
 	nodeId;
 	constructor(e) {
 		super("Effect graph contains a node outside its output chain."), this.nodeId = e;
 	}
 };
-function Xa(e, t, n, r = { expressions: 0 }) {
+function so(e, t, n, r = { expressions: 0 }) {
 	let i = a(e, 0);
-	return (i.min < t.min || i.max > t.max || t.integer && !i.integer) && La(`Effect control must stay within ${t.min}–${t.max}${t.integer ? " (integers)" : ""}.`), i;
+	return (i.min < t.min || i.max > t.max || t.integer && !i.integer) && $(`Effect control must stay within ${t.min}–${t.max}${t.integer ? " (integers)" : ""}.`), i;
 	function a(e, t) {
-		if (t > ja.depth) throw new Ja("depth");
-		if (++r.expressions > ja.expressions) throw new Ja("count");
-		if (Va(e)) return {
+		if (t > Va.depth) throw new ao("depth");
+		if (++r.expressions > Va.expressions) throw new ao("count");
+		if (Qa(e)) return {
 			min: e,
 			max: e,
 			integer: Number.isInteger(e)
 		};
-		if (Ra(e) && za(e, "param")) {
-			Ba(e, ["param"]);
+		if (Ya(e) && Xa(e, "param")) {
+			Za(e, ["param"]);
 			let t = typeof e.param == "string" ? n.get(e.param) : void 0;
-			return t || La("Unknown Effect parameter."), qa(t);
+			return t || $("Unknown Effect parameter."), io(t);
 		}
-		Ba(e, [
+		Za(e, [
 			"operator",
 			"left",
 			"right"
-		]), Wa(e.operator) || La("Unknown Effect arithmetic operator.");
+		]), to(e.operator) || $("Unknown Effect arithmetic operator.");
 		let i = a(e.left, t + 1), o = a(e.right, t + 1), s = e.operator;
-		s === "div" && o.min <= 0 && o.max >= 0 && La("Effect division can reach zero.");
+		s === "div" && o.min <= 0 && o.max >= 0 && $("Effect division can reach zero.");
 		let c = [
-			Ga(s, i.min, o.min),
-			Ga(s, i.min, o.max),
-			Ga(s, i.max, o.min),
-			Ga(s, i.max, o.max)
+			no(s, i.min, o.min),
+			no(s, i.min, o.max),
+			no(s, i.max, o.min),
+			no(s, i.max, o.max)
 		];
-		c.every(Va) || La("Effect arithmetic must stay finite.");
+		c.every(Qa) || $("Effect arithmetic must stay finite.");
 		let l = Math.min(...c), u = Math.max(...c);
 		return {
 			min: l,
@@ -6460,14 +6523,20 @@ function Xa(e, t, n, r = { expressions: 0 }) {
 		};
 	}
 }
-function Za(e, t) {
+function co(e, t) {
 	let n = t === 0 ? 0 : Math.ceil(Math.log(.001) / Math.log(t));
 	return {
 		tailSeconds: e * (1 + n),
 		delayDecaySeconds: e * n
 	};
 }
-var Qa = (e) => e === "delay" || e === "tremolo" || e === "bitcrush", $a = {
+function lo(e, t) {
+	t >= e && $("modDelay depth must be less than time for the entire declared range.");
+}
+function uo(e, t) {
+	return Math.ceil(e * t) + 1;
+}
+var fo = (e) => e === "delay" || e === "modDelay" || e === "tremolo" || e === "bitcrush" || e === "granular", po = {
 	input: 2,
 	mix: 2,
 	gain: 2,
@@ -6479,11 +6548,13 @@ var Qa = (e) => e === "delay" || e === "tremolo" || e === "bitcrush", $a = {
 	lowShelf: 18,
 	highShelf: 18,
 	delay: 12,
+	modDelay: 48,
 	tremolo: 8,
-	bitcrush: 10
+	bitcrush: 10,
+	granular: 24
 };
-function eo(e) {
-	Ba(e, [
+function mo(e) {
+	Za(e, [
 		"version",
 		"params",
 		"nodes",
@@ -6496,41 +6567,59 @@ function eo(e) {
 		"params",
 		"nodes",
 		"output"
-	]), (e.version !== 1 || !Array.isArray(e.params) || e.params.length > ja.params || !Array.isArray(e.nodes) || !e.nodes.length || e.nodes.length > ja.nodes || !Ha(e.output, e.nodes.length)) && La("Invalid Effect IR version, graph bounds or output.");
+	]), (e.version !== 3 || !Array.isArray(e.params) || e.params.length > Va.params || !Array.isArray(e.nodes) || !e.nodes.length || e.nodes.length > Va.nodes || !$a(e.output, e.nodes.length)) && $("Invalid Effect IR version, graph bounds or output.");
 	let t = /* @__PURE__ */ new Map();
-	for (let n of e.params) Ka(n), t.has(n.name) && La("Duplicate Effect parameter."), t.set(n.name, n);
-	let n = { expressions: 0 }, r = 0, i = 0, a = 0, o = 0, s = [], c = [], l = [], u = [];
-	for (let [d, f] of e.nodes.entries()) {
-		Ba(f, [
+	for (let n of e.params) ro(n), t.has(n.name) && $("Duplicate Effect parameter."), t.set(n.name, n);
+	let n = { expressions: 0 }, r = 0, i = 0, a = 0, o = 0, s = [], c = [], l = [], u = [], d = [], f = [], p = [];
+	for (let [m, h] of e.nodes.entries()) {
+		Za(h, [
 			"kind",
 			"inputs",
 			"controls"
-		]), (!Ua(f.kind) || !Array.isArray(f.inputs) || !Array.isArray(f.controls)) && La("Invalid Effect node.");
-		let { kind: e, inputs: p, controls: m } = f, h = e === "input" ? 0 : e === "mix" ? 2 : 1, g = e === "mix" ? ja.nodes : h;
-		(d === 0 != (e === "input") || p.length < h || p.length > g || !Array.from(p).every((e) => Ha(e, d))) && La("Invalid Effect connections or cyclic graph."), r += p.length, r > ja.connections && La("Effect connection limit reached.");
-		let _ = Ia[e];
-		m.length !== _.length && La("Incorrect Effect control count.");
-		let v = _.map((e, r) => Xa(m[r], e, t, n)), y = new Set(p);
-		for (let e of p) for (let t of l[e]) y.add(t);
-		Qa(e) && (++i > ja.stateful && La("Effect stateful part limit reached."), u.some((e) => !y.has(e)) && La("Effect stateful parts must be in series."), u.push(d));
-		let b = e === "delay" ? Za(v[0].max, v[1].max) : void 0;
-		b && (a += v[0].max);
-		let x = e === "bitcrush" ? (v[1].max - 1) / ja.minSampleRate : 0;
-		s.push((b?.tailSeconds ?? x) + Math.max(0, ...p.map((e) => s[e]))), c.push((b?.delayDecaySeconds ?? 0) + Math.max(0, ...p.map((e) => c[e]))), o += $a[e] + (e === "mix" ? 2 * p.length : 0), l.push(y);
+		]), (!eo(h.kind) || !Array.isArray(h.inputs) || !Array.isArray(h.controls)) && $("Invalid Effect node.");
+		let { kind: e, inputs: g, controls: _ } = h, v = e === "input" ? 0 : e === "mix" ? 2 : 1, y = e === "mix" ? Va.nodes : v;
+		(m === 0 != (e === "input") || g.length < v || g.length > y || !Array.from(g).every((e) => $a(e, m))) && $("Invalid Effect connections or cyclic graph."), r += g.length, r > Va.connections && $("Effect connection limit reached.");
+		let b = Ja[e];
+		_.length !== b.length && $("Incorrect Effect control count.");
+		let x = b.map((e, r) => so(_[r], e, t, n)), S = new Set(g);
+		for (let e of g) for (let t of f[e]) S.add(t);
+		let C = g.length ? l[g[0]] : 0;
+		if (e === "mix" && g.some((e) => l[e] !== C) && $("Effect mix() inputs have different Granular latency. Use the granular mix option or arrange the parts in series."), l.push(C + Number(e === "granular")), fo(e)) {
+			++i > Va.stateful && $("Effect stateful part limit reached.");
+			let e = p.find((e) => !S.has(e));
+			e !== void 0 && $("Effect stateful parts must be in series." + (l[m] > 0 || l[e] > 0 ? " Use the granular mix option to blend with its aligned dry input." : "")), p.push(m);
+		}
+		let w;
+		if (e === "delay" && (a += x[0].max, w = co(x[0].max, x[1].max)), e === "modDelay") {
+			let [e, t, , n] = x;
+			lo(e.min, t.max);
+			let r = e.max + t.max;
+			d.push(r), w = co(r, Math.max(Math.abs(n.min), Math.abs(n.max)));
+		}
+		let T = 0;
+		if (e === "granular") {
+			_[4] !== 0 && _[4] !== 1 && $("Granular protect must be a literal boolean.");
+			let [e, t, n] = x, r = Math.max(1 - n.min, n.max - 1), i = za(e.max, t.max, r, Va.minSampleRate);
+			u.push(i), T = e.max + Ra(e.max, r) + .032, o += i.grains * 16;
+		}
+		let E = e === "bitcrush" ? (x[1].max - 1) / Va.minSampleRate : 0;
+		s.push((w?.tailSeconds ?? E + T) + Math.max(0, ...g.map((e) => s[e]))), c.push((w?.delayDecaySeconds ?? 0) + Math.max(0, ...g.map((e) => c[e]))), o += po[e] + (e === "mix" ? 2 * g.length : 0), f.push(S);
 	}
-	for (let t = 0; t < e.nodes.length; t++) if (t !== e.output && !l[e.output].has(t)) throw new Ya(t);
+	for (let t = 0; t < e.nodes.length; t++) if (t !== e.output && !f[e.output].has(t)) throw new oo(t);
 	return {
 		tailSeconds: s[e.output],
 		delayDecaySeconds: c[e.output],
 		budget: {
 			statefulParts: i,
 			delaySeconds: a,
-			workPerSample: o
+			workPerSample: o,
+			...u.length && { granular: u },
+			...d.length && { modDelaySeconds: d }
 		}
 	};
 }
-function to(e) {
-	Ba(e, [
+function ho(e) {
+	Za(e, [
 		"version",
 		"params",
 		"nodes",
@@ -6539,69 +6628,97 @@ function to(e) {
 		"delayDecaySeconds",
 		"budget"
 	]);
-	let t = eo(e);
-	Ba(e.budget, [
+	let t = mo(e), n = [
 		"statefulParts",
 		"delaySeconds",
 		"workPerSample"
-	]), (e.tailSeconds !== t.tailSeconds || e.delayDecaySeconds !== t.delayDecaySeconds || e.budget.statefulParts !== t.budget.statefulParts || e.budget.delaySeconds !== t.budget.delaySeconds || e.budget.workPerSample !== t.budget.workPerSample) && La("Effect IR budgets do not match the graph.");
+	];
+	Za(e.budget, [
+		...n,
+		"granular",
+		"modDelaySeconds"
+	], n), (e.tailSeconds !== t.tailSeconds || e.delayDecaySeconds !== t.delayDecaySeconds || e.budget.statefulParts !== t.budget.statefulParts || e.budget.delaySeconds !== t.budget.delaySeconds || e.budget.workPerSample !== t.budget.workPerSample) && $("Effect IR budgets do not match the graph.");
+	let r = t.budget.modDelaySeconds;
+	if (r || Xa(e.budget, "modDelaySeconds")) {
+		let t = e.budget.modDelaySeconds;
+		(!r || !Array.isArray(t) || t.length !== r.length || Array.from(t).some((e, t) => e !== r[t])) && $("modDelay reservation does not match the graph.");
+	}
+	let i = t.budget.granular;
+	if (!i && !Xa(e.budget, "granular")) return;
+	let a = e.budget.granular;
+	(!i || !Array.isArray(a) || a.length !== i.length) && $("Invalid granular reservation.");
+	for (let [e, t] of a.entries()) {
+		Za(t, [
+			"size",
+			"pitchDistance",
+			"grains"
+		]);
+		let n = i[e];
+		(t.size !== n.size || t.pitchDistance !== n.pitchDistance || t.grains !== n.grains) && $("Granular reservation does not match the graph.");
+	}
 }
-function no(e, t = {}, n = !1) {
-	let r = Ra(t) ? t : {};
-	!n && (!Ra(t) || Object.keys(r).some((t) => !e.some((e) => e.name === t))) && La("Unknown Effect parameter override.");
+function go(e, t = {}, n = !1) {
+	let r = Ya(t) ? t : {};
+	!n && (!Ya(t) || Object.keys(r).some((t) => !e.some((e) => e.name === t))) && $("Unknown Effect parameter override.");
 	let i = /* @__PURE__ */ new Map();
 	for (let t of e) {
-		let { min: e, max: a, integer: o } = qa(t), s = za(r, t.name) ? r[t.name] : t.default;
-		!Va(s) || s < e || s > a || o && !Number.isInteger(s) ? (n || La(`Effect parameter "${t.name}" is outside its declared range.`), i.set(t.name, t.default)) : i.set(t.name, s);
+		let { min: e, max: a, integer: o } = io(t), s = Xa(r, t.name) ? r[t.name] : t.default;
+		!Qa(s) || s < e || s > a || o && !Number.isInteger(s) ? (n || $(`Effect parameter "${t.name}" is outside its declared range.`), i.set(t.name, t.default)) : i.set(t.name, s);
 	}
 	return i;
 }
 //#endregion
 //#region src/music/musicEffectPlan.ts
-var ro = Object.freeze({
+var _o = Object.freeze({
 	steady: {
 		worklets: 16,
 		stateful: 64,
 		bytes: 8 * 1024 ** 2,
+		grains: 192,
 		work: 4096
 	},
 	overlap: {
 		worklets: 24,
 		stateful: 96,
 		bytes: 12 * 1024 ** 2,
+		grains: 256,
 		work: 6144
 	}
 });
-function io(e, t) {
+function vo(e, t) {
 	let n = {
 		worklets: 0,
 		stateful: 0,
 		bytes: 0,
+		grains: 0,
 		work: 0
 	};
 	for (let { inserts: r } of e) for (let { ir: e } of r) {
 		let { statefulParts: r, delaySeconds: i, workPerSample: a } = e.budget;
-		n.worklets++, n.stateful += r, n.bytes += i ? 8 * (Math.ceil(i * t) + r) : 0, n.work += a;
+		n.worklets++, n.stateful += r, n.bytes += i ? 8 * (Math.ceil(i * t) + r) : 0;
+		for (let r of e.budget.modDelaySeconds ?? []) n.bytes += uo(r, t) * 8;
+		for (let r of e.budget.granular ?? []) n.grains += r.grains, n.bytes += Ba(r, t).bytes;
+		n.work += a;
 	}
 	return n;
 }
-function ao(e, t, n) {
-	let r = io(e, t), i = ro[n];
+function yo(e, t, n) {
+	let r = vo(e, t), i = _o[n];
 	for (let e of Object.keys(i)) if (r[e] > i[e]) return `Music Effect ${n === "overlap" ? "Apply overlap" : "playback"} budget exceeded for ${e} (${r[e]} / ${i[e]}).`;
 }
-var oo = /* @__PURE__ */ new WeakMap();
-function so(e) {
-	let t = oo.get(e);
+var bo = /* @__PURE__ */ new WeakMap();
+function xo(e) {
+	let t = bo.get(e);
 	return t === void 0 && (t = JSON.stringify(e, (e, t) => {
 		if (!t || typeof t != "object" || Array.isArray(t)) return t;
 		let n = t;
 		return Object.fromEntries(Object.keys(n).sort().map((e) => [e, n[e]]));
-	}), oo.set(e, t)), t;
+	}), bo.set(e, t)), t;
 }
-function co(e, t) {
-	return e.length === t.length && e.every((e, n) => e.id === t[n].id && e.effectId === t[n].effectId && (e.ir === t[n].ir || so(e.ir) === so(t[n].ir)));
+function So(e, t) {
+	return e.length === t.length && e.every((e, n) => e.id === t[n].id && e.effectId === t[n].effectId && (e.ir === t[n].ir || xo(e.ir) === xo(t[n].ir)));
 }
-function lo(t, n) {
+function Co(t, n) {
 	let r = [];
 	return {
 		layers: (t?.effectLayers ?? []).map(({ name: i, route: a, inserts: o }) => ({
@@ -6619,9 +6736,9 @@ function lo(t, n) {
 				if (!l) return [];
 				let { ir: u } = l, d;
 				try {
-					d = Object.fromEntries(no(u.params, a.values));
+					d = Object.fromEntries(go(u.params, a.values));
 				} catch (e) {
-					d = Object.fromEntries(no(u.params, a.values, !0)), r.push({
+					d = Object.fromEntries(go(u.params, a.values, !0)), r.push({
 						key: a.id,
 						code: "effect-values",
 						message: `${c}. ${e.message} Invalid values use defaults.`
@@ -6639,7 +6756,7 @@ function lo(t, n) {
 		issues: r
 	};
 }
-function uo(e, t) {
+function wo(e, t) {
 	let n, r = 0, i = null, a = /* @__PURE__ */ new Map(), o, s = !1, c = () => {
 		o = void 0, t();
 	}, l = (e) => !e.candidate && (!e.error || e.retry !== void 0) && e.applied?.source !== e.asset.source;
@@ -6663,8 +6780,8 @@ function uo(e, t) {
 			else {
 				let t = n.diagnostic;
 				e.error = t.phase === "worker" ? t.message : `Line ${t.line}, column ${t.column}. ${t.message}`;
-				let r = t.phase === "worker" ? Bi(t.code, ++e.failures) : void 0;
-				r === void 0 ? t.phase === "worker" && Bi(t.code, 1) !== void 0 && (e.error = `Temporary Effect compiler errors persisted after retries. ${t.message}`) : e.retry = setTimeout(() => {
+				let r = t.phase === "worker" ? Ui(t.code, ++e.failures) : void 0;
+				r === void 0 ? t.phase === "worker" && Ui(t.code, 1) !== void 0 && (e.error = `Temporary Effect compiler errors persisted after retries. ${t.message}`) : e.retry = setTimeout(() => {
 					a.get(e.asset.id) === e && e.retry !== void 0 && (e.retry = void 0, e.error = void 0, d(), c());
 				}, r);
 			}
@@ -6719,7 +6836,7 @@ function uo(e, t) {
 			return ![...a.values()].some((e) => !e.applied && l(e));
 		},
 		read() {
-			return o ??= lo(i, (e) => {
+			return o ??= Co(i, (e) => {
 				let t = a.get(e);
 				return t && {
 					applied: t.candidate ?? t.applied,
@@ -6748,25 +6865,25 @@ function uo(e, t) {
 		}
 	};
 }
-2 * Math.PI;
-var fo = .012, po = .03, mo = "macroflush-effect-v1";
+2 * Math.PI, 2 * Math.PI;
+var To = .012, Eo = .03, Do = "macroflush-effect-v1";
 //#endregion
 //#region src/music/liveMusicEffects.ts
-function ho(e, t) {
+function Oo(e, t) {
 	let n = Math.round(e.frame / e.fps * e.sampleRate) + Math.floor((t - e.sample) * e.speed);
 	if (!Number.isSafeInteger(n) || n < 0) throw Error("Music Effect time exceeds the safe sample range.");
 	return n;
 }
-function go(e, t, n, r, i, a) {
-	let o = yn(r, a);
-	e.cancelScheduledValues(o), e.setValueAtTime(t, o), i > r ? e.linearRampToValueAtTime(n, yn(i, a)) : e.setValueAtTime(n, o);
+function ko(e, t, n, r, i, a) {
+	let o = bn(r, a);
+	e.cancelScheduledValues(o), e.setValueAtTime(t, o), i > r ? e.linearRampToValueAtTime(n, bn(i, a)) : e.setValueAtTime(n, o);
 }
-function _o(e, t) {
+function Ao(e, t) {
 	return Object.keys(e).length === Object.keys(t).length && Object.keys(e).every((n) => e[n] === t[n]);
 }
-var vo = 256;
-function yo(e, t, n, r, i, a, o, s) {
-	let { sampleRate: c } = t, l = (e) => yn(e, c), u = [], d = [], f = /* @__PURE__ */ new Set(), p = [], m = e.input, h = !1, g = -1, _ = (e) => (u.push(e), e), v = _(t.createGain()), y = () => {
+var jo = 256;
+function Mo(e, t, n, r, i, a, o, s) {
+	let { sampleRate: c } = t, l = (e) => bn(e, c), u = [], d = [], f = /* @__PURE__ */ new Set(), p = [], m = e.input, h = !1, g = -1, _ = (e) => (u.push(e), e), v = _(t.createGain()), y = () => {
 		if (!h) {
 			h = !0;
 			for (let e of f) o.clearIssue?.(e);
@@ -6790,7 +6907,7 @@ function yo(e, t, n, r, i, a, o, s) {
 				});
 			};
 			try {
-				u = s(t, mo, {
+				u = s(t, Do, {
 					numberOfInputs: 1,
 					numberOfOutputs: 1,
 					outputChannelCount: [2],
@@ -6800,7 +6917,7 @@ function yo(e, t, n, r, i, a, o, s) {
 					processorOptions: {
 						ir: e.ir,
 						startFrame: i,
-						startSample: ho(r, i),
+						startSample: Oo(r, i),
 						compositionStep: r.speed,
 						values: e.values,
 						live: !0,
@@ -6820,7 +6937,7 @@ function yo(e, t, n, r, i, a, o, s) {
 				};
 				function T(e, t) {
 					if (e === x) return;
-					let { from: n, to: r, start: i, end: a } = w, o = t >= a ? r : t <= i ? n : n + (r - n) * (t - i) / (a - i), s = t + Math.max(1, Math.round(c * fo));
+					let { from: n, to: r, start: i, end: a } = w, o = t >= a ? r : t <= i ? n : n + (r - n) * (t - i) / (a - i), s = t + Math.max(1, Math.round(c * To));
 					w = {
 						from: o,
 						to: Number(e),
@@ -6835,11 +6952,11 @@ function yo(e, t, n, r, i, a, o, s) {
 						g.gain,
 						1 - o,
 						Number(!e)
-					]]) typeof n.cancelAndHoldAtTime == "function" && i !== a ? (n.cancelAndHoldAtTime(l(t)), n.setValueAtTime(r, l(t)), n.linearRampToValueAtTime(u, l(s))) : go(n, r, u, t, s, c);
+					]]) typeof n.cancelAndHoldAtTime == "function" && i !== a ? (n.cancelAndHoldAtTime(l(t)), n.setValueAtTime(r, l(t)), n.linearRampToValueAtTime(u, l(s))) : ko(n, r, u, t, s, c);
 					x = e;
 				}
 				let E = u, D = (e) => {
-					h || C || (C = !0, T(!0, Math.ceil(t.currentTime * c) + vo), v(e, "AudioWorklet processing failed. This insert now passes audio through."));
+					h || C || (C = !0, T(!0, Math.ceil(t.currentTime * c) + jo), v(e, "AudioWorklet processing failed. This insert now passes audio through."));
 				};
 				E.onprocessorerror = () => D("effect-processor-error"), E.port.onmessage = ({ data: e }) => {
 					h || typeof e?.code != "string" || (e.code === "effect-invalid-values" ? v(e.code, "The parameter update was rejected.") : [
@@ -6856,7 +6973,7 @@ function yo(e, t, n, r, i, a, o, s) {
 					}
 				}), b(m, f), b(m, E), f.connect(y), E.connect(g), g.connect(y), m = y, p.push({
 					update(e, t) {
-						C || (T(e.bypass, t), _o(S, e.values) || (E.port.postMessage({
+						C || (T(e.bypass, t), Ao(S, e.values) || (E.port.postMessage({
 							type: "values",
 							values: e.values
 						}), S = e.values));
@@ -6865,7 +6982,7 @@ function yo(e, t, n, r, i, a, o, s) {
 						C || E.port.postMessage({
 							type: "reset",
 							at: e.sample,
-							startSample: ho(e, e.sample)
+							startSample: Oo(e, e.sample)
 						});
 					},
 					finish(e) {
@@ -6880,7 +6997,7 @@ function yo(e, t, n, r, i, a, o, s) {
 				});
 			}
 		}
-		v.gain.value = 0, go(v.gain, +!a, 1, i, i + a, c), b(m, v), v.connect(e.output);
+		v.gain.value = 0, ko(v.gain, +!a, 1, i, i + a, c), b(m, v), v.connect(e.output);
 	} catch (e) {
 		throw y(), e;
 	}
@@ -6889,7 +7006,7 @@ function yo(e, t, n, r, i, a, o, s) {
 		layer: n,
 		start: i,
 		update(e, t) {
-			for (let [n, r] of e.inserts.entries()) p[n].update(r, t + vo);
+			for (let [n, r] of e.inserts.entries()) p[n].update(r, t + jo);
 		},
 		reset(e) {
 			if (!(g === e.sample || i >= e.sample || x !== void 0 && x <= e.sample)) {
@@ -6899,14 +7016,14 @@ function yo(e, t, n, r, i, a, o, s) {
 		},
 		finish(e, t = 0) {
 			if (!(x !== void 0 && x <= e + t)) {
-				x = e + t, go(v.gain, +!!t, 0, e, x, c);
+				x = e + t, ko(v.gain, +!!t, 0, e, x, c);
 				for (let e of p) e.finish(x);
 			}
 		},
 		dispose: y
 	};
 }
-function bo(e) {
+function No(e) {
 	let t = /* @__PURE__ */ new Map(), n = !1, r = 0, i = null, a, o, s, c = 0, l = e.makeWorklet ?? ((e, t, n) => new AudioWorkletNode(e, t, n));
 	function u() {
 		for (let e of t.values()) e.old?.chain.dispose(), e.current.dispose(), e.owner.dispose();
@@ -6923,7 +7040,7 @@ function bo(e) {
 		}
 		d(m);
 		for (let [e, n] of t) n.old && m >= n.old.until && (n.old.chain.dispose(), n.old = void 0), n.remove !== void 0 && m >= n.remove && (n.current.dispose(), n.owner.dispose(), t.delete(e));
-		let y = ao(u.layers, v, "steady"), b = y && `${y} ${t.size ? "The applied inserts remain active. Value and bypass changes are deferred until the configuration is within budget." : "The inserts pass audio through."}`;
+		let y = yo(u.layers, v, "steady"), b = y && `${y} ${t.size ? "The applied inserts remain active. Value and bypass changes are deferred until the configuration is within budget." : "The inserts pass audio through."}`;
 		b !== o && (e.clearIssue?.("steady-budget"), b && e.issue({
 			key: "steady-budget",
 			code: "effect-budget",
@@ -6938,17 +7055,17 @@ function bo(e) {
 		let S = new Map(x.map((e) => [e.route.id, e]));
 		for (let [e, n] of t) {
 			let t = S.get(e);
-			t && (n.owner.update(t.route), !y && co(n.current.layer.inserts, t.inserts) && n.current.update(t, m));
+			t && (n.owner.update(t.route), !y && So(n.current.layer.inserts, t.inserts) && n.current.update(t, m));
 		}
-		let C = !y && (x.some((e) => !t.has(e.route.id) || !co(e.inserts, t.get(e.route.id).current.layer.inserts)) || [...t].some(([e, t]) => !S.has(e) && t.remove === void 0));
+		let C = !y && (x.some((e) => !t.has(e.route.id) || !So(e.inserts, t.get(e.route.id).current.layer.inserts)) || [...t].some(([e, t]) => !S.has(e) && t.remove === void 0));
 		if (C || (i = null, s && e.clearIssue?.("overlap-budget"), s = void 0), C && !n && m < p.end) {
-			let e = Math.max(p.anchor.sample, m + vo);
+			let e = Math.max(p.anchor.sample, m + jo);
 			e < p.end ? T(x, e, 0) : h && T(x, h.sample, 0);
 		} else if (C && m >= r) {
 			if (i ??= u.boundary(), i && i.sample < m + 128 && (i = u.boundary()), i && i.sample <= m + Math.ceil(v * .12) && (i.sample < p.end || i.sample === h?.sample)) {
-				let n = Math.max(1, Math.round(v * po)), r = ao([...x, ...[...t].flatMap(([e, t]) => {
+				let n = Math.max(1, Math.round(v * Eo)), r = yo([...x, ...[...t].flatMap(([e, t]) => {
 					let n = S.get(e);
-					return n && co(n.inserts, t.current.layer.inserts) ? [] : [t.current.layer];
+					return n && So(n.inserts, t.current.layer.inserts) ? [] : [t.current.layer];
 				})], v, "overlap");
 				r ? (s !== r && e.issue({
 					key: "overlap-budget",
@@ -6960,7 +7077,7 @@ function bo(e) {
 		for (let e of t.values()) h ? (e.old?.chain.reset(h), e.current.reset(h)) : p.wrapFrame === null && (e.old?.chain.finish(p.end), e.current.finish(p.end));
 		n = !0;
 		function w(t, n, r, i, a) {
-			return yo(t, f, n, r, i, a, {
+			return Mo(t, f, n, r, i, a, {
 				...e,
 				branch: ++c
 			}, l);
@@ -6969,7 +7086,7 @@ function bo(e) {
 			let o = h && n >= h.sample ? h : p.anchor;
 			for (let r of e) {
 				let e = r.route.id, a = t.get(e);
-				if (a && co(r.inserts, a.current.layer.inserts)) continue;
+				if (a && So(r.inserts, a.current.layer.inserts)) continue;
 				let s = a?.owner ?? g().retainLayer(r.route), c;
 				try {
 					!a && i && (c = w(s, {
@@ -7018,7 +7135,7 @@ function bo(e) {
 }
 //#endregion
 //#region src/music/audioEngine.ts
-var xo = 25, So = .4, Co = .08, wo = .025, To = 400, Eo = 5, Do = 5e3, Oo = 1e3, ko = 128, Ao = [100, 250], jo = 256, Mo = be.active + be.retiring, No = 64, Po = /* @__PURE__ */ new Set([
+var Po = 25, Fo = .4, Io = .08, Lo = .025, Ro = 400, zo = 5, Bo = 5e3, Vo = 1e3, Ho = 128, Uo = [100, 250], Wo = 256, Go = be.active + be.retiring, Ko = 64, qo = /* @__PURE__ */ new Set([
 	"click",
 	"pointerdown",
 	"pointerup",
@@ -7027,39 +7144,39 @@ var xo = 25, So = .4, Co = .08, wo = .025, To = 400, Eo = 5, Do = 5e3, Oo = 1e3,
 	"keydown",
 	"keyup"
 ]);
-function Fo(e) {
-	return e instanceof Event && e.isTrusted && Po.has(e.type) && (typeof navigator > "u" || !navigator.userActivation || navigator.userActivation.isActive);
+function Jo(e) {
+	return e instanceof Event && e.isTrusted && qo.has(e.type) && (typeof navigator > "u" || !navigator.userActivation || navigator.userActivation.isActive);
 }
-function Io(t) {
-	let n = null, r = null, a = !1, s = null, c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set(), u = /* @__PURE__ */ new Map(), f, p = null, g = null, v = null, y = null, C = 1, w = "idle", T = "idle", E = null, D = _n, O = null, k = null, A = null, j, M = !1, N = !1, P = 0, te = 0, ae, F, I = 0, L = null, oe = !1, se = /* @__PURE__ */ new Set(), ce = !1, le = -1, ue = 0, de = null, fe = !1, pe = null, me = null, he = !1, R = va, ge = /* @__PURE__ */ new Set(), _e = /* @__PURE__ */ new Map(), ve = /* @__PURE__ */ new Map(), ye = [], Ce = t.effectCompiler && uo(t.effectCompiler, () => queueMicrotask(Q)), ke = Ce && bo({
+function Yo(t) {
+	let n = null, r = null, a = !1, s = null, c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set(), u = /* @__PURE__ */ new Map(), f, p = null, g = null, v = null, y = null, C = 1, w = "idle", T = "idle", E = null, D = vn, O = null, k = null, A = null, j, M = !1, N = !1, P = 0, te = 0, ae, F, I = 0, L = null, oe = !1, se = /* @__PURE__ */ new Set(), ce = !1, le = -1, ue = 0, de = null, fe = !1, pe = null, me = null, he = !1, R = xa, ge = /* @__PURE__ */ new Set(), _e = /* @__PURE__ */ new Map(), ve = /* @__PURE__ */ new Map(), ye = [], Ce = t.effectCompiler && wo(t.effectCompiler, () => queueMicrotask(Z)), ke = Ce && No({
 		issue(e) {
-			!ve.has(e.key) && ve.size >= No && ve.delete(ve.keys().next().value), ve.set(e.key, e);
+			!ve.has(e.key) && ve.size >= Ko && ve.delete(ve.keys().next().value), ve.set(e.key, e);
 		},
 		clearIssue(e) {
 			ve.delete(e);
 		},
 		applied: Ce.markApplied
-	}), je = /* @__PURE__ */ new Map(), Me = null, Ne = /* @__PURE__ */ new Map(), z = /* @__PURE__ */ new Map(), B = /* @__PURE__ */ new Set(), V = /* @__PURE__ */ new Map(), Fe = /* @__PURE__ */ new Set(), Ie = !1, Le = 0, Re = /* @__PURE__ */ new WeakMap(), ze = Aa(() => Q(), t.createPlanningWorker, (e) => {
-		X("instrument-curve-worker", e);
-	}), H = xt(), Be = dn(), Ve = {}, He = /* @__PURE__ */ new Map(), Ue = /* @__PURE__ */ new Map();
+	}), je = /* @__PURE__ */ new Map(), Me = null, Ne = /* @__PURE__ */ new Map(), z = /* @__PURE__ */ new Map(), B = /* @__PURE__ */ new Set(), V = /* @__PURE__ */ new Map(), Fe = /* @__PURE__ */ new Set(), Ie = !1, Le = 0, Re = /* @__PURE__ */ new WeakMap(), ze = Na(() => Z(), t.createPlanningWorker, (e) => {
+		Y("instrument-curve-worker", e);
+	}), H = St(), Be = fn(), Ve = {}, He = /* @__PURE__ */ new Map(), Ue = /* @__PURE__ */ new Map();
 	function We(e, t) {
 		let n = e.get(t);
 		return n || e.set(t, n = {}), n;
 	}
-	let Ge, Ke = [], qe = t.editorSampleInterpolation, Je = qe && !t.samplePreparationScope ? Wt() : void 0, Ye = t.samplePreparationScope ?? Je, U = qe && Ye ? Fn(Ye, (e, { consumer: t, placementId: n }, r) => {
-		ot(e, t, n, r), Y();
-	}) : void 0, Xe = (e) => qe?.enabledInstrumentIds.has(e) === !0, Ze = qe?.now ?? (() => performance.now()), Qe = 0, $e = /* @__PURE__ */ new Map(), W, G, et, tt = !1, K = Ln(() => Q(), Ye), q = ia(t.compiler, (e) => {
-		e && p && it(p, e), e && An(), Y(), L?.readinessDeadline != null && queueMicrotask(Q);
-	}, Ct), rt = pa({
+	let Ge, Ke = [], qe = t.editorSampleInterpolation, Je = qe && !t.samplePreparationScope ? Gt() : void 0, Ye = t.samplePreparationScope ?? Je, U = qe && Ye ? In(Ye, (e, { consumer: t, placementId: n }, r) => {
+		st(e, t, n, r), J();
+	}) : void 0, Xe = (e) => qe?.enabledInstrumentIds.has(e) === !0, Ze = qe?.now ?? (() => performance.now()), Qe = 0, $e = /* @__PURE__ */ new Map(), W, et, tt, nt = !1, G = Rn(() => Z(), Ye), K = sa(t.compiler, (e) => {
+		e && p && at(p, e), e && jn(), J(), L?.readinessDeadline != null && queueMicrotask(Z);
+	}, wt), it = ga({
 		output: () => p && g ? {
 			context: p,
 			destination: g
 		} : null,
-		patch: q.getCurrentPatch,
+		patch: K.getCurrentPatch,
 		worklet: () => T,
 		timelinePlans: () => z.keys(),
 		onReservationBudgetExceeded(e, t) {
-			X("worklet-reservation-budget", `Instrument "${Z(e)?.name ?? e}" audition could not fit in the AudioWorklet reservation budget.`, t ? {
+			Y("worklet-reservation-budget", `Instrument "${X(e)?.name ?? e}" audition could not fit in the AudioWorklet reservation budget.`, t ? {
 				clipId: t,
 				occurrence: 0,
 				scoreId: "",
@@ -7067,18 +7184,18 @@ function Io(t) {
 			} : void 0, 1, e);
 		},
 		onChanged() {
-			he = !0, Y();
+			he = !0, J();
 		}
 	});
-	function it(e, t) {
+	function at(e, t) {
 		try {
-			Fr(e, t);
+			Ir(e, t);
 		} catch {}
 	}
-	function J() {
+	function q() {
 		return p ? Math.round(p.currentTime * p.sampleRate) : 0;
 	}
-	function Y() {
+	function J() {
 		if (M) return;
 		ye = [...Ce?.read().issues ?? [], ...ve.values()].slice(-64).map(({ key: e, code: t, message: n, previousActive: i }) => {
 			let a = JSON.stringify([e, t]);
@@ -7094,7 +7211,7 @@ function Io(t) {
 				noteId: null
 			};
 		});
-		let e = J(), t = q.getStatuses(), i = [
+		let e = q(), t = K.getStatuses(), i = [
 			..._e.values(),
 			...$e.values(),
 			...ye
@@ -7104,11 +7221,11 @@ function Io(t) {
 			let { revision: n } = t;
 			c.some((e) => e.clipId === n.clipId && e.instrumentId === n.instrumentId && e.patchDigest === n.patchDigest) || c.push(n);
 		}
-		let f = R.instrumentVoiceRevisions, m = f.length === c.length && c.every((e, t) => e.clipId === f[t].clipId && e.instrumentId === f[t].instrumentId && e.patchDigest === f[t].patchDigest), h = K.readReasons(), g = R.sampleReasons ?? {}, _ = Object.keys(h), v = _.length === Object.keys(g).length && _.every((e) => Object.prototype.hasOwnProperty.call(g, e) && h[e] === g[e]), y = K.readStates(), b = R.samplePreparation ?? [], x = y.length === b.length && y.every((e, t) => {
+		let f = R.instrumentVoiceRevisions, m = f.length === c.length && c.every((e, t) => e.clipId === f[t].clipId && e.instrumentId === f[t].instrumentId && e.patchDigest === f[t].patchDigest), h = G.readReasons(), g = R.sampleReasons ?? {}, _ = Object.keys(h), v = _.length === Object.keys(g).length && _.every((e) => Object.prototype.hasOwnProperty.call(g, e) && h[e] === g[e]), y = G.readStates(), b = R.samplePreparation ?? [], x = y.length === b.length && y.every((e, t) => {
 			let n = b[t];
 			return e.instrumentId === n.instrumentId && e.assetId === n.assetId && e.zoneId === n.zoneId && e.phase === n.phase && e.error?.code === n.error?.code && e.error?.message === n.error?.message;
-		}), S = L !== null || W !== void 0, C = rt.getCounts();
-		if (!(a === R.compositionId && o === R.documentGeneration && S === R.starting && et === R.sampleInterpolationProgress && de === R.startCancellation && s === R.sampleRate && w === R.context && T === R.worklet && C.active === R.audition.active && C.pending === R.audition.pending && l === R.voices.active && u === R.voices.retiring && d === R.voices.raw && P === R.voices.skipped && v && x && m && t.length === R.instruments.length && t.every((e, t) => e === R.instruments[t]) && i.length === R.diagnostics.length && i.every((e, t) => e === R.diagnostics[t]))) {
+		}), S = L !== null || W !== void 0, C = it.getCounts();
+		if (!(a === R.compositionId && o === R.documentGeneration && S === R.starting && tt === R.sampleInterpolationProgress && de === R.startCancellation && s === R.sampleRate && w === R.context && T === R.worklet && C.active === R.audition.active && C.pending === R.audition.pending && l === R.voices.active && u === R.voices.retiring && d === R.voices.raw && P === R.voices.skipped && v && x && m && t.length === R.instruments.length && t.every((e, t) => e === R.instruments[t]) && i.length === R.diagnostics.length && i.every((e, t) => e === R.diagnostics[t]))) {
 			R = {
 				compositionId: a,
 				documentGeneration: o,
@@ -7129,21 +7246,21 @@ function Io(t) {
 				instrumentVoiceRevisions: m ? f : c,
 				diagnostics: i,
 				audition: C,
-				...et && { sampleInterpolationProgress: et }
+				...tt && { sampleInterpolationProgress: tt }
 			};
 			for (let e of ge) try {
 				e();
 			} catch {}
 		}
 	}
-	function X(e, t, i, a = 1, o) {
+	function Y(e, t, i, a = 1, o) {
 		let s = i?.clipId ?? null, c = i?.noteId || null, l = JSON.stringify([
 			e,
 			s,
 			c,
 			o
 		]), u = _e.get(l);
-		!u && _e.size >= No && _e.delete(_e.keys().next().value), _e.set(l, {
+		!u && _e.size >= Ko && _e.delete(_e.keys().next().value), _e.set(l, {
 			code: e,
 			message: t,
 			count: (u?.count ?? 0) + a,
@@ -7153,7 +7270,7 @@ function Io(t) {
 			noteId: c
 		});
 	}
-	function ot(e, t, n, i) {
+	function st(e, t, n, i) {
 		let a = JSON.stringify([
 			Qe,
 			t,
@@ -7165,7 +7282,7 @@ function Io(t) {
 			e.attack?.placementId ?? n,
 			e.attack?.pitch ?? i
 		]), o = $e.get(a);
-		!o && $e.size >= No && $e.delete($e.keys().next().value), $e.set(a, {
+		!o && $e.size >= Ko && $e.delete($e.keys().next().value), $e.set(a, {
 			key: a,
 			code: e.code,
 			message: o?.message ?? e.message,
@@ -7176,97 +7293,97 @@ function Io(t) {
 			noteId: o?.noteId ?? e.attack?.noteId ?? null
 		});
 	}
-	function st(e, t, n, r, i) {
+	function ct(e, t, n, r, i) {
 		return U.resolve(e, t, n, {
 			consumer: r,
 			placementId: i
-		}, (e) => ot(e, r, i, n));
+		}, (e) => st(e, r, i, n));
 	}
-	function ct(t, n, r, i, a) {
+	function lt(t, n, r, i, a) {
 		let o = m(t) ? t.sample.zones : [], s = o.length > 0 && (n < Math.min(...o.map((e) => e.noteLow)) || n > Math.max(...o.map((e) => e.noteHigh)));
-		ot({
+		st({
 			code: s ? "sample-interpolation-range" : "sample-zone-unassigned",
 			reason: s ? "key-range" : "zone-unassigned",
 			instrumentId: t.id,
 			message: `Instrument ${e(t.name)}: no Sample Zone covers MIDI note ${n} at velocity ${r}.`
 		}, i, a, n);
 	}
-	function ut(e, t = !1) {
+	function dt(e, t = !1) {
 		let n = z.get(e);
 		if (n) {
 			z.delete(e), B.delete(e), V.delete(e), A?.cancel(e, t);
 			try {
 				n.graph.dispose();
 			} catch {
-				X("instrument-graph-dispose", "An Instrument voice could not cleanly disconnect.", e.identity);
+				Y("instrument-graph-dispose", "An Instrument voice could not cleanly disconnect.", e.identity);
 			} finally {
-				dt(n.releaseInput, e.identity);
+				ft(n.releaseInput, e.identity);
 			}
 		}
 	}
-	function dt(e, t) {
+	function ft(e, t) {
 		try {
 			e();
 		} catch {
-			X("instrument-graph-dispose", "An Instrument mix input could not cleanly disconnect.", t);
+			Y("instrument-graph-dispose", "An Instrument mix input could not cleanly disconnect.", t);
 		}
 	}
-	function pt(e, t, n) {
-		let r = Math.min(n, e.endSample), i = r <= J();
+	function mt(e, t, n) {
+		let r = Math.min(n, e.endSample), i = r <= q();
 		if (e.plan.startSample >= r || i) {
 			let t = i && e.plan.startSample <= r;
-			t && A?.trackWorkletEnd(e.plan, r), ut(e.plan, t);
+			t && A?.trackWorkletEnd(e.plan, r), dt(e.plan, t);
 			return;
 		}
 		r >= e.endSample || (e.graph.cut(t, r), e.releaseSample = Math.min(e.releaseSample, t), e.endSample = r, A?.trackWorkletEnd(e.plan, r));
 	}
-	function mt() {
+	function ht() {
 		let e = [...z.keys()].find((e) => e.seekCarry !== void 0 && !B.has(e));
 		if (!e || !p) return;
 		let t = [...z.values()].filter(({ plan: t }) => t.identity === e.identity && !B.has(t));
-		if (B.size + t.length > Mo) return;
-		let n = Math.ceil(p.currentTime * p.sampleRate) + ko;
+		if (B.size + t.length > Go) return;
+		let n = Math.ceil(p.currentTime * p.sampleRate) + Ho;
 		for (let e of t) {
 			if (e.plan.startSample >= n) {
-				ut(e.plan);
+				dt(e.plan);
 				continue;
 			}
-			pt(e, n, n + xe(p.sampleRate)), z.has(e.plan) && (A?.fadeSeekCarry(e.plan, e.endSample), B.add(e.plan));
+			mt(e, n, n + xe(p.sampleRate)), z.has(e.plan) && (A?.fadeSeekCarry(e.plan, e.endSample), B.add(e.plan));
 		}
 	}
-	function ht() {
-		Qn();
-		let e = J(), t = xe(p?.sampleRate ?? 0);
+	function gt() {
+		$n();
+		let e = q(), t = xe(p?.sampleRate ?? 0);
 		te = e;
 		let n = 0;
-		for (let r of z.values()) pt(r, e, r.plan.startSample <= e && n < be.retiring ? e + t : e), z.has(r.plan) && (r.releaseSample = Math.min(r.releaseSample, e), V.has(r.plan) || (te = Math.max(te, r.endSample)), n++);
+		for (let r of z.values()) mt(r, e, r.plan.startSample <= e && n < be.retiring ? e + t : e), z.has(r.plan) && (r.releaseSample = Math.min(r.releaseSample, e), V.has(r.plan) || (te = Math.max(te, r.endSample)), n++);
 		O = null, k = null, A = p ? Pe(t, we(p.sampleRate)) : null;
 		for (let e of z.values()) A?.trackWorkletEnd(e.plan, e.endSample);
 	}
-	function St(e, t) {
+	function Ct(e, t) {
 		return e.frame + (t - e.sample) / e.sampleRate * e.fps * e.speed;
 	}
-	function Ct(e) {
-		return !r?.playing || r.speed <= 0 || !O || !n || !p || !n.placements.some((t) => t.clip.instrumentId === e) ? null : Et(Math.max(O.cursor, k?.cursor ?? 0, J()));
+	function wt(e) {
+		return !r?.playing || r.speed <= 0 || !O || !n || !p || !n.placements.some((t) => t.clip.instrumentId === e) ? null : Dt(Math.max(O.cursor, k?.cursor ?? 0, q()));
 	}
-	function Et(e) {
+	function Dt(e) {
 		if (!O || !n) return null;
 		let t = n.fps * 60 / n.bpm, r = O;
 		for (let n = 0; n < 3 && r; n++) {
-			let i = r.clock.anchor, a = Math.max(e, i.sample), o = Math.ceil((St(i, a) + 1e-6) / t) * t, s = Cn(i, o / i.fps);
+			let i = r.clock.anchor, a = Math.max(e, i.sample), o = Math.ceil((Ct(i, a) + 1e-6) / t) * t, s = wn(i, o / i.fps);
 			if (s >= e && s < r.end) return {
 				frame: o,
 				sample: s
 			};
 			if (r.wrapFrame === null) return {
-				frame: St(i, r.end),
+				frame: Ct(i, r.end),
 				sample: Math.max(e, r.end)
 			};
 			if (n > 0 && r.end >= e) return {
 				frame: r.wrapFrame,
 				sample: r.end
 			};
-			r = Dt({
+			r = Ot({
 				generation: r.clock.generation + 1,
 				anchor: {
 					...i,
@@ -7277,9 +7394,9 @@ function Io(t) {
 		}
 		return null;
 	}
-	function Dt(e) {
+	function Ot(e) {
 		if (!n || !r || !e.anchor) return null;
-		let t = e.anchor, i = gn(n, t.frame, r.loopRange), a = Cn(t, i.endFrame / t.fps);
+		let t = e.anchor, i = _n(n, t.frame, r.loopRange), a = wn(t, i.endFrame / t.fps);
 		return a <= t.sample ? null : {
 			clock: e,
 			end: a,
@@ -7291,37 +7408,37 @@ function Io(t) {
 			repairs: /* @__PURE__ */ new Map()
 		};
 	}
-	function Ot(e, t = !1) {
+	function kt(e, t = !1) {
 		if (e === D) return;
 		let n = t ? A?.readWorkletEnds() : void 0;
-		if (ht(), D = e, O = Dt(D), O && t) {
+		if (gt(), D = e, O = Ot(D), O && t) {
 			O.recoverSeek = !0;
 			for (let [e, t] of n ?? []) z.has(e) || A?.trackWorkletEnd(e, t);
 		}
 	}
-	function kt(e, t) {
+	function At(e, t) {
 		let r = n;
 		if (!r || e.speed <= 0) return !1;
-		let a = e.frame + wo * e.fps * e.speed;
+		let a = e.frame + Lo * e.fps * e.speed;
 		return r.placements.some((n) => {
 			let { clip: o } = n;
-			if (!pn(n, r.durationFrames) || o.outFrame <= e.frame || o.inFrame > a) return !1;
-			if (K.hasReady(o.instrumentId)) return !0;
-			let s = Z(o.instrumentId);
+			if (!mn(n, r.durationFrames) || o.outFrame <= e.frame || o.inFrame > a) return !1;
+			if (G.hasReady(o.instrumentId)) return !0;
+			let s = X(o.instrumentId);
 			if (s && i(s) && m(s)) return !0;
-			let c = q.getPatch(o.instrumentId, t);
+			let c = K.getPatch(o.instrumentId, t);
 			return !!(c && (T === "ready" || !c.nodes.some(re)));
 		});
 	}
-	function At(e, t = 0, i = !1) {
+	function jt(e, t = 0, i = !1) {
 		if (!r) return;
 		e === "play" ? E = null : e !== "tick" && e !== "dispose" && (E = {
 			at: performance.now(),
 			reason: e
 		});
-		let a = p?.state === "running" && (!fe || !Ce || !n?.effectLayers?.length) && (n?.placements.length || Ce && n?.effectLayers?.length || Fe.size) ? p : null, o = a && !t ? Math.max(256, xe(a.sampleRate) + 1) / a.sampleRate : t, s = a && r.playing && (e !== "tick" || !D.anchor) && kt(r, J()) ? wo : 0, c = a && n?.placements.some(({ clip: e }) => hr(e.automation?.tracks)) ? Co : 0, l = Math.max(o, s, c);
+		let a = p?.state === "running" && (!fe || !Ce || !n?.effectLayers?.length) && (n?.placements.length || Ce && n?.effectLayers?.length || Fe.size) ? p : null, o = a && !t ? Math.max(256, xe(a.sampleRate) + 1) / a.sampleRate : t, s = a && r.playing && (e !== "tick" || !D.anchor) && At(r, q()) ? Lo : 0, c = a && n?.placements.some(({ clip: e }) => gr(e.automation?.tracks)) ? Io : 0, l = Math.max(o, s, c);
 		try {
-			Ot(Sn(D, {
+			kt(Cn(D, {
 				...r,
 				audio: a,
 				leadSeconds: l
@@ -7330,95 +7447,95 @@ function Io(t) {
 			D = {
 				generation: D.generation,
 				anchor: null
-			}, ht(), X("invalid-instrument-timing", "Music playback timing is out of range.");
+			}, gt(), Y("invalid-instrument-timing", "Music playback timing is out of range.");
 		}
 	}
-	function jt() {
+	function Mt() {
 		for (let e of se) e();
 		se.clear(), le = -1;
 	}
-	function Mt(e, t) {
+	function Nt(e, t) {
 		if (!(!p || !g)) try {
-			let n = oa(p, g, e, t, () => se.delete(n));
+			let n = la(p, g, e, t, () => se.delete(n));
 			se.add(n);
 		} catch {}
 	}
-	function Nt(e) {
+	function Pt(e) {
 		let t = O?.clock.anchor;
 		if (!ce || !n || !O || !t || t.speed !== 1) return;
 		let r = 60 / n.bpm;
 		le !== O.clock.generation && (le = O.clock.generation, ue = Math.ceil((t.frame / t.fps + Math.max(0, e - t.sample) / t.sampleRate) / r));
-		let i = Math.min(O.end, e + Math.ceil(t.sampleRate * .12)), a = t.frame / t.fps + (e + ko - t.sample) / t.sampleRate;
+		let i = Math.min(O.end, e + Math.ceil(t.sampleRate * .12)), a = t.frame / t.fps + (e + Ho - t.sample) / t.sampleRate;
 		ue = Math.max(ue, Math.ceil(a / r));
 		for (let n = 0; n < 16; n++) {
-			let n = Cn(t, ue * r);
+			let n = wn(t, ue * r);
 			if (n >= i) break;
-			n >= e + ko && Mt(n, ue % 4 == 0), ue++;
+			n >= e + Ho && Nt(n, ue % 4 == 0), ue++;
 		}
 	}
-	function Pt(e, t = "failed") {
+	function Ft(e, t = "failed") {
 		if ((L || oe || W) && (de = e), W) {
 			let e = W;
-			W = void 0, e.controller.abort(), e.result?.release(), et = void 0, t && e.playerVisit?.(t);
+			W = void 0, e.controller.abort(), e.result?.release(), tt = void 0, t && e.playerVisit?.(t);
 		}
-		L?.countIn && jt(), L = null, oe = !1;
+		L?.countIn && Mt(), L = null, oe = !1;
 	}
-	function Ft(e, t, i = !1, a = !0) {
+	function It(e, t, i = !1, a = !0) {
 		if (M) return;
 		if (W && (t === "tick" || W.revisit && t === "pause" && e.frame === r?.frame && e.fps === r.fps && e.speed === r.speed && e.loopRange?.startFrame === r.loopRange?.startFrame && e.loopRange?.endFrame === r.loopRange?.endFrame)) {
-			Q();
+			Z();
 			return;
 		}
-		if (W && t !== "tick" && (Pt(t), e = {
+		if (W && t !== "tick" && (Ft(t), e = {
 			...e,
 			playing: !1
-		}), !e.playing && G && t !== "tick" && (G(), G = void 0), (L || oe) && r && (t === "tick" || t === "seek" && e.frame === r.frame && e.fps === r.fps && e.speed === r.speed && e.loopRange?.startFrame === r.loopRange?.startFrame && e.loopRange?.endFrame === r.loopRange?.endFrame)) return;
+		}), !e.playing && et && t !== "tick" && (et(), et = void 0), (L || oe) && r && (t === "tick" || t === "seek" && e.frame === r.frame && e.fps === r.fps && e.speed === r.speed && e.loopRange?.startFrame === r.loopRange?.startFrame && e.loopRange?.endFrame === r.loopRange?.endFrame)) return;
 		let o = i && t === "seek" && n?.sampleSeekMode === "resume-loop" && !fe && !L && !oe && !!D.anchor && r?.playing && e.playing && r.speed === 1 && e.speed === 1 && e.fps === r.fps && e.loopRange?.startFrame === r.loopRange?.startFrame && e.loopRange?.endFrame === r.loopRange?.endFrame;
-		if (t !== "tick" && t !== "play" && (U?.cancelTrialRequests(), Pn()), t === "play" && (de = null), r = e, t !== "tick" && An(), t !== "tick" && t !== "play" && jt(), !p && n?.placements.length && e.playing && w === "idle" && (w = "awaiting-activation"), (!e.playing || e.speed <= 0 || t !== "tick" && t !== "wrap" && t !== "play") && q.advance(null), t === "tick" && e.playing && O && J() >= O.end && e.frame >= O.endFrame) At("bounds");
+		if (t !== "tick" && t !== "play" && (U?.cancelTrialRequests(), Fn()), t === "play" && (de = null), r = e, t !== "tick" && jn(), t !== "tick" && t !== "play" && Mt(), !p && n?.placements.length && e.playing && w === "idle" && (w = "awaiting-activation"), (!e.playing || e.speed <= 0 || t !== "tick" && t !== "wrap" && t !== "play") && K.advance(null), t === "tick" && e.playing && O && q() >= O.end && e.frame >= O.endFrame) jt("bounds");
 		else if (t === "play" && oe && D.anchor?.frame === e.frame) oe = !1;
-		else if (t === "wrap" && k?.clock.anchor && J() < k.end && e.frame >= k.clock.anchor.frame && e.frame <= Math.floor(St(k.clock.anchor, J())) + 1) E = {
+		else if (t === "wrap" && k?.clock.anchor && q() < k.end && e.frame >= k.clock.anchor.frame && e.frame <= Math.floor(Ct(k.clock.anchor, q())) + 1) E = {
 			at: performance.now(),
 			reason: "wrap"
 		}, D = k.clock, O = k, k = null;
 		else {
-			t !== "tick" && Pt(t);
+			t !== "tick" && Ft(t);
 			let e = D;
-			if (At(t, 0, o), t === "tick" && e === D) return;
+			if (jt(t, 0, o), t === "tick" && e === D) return;
 		}
-		a && Q();
-	}
-	function It() {
-		if (p?.state === "closed") {
-			Qn(), U?.update(null, n?.sampleSources), rt.stopAll("unavailable"), p.removeEventListener("statechange", zt), p.removeEventListener("sinkchange", Rt);
-			for (let e of z.keys()) ut(e);
-			je.clear(), Me = null, Lt(), p = null, H.stopAll("unavailable", !0), K.clear(), T = "idle", I = 0, clearTimeout(F), N = !1;
-		}
-		if (!(p || M)) try {
-			p = t.createContext(), U?.update(p, n?.sampleSources), y = ma(p), t.masterGain && (v = p.createGain(), v.gain.value = C, v.connect(y)), g = v ?? y, y.connect(p.destination), p.addEventListener("statechange", zt), p.addEventListener("sinkchange", Rt), w = p.state === "running" ? "running" : "awaiting-activation";
-		} catch {
-			w = "unavailable", X("audio-unavailable", "The audio output could not be opened."), Lt(), p && p.close().catch(() => void 0), p = null, U?.update(null, n?.sampleSources);
-		}
+		a && Z();
 	}
 	function Lt() {
-		v?.disconnect(), y?.disconnect(), v = null, y = null, g = null;
+		if (p?.state === "closed") {
+			$n(), U?.update(null, n?.sampleSources), it.stopAll("unavailable"), p.removeEventListener("statechange", Bt), p.removeEventListener("sinkchange", zt);
+			for (let e of z.keys()) dt(e);
+			je.clear(), Me = null, Rt(), p = null, H.stopAll("unavailable", !0), G.clear(), T = "idle", I = 0, clearTimeout(F), N = !1;
+		}
+		if (!(p || M)) try {
+			p = t.createContext(), U?.update(p, n?.sampleSources), y = _a(p), t.masterGain && (v = p.createGain(), v.gain.value = C, v.connect(y)), g = v ?? y, y.connect(p.destination), p.addEventListener("statechange", Bt), p.addEventListener("sinkchange", zt), w = p.state === "running" ? "running" : "awaiting-activation";
+		} catch {
+			w = "unavailable", Y("audio-unavailable", "The audio output could not be opened."), Rt(), p && p.close().catch(() => void 0), p = null, U?.update(null, n?.sampleSources);
+		}
 	}
 	function Rt() {
-		W && Pt("output", "retry"), L?.countIn && r && Ft({
-			...r,
-			playing: !1
-		}, "output"), jt(), q.advance(null), At("output"), Q();
+		v?.disconnect(), y?.disconnect(), v = null, y = null, g = null;
 	}
 	function zt() {
-		if (!p || M) return;
-		p.state === "running" ? $t() : (H.stopAll("unavailable", !0), p.state === "closed" && K.clear());
-		let e = p.state === "running" ? "running" : p.state === "closed" ? "unavailable" : w === "running" ? "suspended" : w;
-		if (e !== w && (w = e, Fe.size && $t(), e !== "running" && L?.countIn && r && Ft({
+		W && Ft("output", "retry"), L?.countIn && r && It({
 			...r,
 			playing: !1
-		}, "output"), e !== "running" && jt(), (e === "suspended" || e === "unavailable") && rt.stopAll("unavailable"), q.advance(null), At("output"), e !== "running")) for (let e of z.keys()) ut(e);
-		T === "idle" && Bt(), Q();
+		}, "output"), Mt(), K.advance(null), jt("output"), Z();
 	}
 	function Bt() {
+		if (!p || M) return;
+		p.state === "running" ? en() : (H.stopAll("unavailable", !0), p.state === "closed" && G.clear());
+		let e = p.state === "running" ? "running" : p.state === "closed" ? "unavailable" : w === "running" ? "suspended" : w;
+		if (e !== w && (w = e, Fe.size && en(), e !== "running" && L?.countIn && r && It({
+			...r,
+			playing: !1
+		}, "output"), e !== "running" && Mt(), (e === "suspended" || e === "unavailable") && it.stopAll("unavailable"), K.advance(null), jt("output"), e !== "running")) for (let e of z.keys()) dt(e);
+		T === "idle" && Vt(), Z();
+	}
+	function Vt() {
 		if (!p || T !== "idle") return;
 		if (!t.loadWorklet) {
 			T = "error";
@@ -7428,78 +7545,78 @@ function Io(t) {
 		T = "loading", I++;
 		let n = () => {
 			if (M || p !== e) return;
-			let t = Ao[I - 1];
+			let t = Uo[I - 1];
 			if (t !== void 0) {
 				F = setTimeout(() => {
-					M || p !== e || e.state === "closed" || (T = "idle", Bt());
+					M || p !== e || e.state === "closed" || (T = "idle", Vt());
 				}, t);
 				return;
 			}
-			T = "error", X("worklet-unavailable", "Instrument AudioWorklet processing is unavailable."), Q();
+			T = "error", Y("worklet-unavailable", "Instrument AudioWorklet processing is unavailable."), Z();
 		};
 		try {
 			t.loadWorklet(e).then(() => {
-				M || p !== e || (T = "ready", Q());
+				M || p !== e || (T = "ready", Z());
 			}, n);
 		} catch {
 			n();
 		}
 	}
-	function Vt() {
-		if (It(), p) {
+	function Ht() {
+		if (Lt(), p) {
 			let e = p;
-			if (a && e.state === "running" && $t(), (!N || e.state !== "running") && (N = !0, e.resume().then(() => {
-				M || p !== e || (N = !1, zt());
+			if (a && e.state === "running" && en(), (!N || e.state !== "running") && (N = !0, e.resume().then(() => {
+				M || p !== e || (N = !1, Bt());
 			}, () => {
-				M || p !== e || (N = !1, Q());
-			})), Bt(), n) {
-				let { placements: t, durationFrames: r } = n, i = new Set(t.filter((e) => pn(e, r)).map(({ clip: e }) => e.instrumentId)), a = J();
+				M || p !== e || (N = !1, Z());
+			})), Vt(), n) {
+				let { placements: t, durationFrames: r } = n, i = new Set(t.filter((e) => mn(e, r)).map(({ clip: e }) => e.instrumentId)), a = q();
 				for (let t of i) {
-					let n = q.getPatch(t, a);
-					n && it(e, n);
-					let r = q.getCurrentPatch(t);
-					r.state === "ready" && r.ir !== n && it(e, r.ir);
+					let n = K.getPatch(t, a);
+					n && at(e, n);
+					let r = K.getCurrentPatch(t);
+					r.state === "ready" && r.ir !== n && at(e, r.ir);
 				}
 			}
 		}
 	}
-	function Ht(e, t, r = !1, i = !1) {
+	function Ut(e, t, r = !1, i = !1) {
 		if (M || fe || !n || e.speed <= 0) return !1;
-		let { placements: a, durationFrames: o } = n, s = a.some((e) => pn(e, o)), c = !!(Ce && n.effectLayers?.length);
-		return !(i ? !a.length : !s && !c && !(Fe.size && e.speed === 1)) && (!p && !i && !s && !c && Fe.size && (Ie = !0), clearTimeout(ae), Vt(), p ? (Fe.size && !i && $t(), Ut(e, t, r), !0) : (Y(), !1));
+		let { placements: a, durationFrames: o } = n, s = a.some((e) => mn(e, o)), c = !!(Ce && n.effectLayers?.length);
+		return !(i ? !a.length : !s && !c && !(Fe.size && e.speed === 1)) && (!p && !i && !s && !c && Fe.size && (Ie = !0), clearTimeout(ae), Ht(), p ? (Fe.size && !i && en(), Wt(e, t, r), !0) : (J(), !1));
 	}
-	function Ut(e, t, n, i) {
+	function Wt(e, t, n, i) {
 		r = {
 			...e,
 			playing: !1
 		}, de = null;
-		let o = performance.now(), s = a ? Do : To;
+		let o = performance.now(), s = a ? Bo : Ro;
 		L = {
 			onStart: t,
 			readinessDeadline: o + s,
-			clockDeadline: o + (a ? s : 0) + Oo,
+			clockDeadline: o + (a ? s : 0) + Vo,
 			countIn: n,
 			...i && { bandlimited: i }
-		}, i || Q();
+		}, i || Z();
 	}
-	function Gt(e, t) {
-		return Dn({
+	function Kt(e, t) {
+		return On({
 			composition: e,
-			sections: Tn(e, t),
+			sections: En(e, t),
 			speed: t.speed,
 			sampleRate: 48e3,
 			enabledInstrumentIds: qe.enabledInstrumentIds,
-			reportDiagnostic: (e) => ot(e, "score")
+			reportDiagnostic: (e) => st(e, "score")
 		});
 	}
-	function Kt(e, t, n, i, a, o) {
+	function qt(e, t, n, i, a, o) {
 		r = {
 			...e,
 			playing: !1
-		}, G?.(), G = void 0, a && (U.cancelTrialRequests(), Pn()), Ot({
+		}, et?.(), et = void 0, a && (U.cancelTrialRequests(), Fn()), kt({
 			generation: D.generation + 1,
 			anchor: null
-		}), jt(), de = null, W = {
+		}), Mt(), de = null, W = {
 			controller: new AbortController(),
 			startedAt: Ze(),
 			onStart: n,
@@ -7507,18 +7624,18 @@ function Io(t) {
 			revisit: a,
 			playerVisit: o,
 			requests: t,
-			memo: kn(),
+			memo: An(),
 			ready: 0,
 			total: t.length,
 			trying: !1,
 			retryAt: 0,
 			retryDelay: 250
-		}, Q();
+		}, Z();
 	}
-	function qt(t) {
+	function Jt(t) {
 		for (let n of new Set(t.map((e) => e.instrumentId))) {
-			let t = Z(n);
-			ot({
+			let t = X(n);
+			st({
 				code: "sample-interpolation-prepare-failed",
 				reason: "sample-rate",
 				instrumentId: n,
@@ -7526,64 +7643,64 @@ function Io(t) {
 			}, "score");
 		}
 	}
-	function Jt(e, t) {
+	function Yt(e, t) {
 		if (!U || !n || M) return "pass-through";
-		let { requests: r } = Gt(n, e);
-		if (!r.length || p && p.sampleRate !== 48e3) return r.length && qt(r), G?.(), G = void 0, Y(), "pass-through";
+		let { requests: r } = Kt(n, e);
+		if (!r.length || p && p.sampleRate !== 48e3) return r.length && Jt(r), et?.(), et = void 0, J(), "pass-through";
 		if (p?.state === "running") {
 			let e = U.pinScoreVariants(r);
-			if (e) return G?.(), G = e, Y(), "pass-through";
+			if (e) return et?.(), et = e, J(), "pass-through";
 		}
-		return Kt(e, r, () => {}, !1, !0, t), "pending";
+		return qt(e, r, () => {}, !1, !0, t), "pending";
 	}
-	function Yt(e, t, r, i = !1, a = !1, o = !1) {
+	function Xt(e, t, r, i = !1, a = !1, o = !1) {
 		if (M || fe || !n) return "pass-through";
 		if (W || L?.bandlimited) return "pending";
 		if (U && qe) {
 			o || (de = null);
-			let { requests: a } = Gt(n, e);
-			if (a.length) return o && U.hasScoreVariants(a) ? "pass-through" : !r && !o ? (ot({
+			let { requests: a } = Kt(n, e);
+			if (a.length) return o && U.hasScoreVariants(a) ? "pass-through" : !r && !o ? (st({
 				code: "sample-interpolation-prepare-failed",
 				reason: "untrusted-gesture",
 				message: "Use Play to activate Sample interpolation."
-			}, "score"), Y(), "blocked") : (o || Vt(), !p || p.sampleRate !== 48e3 || o && p.state !== "running" ? (o && Ft({
+			}, "score"), J(), "blocked") : (o || Ht(), !p || p.sampleRate !== 48e3 || o && p.state !== "running" ? (o && It({
 				...e,
 				playing: !1
-			}, "output"), p && p.sampleRate !== 48e3 ? qt(a) : ot({
+			}, "output"), p && p.sampleRate !== 48e3 ? Jt(a) : st({
 				code: "sample-interpolation-prepare-failed",
 				reason: "audio-context",
 				message: "Sample interpolation requires a running 48000 Hz audio output."
-			}, "score"), Y(), "blocked") : (U?.update(p, n.sampleSources), Kt(e, a, t, i, o), "pending"));
-			Y();
+			}, "score"), J(), "blocked") : (U?.update(p, n.sampleSources), qt(e, a, t, i, o), "pending"));
+			J();
 		}
-		return !o && r && Ht(e, t, i, a) ? "pending" : "pass-through";
+		return !o && r && Ut(e, t, i, a) ? "pending" : "pass-through";
 	}
-	function Zt() {
+	function Qt() {
 		let e = W;
 		if (!e || !r || !U) return;
 		if (e.playerVisit && p?.sampleRate !== void 0 && p.sampleRate !== 48e3) {
-			qt(e.requests), Pt("output", null);
+			Jt(e.requests), Ft("output", null);
 			let t = e.playerVisit("ready");
-			t && Ft(t, "play", !1, !1);
+			t && It(t, "play", !1, !1);
 			return;
 		}
 		if (p?.state === "running" && e.result) {
-			if (W = void 0, et = void 0, e.playerVisit) {
+			if (W = void 0, tt = void 0, e.playerVisit) {
 				let t = e.playerVisit("ready");
 				if (!t) {
 					e.result.release();
 					return;
 				}
-				G = e.result.release, Ft(t, "play", !1, !1);
+				et = e.result.release, It(t, "play", !1, !1);
 				return;
 			}
-			G?.(), G = e.result.release, Ut(r, e.onStart, e.countIn, !0);
+			et?.(), et = e.result.release, Wt(r, e.onStart, e.countIn, !0);
 			return;
 		}
 		let t = Ze(), n = t - e.startedAt;
 		if (n >= 500) {
 			let t = n >= 2e3;
-			(et?.ready !== e.ready || et.total !== e.total || et.canContinue !== t || et.waitReason !== e.waitReason) && (et = {
+			(tt?.ready !== e.ready || tt.total !== e.total || tt.canContinue !== t || tt.waitReason !== e.waitReason) && (tt = {
 				ready: e.ready,
 				total: e.total,
 				canContinue: t,
@@ -7591,11 +7708,11 @@ function Io(t) {
 			});
 		}
 		if (e.trying || e.result || t < e.retryAt) return;
-		let a = `${Ye.pressureKey()}:${K.retainedRequiredBytes()}`;
+		let a = `${Ye.pressureKey()}:${G.retainedRequiredBytes()}`;
 		if (e.waitPressure === a && e.retryProbeAt !== void 0 && t < e.retryProbeAt) return;
 		if (p?.state !== "running") {
 			if (e.playerVisit && w !== "unavailable") return;
-			N || (Pt("output"), ot({
+			N || (Ft("output"), st({
 				code: "sample-interpolation-prepare-failed",
 				reason: "audio-context",
 				message: "Audio is unavailable. Use Play to retry Sample interpolation."
@@ -7605,32 +7722,32 @@ function Io(t) {
 		e.trying = !0;
 		let o = e.controller.signal;
 		U.prepareScore(e.requests, (e) => {
-			let t = Z(e);
+			let t = X(e);
 			return t && i(t) ? t : void 0;
 		}, o, (t, n) => {
 			e.ready = t, e.total = n, e.waitReason = void 0;
 		}, {
-			nativeBytes: K.retainedRequiredBytes,
-			relieve: K.relievePressure
+			nativeBytes: G.retainedRequiredBytes,
+			relieve: G.relievePressure
 		}, e.memo).then((t) => {
 			if (W !== e || o.aborted) {
 				t.ok && t.release();
 				return;
 			}
-			e.trying = !1, t.ok ? e.result = t : "reorder" in t && t.reorder ? (e.retryAt = 0, e.waitPressure = void 0, e.ready = 0) : "transient" in t.diagnostic && t.diagnostic.transient ? (e.retryAt = Ze() + e.retryDelay, e.retryDelay = Math.min(2e3, 2 * e.retryDelay), e.waitPressure = a, e.retryProbeAt = Ze() + 4e3, e.ready = 0, e.waitReason = "Waiting for other Sample buffers to release memory.") : (ot(t.diagnostic, "score"), Pt("bounds"), de = null), Q();
+			e.trying = !1, t.ok ? e.result = t : "reorder" in t && t.reorder ? (e.retryAt = 0, e.waitPressure = void 0, e.ready = 0) : "transient" in t.diagnostic && t.diagnostic.transient ? (e.retryAt = Ze() + e.retryDelay, e.retryDelay = Math.min(2e3, 2 * e.retryDelay), e.waitPressure = a, e.retryProbeAt = Ze() + 4e3, e.ready = 0, e.waitReason = "Waiting for other Sample buffers to release memory.") : (st(t.diagnostic, "score"), Ft("bounds"), de = null), Z();
 		});
 	}
-	function Qt() {
+	function $t() {
 		if (L?.readinessDeadline == null || !r || !n) return;
-		let { frame: e, fps: t, speed: s } = r, c = n, l = L.countIn ? 240 / c.bpm : 0, u = p?.state === "running" ? Sn(D, {
+		let { frame: e, fps: t, speed: s } = r, c = n, l = L.countIn ? 240 / c.bpm : 0, u = p?.state === "running" ? Cn(D, {
 			...r,
 			playing: !0,
 			audio: p,
-			leadSeconds: Math.max(vn("play", !0, !0), kt(r, J()) ? wo : 0) + l
-		}, "play") : null, d = u && Dt(u), f = u?.anchor, m = f ? Cn(f, e / t + To / 1e3 * s) : 0, h = d && d.end < m ? Zn(d) : null;
+			leadSeconds: Math.max(yn("play", !0, !0), At(r, q()) ? Lo : 0) + l
+		}, "play") : null, d = u && Ot(u), f = u?.anchor, m = f ? wn(f, e / t + Ro / 1e3 * s) : 0, h = d && d.end < m ? Qn(d) : null;
 		if (a && d && f) {
-			let e = f.sample + Math.ceil(Eo * f.sampleRate);
-			qn([d, d.end < e ? Zn(d) : null], f.sample, e);
+			let e = f.sample + Math.ceil(zo * f.sampleRate);
+			Jn([d, d.end < e ? Qn(d) : null], f.sample, e);
 		}
 		let g = (e, { score: n, clip: r }) => {
 			if (!e) return !1;
@@ -7639,77 +7756,77 @@ function Io(t) {
 				fps: t,
 				bpm: c.bpm,
 				sampleRate: i.sampleRate
-			}, i.sample, Math.min(e.end, m), (e) => Cn(i, e));
-		}, _ = u && (!Ce || !c.effectLayers?.length || Ce.prepare() && T !== "loading" && T !== "idle") && (!a || !K.hasPendingNeededZones()) && !c.placements.some((e) => {
-			if (!pn(e, c.durationFrames) || !g(d, e) && !g(h, e)) return !1;
-			let t = e.clip.instrumentId, n = Z(t);
-			if (n && i(n)) return !Xe(t) && K.isPending(t);
+			}, i.sample, Math.min(e.end, m), (e) => wn(i, e));
+		}, _ = u && (!Ce || !c.effectLayers?.length || Ce.prepare() && T !== "loading" && T !== "idle") && (!a || !G.hasPendingNeededZones()) && !c.placements.some((e) => {
+			if (!mn(e, c.durationFrames) || !g(d, e) && !g(h, e)) return !1;
+			let t = e.clip.instrumentId, n = X(t);
+			if (n && i(n)) return !Xe(t) && G.isPending(t);
 			if (o(n)) return !1;
-			let r = q.getPatch(t, J());
-			return r ? (T === "idle" || T === "loading") && r.nodes.some(re) ? !0 : [d, h].some((t) => t && On(t, e, t.clock.anchor.sample, m) < m) : q.getCurrentPatch(t).state === "pending";
+			let r = K.getPatch(t, q());
+			return r ? (T === "idle" || T === "loading") && r.nodes.some(re) ? !0 : [d, h].some((t) => t && kn(t, e, t.clock.anchor.sample, m) < m) : K.getCurrentPatch(t).state === "pending";
 		});
 		if (!(!_ && (p?.state === "running" || N) && performance.now() < L.readinessDeadline)) {
 			if (L.countIn) {
 				if (!u?.anchor || !d) {
-					Pt("audio-clock-stalled");
+					Ft("audio-clock-stalled");
 					return;
 				}
-				L.clickSamples = aa(u.anchor.sample, u.anchor.sampleRate, c.bpm);
-				for (let [e, t] of L.clickSamples.entries()) Mt(t, e === 0);
-				L.clockDeadline = performance.now() + l * 1e3 + Oo;
+				L.clickSamples = ca(u.anchor.sample, u.anchor.sampleRate, c.bpm);
+				for (let [e, t] of L.clickSamples.entries()) Nt(t, e === 0);
+				L.clockDeadline = performance.now() + l * 1e3 + Vo;
 			}
-			L.readinessDeadline = null, a && !L.countIn && (L.clockDeadline = performance.now() + Oo), r = {
+			L.readinessDeadline = null, a && !L.countIn && (L.clockDeadline = performance.now() + Vo), r = {
 				...r,
 				playing: !0
-			}, u && (_ || L.countIn) ? Ot(u) : At("play");
+			}, u && (_ || L.countIn) ? kt(u) : jt("play");
 		}
 	}
-	function Z(e) {
+	function X(e) {
 		return n?.availableInstruments?.get(e) ?? n?.instruments.find((t) => t.id === e);
 	}
-	function $t(e = !1) {
+	function en(e = !1) {
 		if (!n) return;
 		U?.update(p, n.sampleSources), U?.warm(), he = !1;
 		let { placements: t, durationFrames: r, generation: a, selectedInstrumentIds: o } = n, s = /* @__PURE__ */ new Map();
 		for (let e of t) {
-			let t = e.clip.instrumentId, n = Z(t);
-			n && !Xe(t) && (i(n) || pn(e, r)) && s.set(t, n);
+			let t = e.clip.instrumentId, n = X(t);
+			n && !Xe(t) && (i(n) || mn(e, r)) && s.set(t, n);
 		}
-		let l = rt.getInstrumentIds();
+		let l = it.getInstrumentIds();
 		for (let e of o ?? []) l.add(e);
 		if (p?.state === "running") for (let e of Fe) l.add(e);
 		pe && l.add(pe), me && l.add(me);
 		for (let e of c.values()) l.add(e);
 		for (let e of l) {
-			let t = Z(e);
+			let t = X(e);
 			t && (!Xe(e) || o?.includes(e)) && s.set(e, t);
 		}
-		q.setSources([...s.values()], a, e), K.sync([...s.values()], n.sampleSources, p);
-		let u = Ge ? Ke.length ? Ke.map((e) => K.zone(Ge, e, !1)?.lease) : [K.get(Ge)] : [];
-		tt || H.reconcile(u, "scope-changed"), rt.stopStaleSamples(({ instrumentId: e }, t) => {
-			let n = Z(e), r = t.zoneId ? K.zone(e, t.zoneId, !1)?.lease : K.get(e);
+		K.setSources([...s.values()], a, e), G.sync([...s.values()], n.sampleSources, p);
+		let u = Ge ? Ke.length ? Ke.map((e) => G.zone(Ge, e, !1)?.lease) : [G.get(Ge)] : [];
+		nt || H.reconcile(u, "scope-changed"), it.stopStaleSamples(({ instrumentId: e }, t) => {
+			let n = X(e), r = t.zoneId ? G.zone(e, t.zoneId, !1)?.lease : G.get(e);
 			return n?.sample === t.settings && (Xe(e) ? U?.isCurrentLease(t.lease) === !0 : r === t.lease);
 		});
 		for (let [e, { instrumentId: t, sample: n, fading: r }] of V) {
 			if (!n || r) continue;
-			let i = n.zoneId ? K.zone(t, n.zoneId, !1)?.lease : K.get(t);
-			if (!(Z(t)?.sample === n.settings && (Xe(t) ? U?.isCurrentLease(n.lease) : i === n.lease))) {
-				if (!e.layerMember) ut(e);
-				else for (let t of V.keys()) t.identity === e.identity && ut(t);
+			let i = n.zoneId ? G.zone(t, n.zoneId, !1)?.lease : G.get(t);
+			if (!(X(t)?.sample === n.settings && (Xe(t) ? U?.isCurrentLease(n.lease) : i === n.lease))) {
+				if (!e.layerMember) dt(e);
+				else for (let t of V.keys()) t.identity === e.identity && dt(t);
 			}
 		}
 	}
-	function en(e, t = "editor") {
-		return M || !n || e !== null && !Z(e) ? !1 : (t === "mcp" ? me = e : pe = e, $t(), !0);
+	function tn(e, t = "editor") {
+		return M || !n || e !== null && !X(e) ? !1 : (t === "mcp" ? me = e : pe = e, en(), !0);
 	}
-	function tn(e) {
-		return (t.isTrustedGesture ?? Fo)(e) ? M ? {
+	function nn(e) {
+		return (t.isTrustedGesture ?? Jo)(e) ? M ? {
 			ok: !1,
 			reason: "disposed"
 		} : fe ? {
 			ok: !1,
 			reason: "exporting"
-		} : (Vt(), Ie = !1, Y(), p ? {
+		} : (Ht(), Ie = !1, J(), p ? {
 			ok: !0,
 			state: p.state === "running" ? "running" : "requested"
 		} : {
@@ -7720,83 +7837,83 @@ function Io(t) {
 			reason: "untrusted-gesture"
 		};
 	}
-	function nn(e, t) {
-		let n = Z(e);
+	function rn(e, t) {
+		let n = X(e);
 		if (!n || !i(n)) return {
 			ok: !1,
 			reason: "unavailable"
 		};
-		let r = tn(t);
-		return r.ok ? (en(e), m(n) && (s = e), Q(), r) : r;
-	}
-	function rn(e) {
-		let t = c.get(e);
-		t && (c.delete(e), an(t) && ($t(), Q()));
+		let r = nn(t);
+		return r.ok ? (tn(e), m(n) && (s = e), Z(), r) : r;
 	}
 	function an(e) {
-		return Fe.has(e) || [...c.values()].includes(e) ? !1 : (l.delete(e), K.cancelLivePreparation(e), !0);
+		let t = c.get(e);
+		t && (c.delete(e), on(t) && (en(), Z()));
 	}
-	function on(e, t, n) {
-		let r = Z(e);
+	function on(e) {
+		return Fe.has(e) || [...c.values()].includes(e) ? !1 : (l.delete(e), G.cancelLivePreparation(e), !0);
+	}
+	function sn(e, t, n) {
+		let r = X(e);
 		if (!r || !i(r)) return {
 			ok: !1,
 			reason: "unavailable"
 		};
-		let a = tn(t);
-		return a.ok ? (c.get(n) !== e && rn(n), c.set(n, e), !Xe(e) && m(r) && l.add(e), $t(), Q(), a) : a;
+		let a = nn(t);
+		return a.ok ? (c.get(n) !== e && an(n), c.set(n, e), !Xe(e) && m(r) && l.add(e), en(), Z(), a) : a;
 	}
-	function sn({ instrumentId: e, gesture: r, note: a, velocity: o }) {
-		if (!(t.isTrustedGesture ?? Fo)(r)) return bt("untrusted-gesture", "Use the Sample audition button to play audio.");
-		if (M || !n) return bt("unavailable", "Sample audition is unavailable.");
-		if (fe) return bt("exporting", "Sample audition is unavailable during export.");
-		let s = Z(e);
-		if (!s || !i(s)) return bt("instrument-missing", "The Sample Instrument is unavailable.");
-		if (!n.selectedInstrumentIds?.includes(e)) return bt("scope-changed", "The selected Sample Instrument changed.");
-		if ((a !== void 0 || o !== void 0) && (a === void 0 || !Number.isInteger(a) || a < 0 || a > 127 || o === void 0 || !Number.isInteger(o) || o < 1 || o > 127)) return bt("invalid-settings", "Choose a MIDI note (0–127) and velocity (1–127).");
+	function cn({ instrumentId: e, gesture: r, note: a, velocity: o }) {
+		if (!(t.isTrustedGesture ?? Jo)(r)) return xt("untrusted-gesture", "Use the Sample audition button to play audio.");
+		if (M || !n) return xt("unavailable", "Sample audition is unavailable.");
+		if (fe) return xt("exporting", "Sample audition is unavailable during export.");
+		let s = X(e);
+		if (!s || !i(s)) return xt("instrument-missing", "The Sample Instrument is unavailable.");
+		if (!n.selectedInstrumentIds?.includes(e)) return xt("scope-changed", "The selected Sample Instrument changed.");
+		if ((a !== void 0 || o !== void 0) && (a === void 0 || !Number.isInteger(a) || a < 0 || a > 127 || o === void 0 || !Number.isInteger(o) || o < 1 || o > 127)) return xt("invalid-settings", "Choose a MIDI note (0–127) and velocity (1–127).");
 		if (Xe(e) && a !== void 0 && o !== void 0) {
 			let t = m(s) ? Be.select(Ve, e, s.sample, a, o) : void 0;
-			if (t && !t.zones.length) return ct(s, a, o, "audition"), Y(), bt("zone-unassigned", "No Zone is assigned to this note and velocity.");
-			let n = st(s, t?.zones ?? [void 0], a, "audition");
-			if (n.state !== "ready") return Y(), bt("not-ready", n.state === "pending" ? "Preparing Sample interpolation. Play the note again when ready." : "Sample interpolation is unavailable for this note.");
-			if (p?.state !== "running" || !g) return bt("not-ready", "Prepare the Sample audio before auditioning.");
+			if (t && !t.zones.length) return lt(s, a, o, "audition"), J(), xt("zone-unassigned", "No Zone is assigned to this note and velocity.");
+			let n = ct(s, t?.zones ?? [void 0], a, "audition");
+			if (n.state !== "ready") return J(), xt("not-ready", n.state === "pending" ? "Preparing Sample interpolation. Play the note again when ready." : "Sample interpolation is unavailable for this note.");
+			if (p?.state !== "running" || !g) return xt("not-ready", "Prepare the Sample audio before auditioning.");
 			let r = H.playMany(p, g, s.id, n.members, a, o);
-			return r.ok && (tt = !0, Ge = e, Ke = t?.zones.map((e) => e.id) ?? [], t?.commit?.()), r;
+			return r.ok && (nt = !0, Ge = e, Ke = t?.zones.map((e) => e.id) ?? [], t?.commit?.()), r;
 		}
 		if (m(s)) {
-			if (a === void 0 || o === void 0) return bt("invalid-settings", "Choose an audition note and velocity.");
+			if (a === void 0 || o === void 0) return xt("invalid-settings", "Choose an audition note and velocity.");
 			let t = Be.select(Ve, e, s.sample, a, o);
-			if (!t.zones.length) return bt("zone-unassigned", "No Zone is assigned to this note and velocity.");
+			if (!t.zones.length) return xt("zone-unassigned", "No Zone is assigned to this note and velocity.");
 			let n = [];
 			for (let r of t.zones) {
-				let i = K.zone(e, r.id);
+				let i = G.zone(e, r.id);
 				if (p?.state !== "running" || !g || !i?.lease || !i.sample) {
-					let e = t.zones.length === 1 ? "Use Prepare before auditioning this Zone." : `${Tt(s, r)} is not prepared. Use Prepare before auditioning.`;
-					return bt("not-ready", i?.issue?.message ?? e);
+					let e = t.zones.length === 1 ? "Use Prepare before auditioning this Zone." : `${Et(s, r)} is not prepared. Use Prepare before auditioning.`;
+					return xt("not-ready", i?.issue?.message ?? e);
 				}
 				n.push({
 					prepared: i.sample,
 					lease: i.lease
 				});
 			}
-			if (!g || p?.state !== "running") return bt("not-ready", "Prepare the Sample audio before auditioning.");
+			if (!g || p?.state !== "running") return xt("not-ready", "Prepare the Sample audio before auditioning.");
 			let r = H.playMany(p, g, s.id, n, a, o);
-			return r.ok && (tt = !1, Ge = e, Ke = t.zones.map((e) => e.id), t.commit?.()), r;
+			return r.ok && (nt = !1, Ge = e, Ke = t.zones.map((e) => e.id), t.commit?.()), r;
 		}
-		let c = K.get(e);
-		if (p?.state !== "running" || !g || !c) return bt("not-ready", K.reason(e) ?? "Prepare the Sample audio before auditioning.");
+		let c = G.get(e);
+		if (p?.state !== "running" || !g || !c) return xt("not-ready", G.reason(e) ?? "Prepare the Sample audio before auditioning.");
 		let l = a !== void 0 && o !== void 0 ? H.play(p, g, s.id, {
 			settings: s.sample,
 			info: c.info,
 			buffer: c.buffer
 		}, c, a, o) : H.start(p, g, s, c);
-		return l.ok && (tt = !1, Ge = e, Ke = []), l;
+		return l.ok && (nt = !1, Ge = e, Ke = []), l;
 	}
-	function cn(e) {
+	function ln(e) {
 		return n?.placements.find((t) => t.clip.id === e)?.clip;
 	}
-	function ln(a, o, s) {
+	function un(a, o, s) {
 		let { instrumentId: c, clipId: l, pitch: u, velocity: d } = a;
-		if (o !== "prepared" && !(t.isTrustedGesture ?? Fo)(o.gesture)) return {
+		if (o !== "prepared" && !(t.isTrustedGesture ?? Jo)(o.gesture)) return {
 			ok: !1,
 			reason: "untrusted-gesture"
 		};
@@ -7808,12 +7925,12 @@ function Io(t) {
 			ok: !1,
 			reason: "exporting"
 		};
-		let f = Z(c);
+		let f = X(c);
 		if (!f) return {
 			ok: !1,
 			reason: "instrument-missing"
 		};
-		let h = l === void 0 ? void 0 : cn(l);
+		let h = l === void 0 ? void 0 : ln(l);
 		if (l !== void 0 && h?.instrumentId !== c) return {
 			ok: !1,
 			reason: "scope-changed"
@@ -7824,27 +7941,27 @@ function Io(t) {
 		};
 		if (i(f)) {
 			let t = m(f), r = t && Be.select(s ?? We(He, l), c, f.sample, u, d);
-			if (r && !r.zones.length) return Xe(c) ? ct(f, u, d, "keyboard", l) : X("sample-zone-unassigned", `No Sample Zone covers MIDI note ${u} at velocity ${d}.`, void 0, 1, c), Y(), {
+			if (r && !r.zones.length) return Xe(c) ? lt(f, u, d, "keyboard", l) : Y("sample-zone-unassigned", `No Sample Zone covers MIDI note ${u} at velocity ${d}.`, void 0, 1, c), J(), {
 				ok: !1,
 				reason: "zone-unassigned"
 			};
 			let i = [];
 			if (Xe(c)) {
-				let e = st(f, r ? r.zones : [void 0], u, "keyboard", l);
-				if (e.state !== "ready") return Y(), {
+				let e = ct(f, r ? r.zones : [void 0], u, "keyboard", l);
+				if (e.state !== "ready") return J(), {
 					ok: !1,
 					reason: "not-ready"
 				};
 				i.push(...e.members);
 			} else for (let n of r ? r.zones : [void 0]) {
-				let r = n ? K.zone(c, n.id) : void 0, a = n ? r?.lease : K.get(c), o = !t && a ? {
+				let r = n ? G.zone(c, n.id) : void 0, a = n ? r?.lease : G.get(c), o = !t && a ? {
 					settings: f.sample,
 					info: a.info,
 					buffer: a.buffer
 				} : r?.sample;
 				if (!a || !o || p?.state !== "running") {
 					let t = n ? `Sample Zone ${e(n.id)}` : "Sample";
-					return X("sample-playback-unavailable", r?.issue?.message ?? `${t} is not prepared. Use Prepare before playing.`, void 0, 1, c), Y(), {
+					return Y("sample-playback-unavailable", r?.issue?.message ?? `${t} is not prepared. Use Prepare before playing.`, void 0, 1, c), J(), {
 						ok: !1,
 						reason: "not-ready"
 					};
@@ -7858,29 +7975,29 @@ function Io(t) {
 			}
 			let h = n?.placements.find((e) => e.clip.id === l), g = `Instrument ${e(f.name)}`, _ = (e) => {
 				let n = r && r.zones.find((t) => t.id === e);
-				return n && t ? Tt(f, n) : g;
-			}, v = rt.noteOnSample({
+				return n && t ? Et(f, n) : g;
+			}, v = it.noteOnSample({
 				...a,
 				reportSchedule: o === "prepared"
 			}, i, {
 				unavailable(e, t) {
-					let n = e instanceof at ? e.detail : e instanceof Error ? e.message : "Invalid Sample voice.";
-					X("sample-playback-unavailable", `${_(t.zoneId)}, MIDI note ${u}: ${n}`, void 0, 1, c), Y();
+					let n = e instanceof ot ? e.detail : e instanceof Error ? e.message : "Invalid Sample voice.";
+					Y("sample-playback-unavailable", `${_(t.zoneId)}, MIDI note ${u}: ${n}`, void 0, 1, c), J();
 				},
 				holdLimit(t) {
-					X("sample-hold-limit", `${i.length === 1 ? _(i[0].zoneId) : `${g}, Zones ${i.map((t) => e(t.zoneId)).join(", ")}`}, MIDI note ${u}: released after ${t} seconds without Note Off.`, void 0, 1, c);
+					Y("sample-hold-limit", `${i.length === 1 ? _(i[0].zoneId) : `${g}, Zones ${i.map((t) => e(t.zoneId)).join(", ")}`}, MIDI note ${u}: released after ${t} seconds without Note Off.`, void 0, 1, c);
 				}
-			}, h ? () => yn(h.clip.id, h.route) : void 0);
-			return v.ok && (r && r.commit?.(), Q()), v;
+			}, h ? () => bn(h.clip.id, h.route) : void 0);
+			return v.ok && (r && r.commit?.(), Z()), v;
 		}
 		if (o !== "prepared") {
-			let e = tn(o.gesture);
+			let e = nn(o.gesture);
 			if (!e.ok) return e;
 		} else if (p?.state !== "running") return {
 			ok: !1,
 			reason: "not-ready"
 		};
-		let g = rt.noteOn({
+		let g = it.noteOn({
 			instrumentId: c,
 			clipId: l,
 			pitch: u,
@@ -7889,20 +8006,20 @@ function Io(t) {
 			automation: h?.automation,
 			automationFrame: h ? (r?.frame ?? h.inFrame) - h.inFrame : void 0
 		});
-		return g.ok && ($t(), Q()), g;
+		return g.ok && (en(), Z()), g;
 	}
-	function fn(e) {
-		M || e === fe || (fe = e, An(), q.setCompilationPaused(e), Ce?.setPaused(e), e && (Qn(), H.stopAll("scope-changed"), Pn(), r && (L || oe || W || G || n?.effectLayers?.length) && Ft({
+	function pn(e) {
+		M || e === fe || (fe = e, jn(), K.setCompilationPaused(e), Ce?.setPaused(e), e && ($n(), H.stopAll("scope-changed"), Fn(), r && (L || oe || W || et || n?.effectLayers?.length) && It({
 			...r,
 			playing: !1
-		}, "export"), rt.stopAll("exporting"), U?.reset(), $t()));
+		}, "export"), it.stopAll("exporting"), U?.reset(), en()));
 	}
-	function mn(e, t) {
+	function hn(e, t) {
 		if (M) return;
-		ke?.advance(J());
+		ke?.advance(q());
 		let o = n, h = o?.generation !== e.generation, g = h || o?.id !== e.id;
 		if (Ge) {
-			let t = Z(Ge)?.sample, n = e.availableInstruments?.get(Ge) ?? e.instruments.find((e) => e.id === Ge);
+			let t = X(Ge)?.sample, n = e.availableInstruments?.get(Ge) ?? e.instruments.find((e) => e.id === Ge);
 			(g || !e.selectedInstrumentIds?.includes(Ge) || n?.sample !== t) && (H.stopAll("scope-changed", h), Ge = void 0, Ke = []);
 		}
 		let v = o?.placements.length !== e.placements.length || e.placements.some((e, t) => {
@@ -7910,71 +8027,71 @@ function Io(t) {
 			return e.clip !== n?.clip || e.score !== n.score || e.gain > 0 != n.gain > 0;
 		}), y = !1;
 		if (U) {
-			let n = U.update(p, e.sampleSources), r = o && (o.availableInstruments !== e.availableInstruments || o.instruments !== e.instruments) && [...qe.enabledInstrumentIds].some((t) => (o.availableInstruments?.get(t) ?? o.instruments.find((e) => e.id === t))?.sample !== (e.availableInstruments?.get(t) ?? e.instruments.find((e) => e.id === t))?.sample), i = o?.fps !== e.fps || o?.bpm !== e.bpm || o?.durationFrames !== e.durationFrames || !hn(o?.cues, e.cues);
+			let n = U.update(p, e.sampleSources), r = o && (o.availableInstruments !== e.availableInstruments || o.instruments !== e.instruments) && [...qe.enabledInstrumentIds].some((t) => (o.availableInstruments?.get(t) ?? o.instruments.find((e) => e.id === t))?.sample !== (e.availableInstruments?.get(t) ?? e.instruments.find((e) => e.id === t))?.sample), i = o?.fps !== e.fps || o?.bpm !== e.bpm || o?.durationFrames !== e.durationFrames || !gn(o?.cues, e.cues);
 			if (g || v || r || n || i || W && o?.sampleSources !== e.sampleSources) {
-				(W || L?.bandlimited) && Pt(g ? h ? "document" : "composition" : "bounds");
+				(W || L?.bandlimited) && Ft(g ? h ? "document" : "composition" : "bounds");
 				let e = h || r || n;
-				(g || e || !t.playing) && (G?.(), G = void 0), Qe++, $e.clear(), y = !g && t.playing, e ? (U.reset(), tt && H.stopAll("scope-changed", h)) : U.resetScore(g), h && Je && o && (U.dispose(), Je.invalidate());
+				(g || e || !t.playing) && (et?.(), et = void 0), Qe++, $e.clear(), y = !g && t.playing, e ? (U.reset(), nt && H.stopAll("scope-changed", h)) : U.resetScore(g), h && Je && o && (U.dispose(), Je.invalidate());
 			}
 		}
-		if (g || v ? Pn(!0) : e.placements.some((e, t) => e.gain !== o?.placements[t].gain) && Pn(), g && o && In([]), (e.placements.length || Ce && e.effectLayers?.length) && (Ie = !1), (!L || g) && (r = t), g) {
-			ve.clear(), rt.stopAll("scope-changed"), Be.reset(), He.clear(), Ue.clear(), pe = null, s = null;
-			for (let e of c.values()) K.cancelLivePreparation(e);
-			c.clear(), l.clear(), f = void 0, me = null, _e.clear(), P = 0, Pt(h ? "document" : "composition"), h || q.advance(null);
+		if (g || v ? Fn(!0) : e.placements.some((e, t) => e.gain !== o?.placements[t].gain) && Fn(), g && o && Ln([]), (e.placements.length || Ce && e.effectLayers?.length) && (Ie = !1), (!L || g) && (r = t), g) {
+			ve.clear(), it.stopAll("scope-changed"), Be.reset(), He.clear(), Ue.clear(), pe = null, s = null;
+			for (let e of c.values()) G.cancelLivePreparation(e);
+			c.clear(), l.clear(), f = void 0, me = null, _e.clear(), P = 0, Ft(h ? "document" : "composition"), h || K.advance(null);
 		}
 		let b = /* @__PURE__ */ new Map();
 		for (let { clip: t } of e.placements) {
-			let e = Z(t.instrumentId);
-			e && i(e) && b.set(e.id, K.key(e.id));
+			let e = X(t.instrumentId);
+			e && i(e) && b.set(e.id, G.key(e.id));
 		}
 		if (h) {
-			for (let e of z.keys()) "sample" in e && ut(e);
-			K.clear();
+			for (let e of z.keys()) "sample" in e && dt(e);
+			G.clear();
 		}
-		if (n = e, Ce?.update(e), y && Gt(e, t), e.sampleSeekMode === "resume-loop") for (let { score: t } of e.placements) d(t);
+		if (n = e, Ce?.update(e), y && Kt(e, t), e.sampleSeekMode === "resume-loop") for (let { score: t } of e.placements) d(t);
 		a = e.placements.some(({ clip: e }) => {
-			let t = Z(e.instrumentId);
+			let t = X(e.instrumentId);
 			return t && !Xe(e.instrumentId) && i(t) && m(t);
 		});
 		let x = a && e.placements.some(({ clip: e }) => {
-			let t = Z(e.instrumentId);
+			let t = X(e.instrumentId);
 			return t && i(t) && m(t) && t.sample !== (o?.availableInstruments?.get(t.id) ?? o?.instruments.find((e) => e.id === t.id))?.sample;
 		});
 		if (a && (g || v || x || o?.bpm !== e.bpm || o?.fps !== e.fps || o?.durationFrames !== e.durationFrames)) {
 			u = /* @__PURE__ */ new Map();
 			for (let t of e.placements) {
-				if (!pn(t, e.durationFrames)) continue;
-				let n = Z(t.clip.instrumentId);
+				if (!mn(t, e.durationFrames)) continue;
+				let n = X(t.clip.instrumentId);
 				if (!n || Xe(t.clip.instrumentId) || !i(n) || !m(n)) continue;
 				let { score: r, clip: a } = t, o = Math.min(a.outFrame, e.durationFrames) - a.inFrame, s = a.scoreOffsetTicks + o / e.fps * e.bpm * r.ticksPerBeat / 60, c = u.get(n) ?? /* @__PURE__ */ new Set();
 				for (let e of r.notes) if (!(e.start < a.scoreOffsetTicks || e.start >= s)) {
-					for (let t of un(n.sample, r, e.id)) c.add(t);
+					for (let t of dn(n.sample, r, e.id)) c.add(t);
 					if (c.size === n.sample.zones.length) break;
 				}
 				u.set(n, c);
 			}
-		} else a || (u.size && K.prepareZones(/* @__PURE__ */ new Map()), u.clear());
-		Ne = new Map(e.placements.map((e) => [e.clip.id, e.route])), g && ze.reset(), An(), rt.stopMissing((e, t) => t === void 0 ? Z(e) !== void 0 : cn(t)?.instrumentId === e), $t(g);
+		} else a || (u.size && G.prepareZones(/* @__PURE__ */ new Map()), u.clear());
+		Ne = new Map(e.placements.map((e) => [e.clip.id, e.route])), g && ze.reset(), jn(), it.stopMissing((e, t) => t === void 0 ? X(e) !== void 0 : ln(t)?.instrumentId === e), en(g);
 		let S = !g && e.placements.some(({ clip: t }) => {
-			let n = o?.availableInstruments?.get(t.instrumentId) ?? o?.instruments.find((e) => e.id === t.instrumentId), r = Z(t.instrumentId);
+			let n = o?.availableInstruments?.get(t.instrumentId) ?? o?.instruments.find((e) => e.id === t.instrumentId), r = X(t.instrumentId);
 			return !r || !i(r) ? !1 : m(r) ? !n || !i(n) || !m(n) || r.sample !== n.sample && JSON.stringify(r.sample) !== JSON.stringify(n.sample) || o?.sampleSources !== e.sampleSources && r.sample.zones.some((t) => {
-				let i = Xt(n, t, o?.sampleSources), a = Xt(r, t, e.sampleSources);
+				let i = Zt(n, t, o?.sampleSources), a = Zt(r, t, e.sampleSources);
 				return i.source?.key !== a.source?.key;
-			}) : r.sample !== n?.sample || b.get(r.id) !== K.key(r.id);
+			}) : r.sample !== n?.sample || b.get(r.id) !== G.key(r.id);
 		});
-		if (e.nestedUnsupported) [..._e.values()].some((e) => e.code === "unsupported-nested-instrument") || X("unsupported-nested-instrument", "Instrument Clips in nested compositions are silent.");
+		if (e.nestedUnsupported) [..._e.values()].some((e) => e.code === "unsupported-nested-instrument") || Y("unsupported-nested-instrument", "Instrument Clips in nested compositions are silent.");
 		else for (let [e, t] of _e) t.code === "unsupported-nested-instrument" && _e.delete(e);
-		t.playing && !p && (e.placements.length || Ce && e.effectLayers?.length) && (w = "awaiting-activation"), g || S || o?.fps !== e.fps || o?.bpm !== e.bpm || o?.durationFrames !== e.durationFrames || !hn(o?.cues, e.cues) || !!o?.placements.length != !!e.placements.length ? (L && (Pt("bounds"), r = t, $t()), q.advance(null), At(g ? "composition" : "bounds")) : o && Gn(o.placements, e.placements), g && (Me = null);
+		t.playing && !p && (e.placements.length || Ce && e.effectLayers?.length) && (w = "awaiting-activation"), g || S || o?.fps !== e.fps || o?.bpm !== e.bpm || o?.durationFrames !== e.durationFrames || !gn(o?.cues, e.cues) || !!o?.placements.length != !!e.placements.length ? (L && (Ft("bounds"), r = t, en()), K.advance(null), jt(g ? "composition" : "bounds")) : o && Kn(o.placements, e.placements), g && (Me = null);
 		for (let [e, t] of je) {
 			let n = Ne.get(e);
 			g || !n ? je.delete(e) : _(t.route, n) || (t.clip.update(n), t.route = n);
 		}
-		!e.placements.length && !e.effectLayers?.length && !p && (w = "idle"), Q();
+		!e.placements.length && !e.effectLayers?.length && !p && (w = "idle"), Z();
 	}
-	function yn(e, t) {
+	function bn(e, t) {
 		let n = je.get(e);
 		if (!n) {
-			Me ??= _a(p, g);
+			Me ??= ba(p, g);
 			let r = Ne.get(e) ?? t;
 			n = {
 				clip: Me.addClip(r),
@@ -7994,7 +8111,7 @@ function Io(t) {
 			}
 		};
 	}
-	function bn(e, t) {
+	function xn(e, t) {
 		let { clip: r, score: i } = t, a = e.placements.get(r.id);
 		if (a) return a;
 		let o = e.clock.anchor;
@@ -8003,14 +8120,14 @@ function Io(t) {
 				fps: o.fps,
 				bpm: n.bpm,
 				sampleRate: o.sampleRate
-			}, (e) => Cn(o, e));
+			}, (e) => wn(o, e));
 			return e.placements.set(r.id, t), t;
 		} catch {
-			return X("invalid-instrument-timing", "An Instrument Clip has invalid timing."), null;
+			return Y("invalid-instrument-timing", "An Instrument Clip has invalid timing."), null;
 		}
 	}
-	function xn(e, t, n) {
-		if (!hr(t.automation?.tracks)) return;
+	function Sn(e, t, n) {
+		if (!gr(t.automation?.tracks)) return;
 		let { frame: r, fps: i, sampleRate: a, speed: o } = e.clock.anchor, s = `${r}:${i}:${a}:${o}`, c = Re.get(t);
 		c || Re.set(t, c = /* @__PURE__ */ new Map());
 		let l = c.get(s);
@@ -8021,31 +8138,31 @@ function Io(t) {
 				sampleRate: a,
 				speed: o,
 				sample: 0
-			}, n = _r(t, (t) => Cn(e, t / i));
+			}, n = vr(t, (t) => wn(e, t / i));
 			c.size === 4 && c.delete(c.keys().next().value), c.set(s, l = {
 				tracks: n,
 				patches: /* @__PURE__ */ new WeakMap()
 			});
 		}
-		return l.patches.has(n) || l.patches.set(n, vr(n, l.tracks, () => void 0) ?? null), l.patches.get(n) ?? void 0;
+		return l.patches.has(n) || l.patches.set(n, yr(n, l.tracks, () => void 0) ?? null), l.patches.get(n) ?? void 0;
 	}
-	function En(e, t, n, r) {
-		let i = xn(e, t.clip, n), a = e.clock.anchor.sample;
+	function Dn(e, t, n, r) {
+		let i = Sn(e, t.clip, n), a = e.clock.anchor.sample;
 		if (!i) return null;
-		let o = kr(r.startSample, r.offSample, r.hardEndSample, Or(n, r.sampleRate));
-		return gr(i, r.startSample - a, o.endSample - a) ? {
+		let o = Ar(r.startSample, r.offSample, r.hardEndSample, kr(n, r.sampleRate));
+		return _r(i, r.startSample - a, o.endSample - a) ? {
 			tracks: i,
 			origin: a
 		} : null;
 	}
-	function On(e, t, n, r) {
+	function kn(e, t, n, r) {
 		let { clip: i, score: a } = t;
-		if (!hr(i.automation?.tracks)) return r;
-		let o = bn(e, t);
+		if (!gr(i.automation?.tracks)) return r;
+		let o = xn(e, t);
 		if (!o) return r;
 		let s = Math.min(e.end, o.endSample), c = e.clock.anchor.sampleRate, l = r;
-		for (let u of xa(o.notes, n, Math.min(s, r), !0)) {
-			let n = q.getPatch(i.instrumentId, u.startSample);
+		for (let u of wa(o.notes, n, Math.min(s, r), !0)) {
+			let n = K.getPatch(i.instrumentId, u.startSample);
 			if (!n) continue;
 			let r = {
 				identity: {
@@ -8063,19 +8180,19 @@ function Io(t) {
 				parameterValues: i.automation?.values
 			};
 			try {
-				let i = En(e, t, n, r);
+				let i = Dn(e, t, n, r);
 				i && !ze.plan(n, i.tracks, r, i.origin) && (l = Math.min(l, u.startSample));
 			} catch {}
 		}
 		return l;
 	}
-	function An() {
+	function jn() {
 		if (clearTimeout(ae), M || fe || !n || !r || r.playing || L || r.speed <= 0) return;
 		let e = p?.sampleRate ?? t.preferredSampleRate;
-		!e || !n.placements.some(({ clip: e }) => hr(e.automation?.tracks)) || (ae = setTimeout(() => {
-			$(() => {
+		!e || !n.placements.some(({ clip: e }) => gr(e.automation?.tracks)) || (ae = setTimeout(() => {
+			Q(() => {
 				if (M || fe || !n || !r || r.playing || L) return;
-				let { frame: t, fps: i, speed: a } = r, o = Dt({
+				let { frame: t, fps: i, speed: a } = r, o = Ot({
 					generation: D.generation + 1,
 					anchor: {
 						frame: t,
@@ -8087,28 +8204,28 @@ function Io(t) {
 				});
 				if (!o) return;
 				ze.warm();
-				let s = Math.ceil(So * e), c = o.end < s ? Zn(o) : null;
-				for (let e of [o, c]) if (e) for (let t of n.placements) pn(t, n.durationFrames) && On(e, t, e.cursor, s);
+				let s = Math.ceil(Fo * e), c = o.end < s ? Qn(o) : null;
+				for (let e of [o, c]) if (e) for (let t of n.placements) mn(t, n.durationFrames) && kn(e, t, e.cursor, s);
 			}, void 0);
 		}, 0));
 	}
-	function jn(e, r, a, s, c, l, u) {
-		if (!n || !pn(r, n.durationFrames)) return [];
+	function Mn(e, r, a, s, c, l, u) {
+		if (!n || !mn(r, n.durationFrames)) return [];
 		let { clip: d, score: f } = r, p = {
 			occurrence: e.clock.generation,
 			clipId: d.id,
 			scoreId: f.id
-		}, h = Z(d.instrumentId);
+		}, h = X(d.instrumentId);
 		if (h && i(h)) {
 			if (Xe(h.id)) {
 				let e = [], t = JSON.stringify(h.sample), n = h.sample.mode === "one-shot";
-				for (let r of xa(a, s, Math.min(c, l), !1)) {
-					let i = m(h) ? un(h.sample, f, r.noteId) : [void 0];
+				for (let r of wa(a, s, Math.min(c, l), !1)) {
+					let i = m(h) ? dn(h.sample, f, r.noteId) : [void 0];
 					if (!i.length) {
-						ct(h, r.pitch, r.velocity, "score", d.id);
+						lt(h, r.pitch, r.velocity, "score", d.id);
 						continue;
 					}
-					let a = st(h, i, r.pitch, "score", d.id);
+					let a = ct(h, i, r.pitch, "score", d.id);
 					if (a.state !== "ready") continue;
 					let o = {
 						...p,
@@ -8118,7 +8235,7 @@ function Io(t) {
 					};
 					try {
 						let i = a.members.map(({ prepared: e, lease: i }, s) => ({
-							...ft(e, o, r, l),
+							...pt(e, o, r, l),
 							hardEnd: l,
 							settingsDigest: t,
 							oneShot: n,
@@ -8130,18 +8247,18 @@ function Io(t) {
 						}));
 						e.push(...i);
 					} catch (e) {
-						X("sample-voice-plan", e instanceof Error ? e.message : "Invalid Sample voice.", o, 1, h.id);
+						Y("sample-voice-plan", e instanceof Error ? e.message : "Invalid Sample voice.", o, 1, h.id);
 					}
 				}
 				return e;
 			}
-			let e = K.get(h.id);
-			if (!e && !m(h)) return ba(a, s, c) && X("sample-playback-unavailable", K.reason(h.id) ?? "Sample audio unavailable.", {
+			let e = G.get(h.id);
+			if (!e && !m(h)) return Ca(a, s, c) && Y("sample-playback-unavailable", G.reason(h.id) ?? "Sample audio unavailable.", {
 				...p,
 				noteId: ""
 			}, 1, h.id), [];
 			let t = [], n = JSON.stringify(h.sample);
-			for (let r of xa(a, s, Math.min(c, l), !1)) {
+			for (let r of wa(a, s, Math.min(c, l), !1)) {
 				let i = {
 					...p,
 					noteId: r.noteId,
@@ -8150,7 +8267,7 @@ function Io(t) {
 				}, a = h.sample.mode === "one-shot";
 				if (!m(h)) {
 					try {
-						let o = ft({
+						let o = pt({
 							settings: h.sample,
 							info: e.info,
 							buffer: e.buffer
@@ -8162,24 +8279,24 @@ function Io(t) {
 							oneShot: a
 						});
 					} catch (e) {
-						X("sample-voice-plan", e instanceof Error ? e.message : "Invalid Sample voice.", i, 1, h.id);
+						Y("sample-voice-plan", e instanceof Error ? e.message : "Invalid Sample voice.", i, 1, h.id);
 					}
 					continue;
 				}
-				let o = un(h.sample, f, r.noteId);
+				let o = dn(h.sample, f, r.noteId);
 				if (!o.length) {
-					X("sample-zone-unassigned", `No Sample Zone covers MIDI note ${r.pitch} at velocity ${r.velocity}.`, i, 1, h.id);
+					Y("sample-zone-unassigned", `No Sample Zone covers MIDI note ${r.pitch} at velocity ${r.velocity}.`, i, 1, h.id);
 					continue;
 				}
 				let s = [];
 				for (let [e, t] of o.entries()) {
-					let c = Tt(h, t), d = K.zone(h.id, t.id);
+					let c = Et(h, t), d = G.zone(h.id, t.id);
 					if (!d?.sample || !d.lease) {
-						X("sample-playback-unavailable", d?.issue?.message ?? `${c} is preparing audio.`, i, 1, h.id), h.sample.zoneGroups?.length && !d?.issue && u?.(i);
+						Y("sample-playback-unavailable", d?.issue?.message ?? `${c} is preparing audio.`, i, 1, h.id), h.sample.zoneGroups?.length && !d?.issue && u?.(i);
 						break;
 					}
 					try {
-						let t = ft(d.sample, i, r, l), c = o.length > 1 ? {
+						let t = pt(d.sample, i, r, l), c = o.length > 1 ? {
 							index: e,
 							count: o.length
 						} : void 0;
@@ -8192,7 +8309,7 @@ function Io(t) {
 							layerMember: c
 						});
 					} catch (e) {
-						X("sample-voice-plan", `${c}: ${e instanceof Error ? e.message : "Invalid Sample voice."}`, i, 1, h.id);
+						Y("sample-voice-plan", `${c}: ${e instanceof Error ? e.message : "Invalid Sample voice."}`, i, 1, h.id);
 						break;
 					}
 				}
@@ -8201,22 +8318,22 @@ function Io(t) {
 			return t;
 		}
 		let g = o(h);
-		if (g) return ba(a, s, c) && X("sample-playback-unavailable", g, {
+		if (g) return Ca(a, s, c) && Y("sample-playback-unavailable", g, {
 			...p,
 			noteId: ""
 		}, 1, d.instrumentId), [];
 		if (d.automation?.tracks && !e.automation.has(d)) {
 			let t = e.clock.anchor;
 			try {
-				e.automation.set(d, _r(d, (e) => Cn(t, e / t.fps)));
+				e.automation.set(d, vr(d, (e) => wn(t, e / t.fps)));
 			} catch (e) {
-				return X("invalid-instrument-automation", e instanceof Error ? e.message : "Invalid Instrument automation timing.", {
+				return Y("invalid-instrument-automation", e instanceof Error ? e.message : "Invalid Instrument automation timing.", {
 					...p,
 					noteId: ""
 				}), [];
 			}
 		}
-		return Sa(a, {
+		return Ta(a, {
 			identity: p,
 			start: s,
 			end: c,
@@ -8224,46 +8341,46 @@ function Io(t) {
 			sampleRate: e.clock.anchor.sampleRate,
 			parameterValues: d.automation?.values,
 			automationTracks: e.automation.get(d),
-			onUnsupportedAutomation: (e) => X("unsupported-instrument-automation", e, {
+			onUnsupportedAutomation: (e) => Y("unsupported-instrument-automation", e, {
 				...p,
 				noteId: ""
 			}),
 			onPendingVoice: u,
 			resolveVoice(t, n) {
-				let i = En(e, r, t, n);
-				return i ? (vr(t, n.automationTracks, n.onUnsupportedAutomation), ze.plan(t, i.tracks, n, i.origin, !0)) : zr(t, n);
+				let i = Dn(e, r, t, n);
+				return i ? (yr(t, n.automationTracks, n.onUnsupportedAutomation), ze.plan(t, i.tracks, n, i.origin, !0)) : Br(t, n);
 			},
 			getPatch: (n) => {
-				let r = q.getPatch(d.instrumentId, n);
-				return !r || T !== "ready" && r.nodes.some(re) ? (P++, X(r ? t.loadWorklet ? T === "error" ? "instrument-worklet-unavailable" : "instrument-worklet-pending" : "instrument-worklet-unsupported" : "instrument-patch-pending", r ? t.loadWorklet ? T === "error" ? "This Instrument needs AudioWorklet processing, which could not be loaded." : "The Instrument AudioWorklet was not ready in time to play a note." : "This host supports standard Instrument nodes only." : "An Instrument patch was not ready in time to play a note.", {
+				let r = K.getPatch(d.instrumentId, n);
+				return !r || T !== "ready" && r.nodes.some(re) ? (P++, Y(r ? t.loadWorklet ? T === "error" ? "instrument-worklet-unavailable" : "instrument-worklet-pending" : "instrument-worklet-unsupported" : "instrument-patch-pending", r ? t.loadWorklet ? T === "error" ? "This Instrument needs AudioWorklet processing, which could not be loaded." : "The Instrument AudioWorklet was not ready in time to play a note." : "This host supports standard Instrument nodes only." : "An Instrument patch was not ready in time to play a note.", {
 					occurrence: e.clock.generation,
 					clipId: d.id,
 					scoreId: f.id,
 					noteId: ""
 				}), null) : r;
 			},
-			onInvalidNote: (e, t) => X("invalid-instrument-note", t instanceof Error ? t.message : "The Instrument note is invalid.", e)
+			onInvalidNote: (e, t) => Y("invalid-instrument-note", t instanceof Error ? t.message : "The Instrument note is invalid.", e)
 		});
 	}
-	function Mn(e, { id: t, instrumentId: r }, i, a, o = () => yn(t, i)) {
-		let s = q.getScheduledPatch(r, e.startSample);
+	function Nn(e, { id: t, instrumentId: r }, i, a, o = () => bn(t, i)) {
+		let s = K.getScheduledPatch(r, e.startSample);
 		if (!n || !s && !("sample" in e)) return !1;
-		if (e.startSample < J() + ko) return a ? (a("too-late"), !1) : (P++, X("late-note", "An Instrument note arrived too late to schedule.", e.identity), !1);
-		if (z.size - B.size >= jo && e.seekCarry === void 0 && Ne.has(t) && mt(), z.size - B.size >= jo) return a ? (a("over-limit"), !1) : (P++, X("reservation-budget", "An Instrument note was skipped because too many voices were reserved.", e.identity), !1);
+		if (e.startSample < q() + Ho) return a ? (a("too-late"), !1) : (P++, Y("late-note", "An Instrument note arrived too late to schedule.", e.identity), !1);
+		if (z.size - B.size >= Wo && e.seekCarry === void 0 && Ne.has(t) && ht(), z.size - B.size >= Wo) return a ? (a("over-limit"), !1) : (P++, Y("reservation-budget", "An Instrument note was skipped because too many voices were reserved.", e.identity), !1);
 		if (Ee(e)) {
-			let t = [...z.keys(), e], n = De(t).count, r = rt.yieldWorkletsToTimeline(n);
-			if (r > ee.scheduledNodes && (r > n || t.some((e) => e.worklets))) return a ? (a("over-limit"), !1) : (P++, X("worklet-reservation-invariant", "Instrument AudioWorklet reservation invariant violated: too many processors are still mounted.", e.identity), !1);
+			let t = [...z.keys(), e], n = De(t).count, r = it.yieldWorkletsToTimeline(n);
+			if (r > ee.scheduledNodes && (r > n || t.some((e) => e.worklets))) return a ? (a("over-limit"), !1) : (P++, Y("worklet-reservation-invariant", "Instrument AudioWorklet reservation invariant violated: too many processors are still mounted.", e.identity), !1);
 		}
 		let c, l;
 		try {
 			"sample" in e && (l = e.zoneLease?.retain()), c = o();
 			let i = "sample" in e ? {
-				...gt(p, c.node, e.buffer, e.sample, 0, 0, void 0, e.seekCarry === void 0 ? 0 : xe(p.sampleRate)),
+				..._t(p, c.node, e.buffer, e.sample, 0, 0, void 0, e.seekCarry === void 0 ? 0 : xe(p.sampleRate)),
 				extendAutomation() {},
 				hasPendingWorkletTerminals: () => !1
-			} : Br(p, e, c.node, (t) => {
-				ut(e), X(t, t.startsWith("raw-") ? "A raw Instrument voice stopped because processing failed." : Rr(t), e.identity), Y();
-			}, void 0, Math.max(e.startSample, J() + Math.ceil(Se * p.sampleRate))), a = c.release;
+			} : Vr(p, e, c.node, (t) => {
+				dt(e), Y(t, t.startsWith("raw-") ? "A raw Instrument voice stopped because processing failed." : zr(t), e.identity), J();
+			}, void 0, Math.max(e.startSample, q() + Math.ceil(Se * p.sampleRate))), a = c.release;
 			return z.set(e, {
 				plan: e,
 				graph: i,
@@ -8283,30 +8400,30 @@ function Io(t) {
 				},
 				compositionId: n.id,
 				documentGeneration: n.generation
-			}), !e.layerMember && !("seekCarry" in e) && rt.makeRoomForTimeline(), !0;
+			}), !e.layerMember && !("seekCarry" in e) && it.makeRoomForTimeline(), !0;
 		} catch {
-			return z.has(e) ? ut(e) : (l?.release(), c && dt(c.release, e.identity)), a ? a("unavailable") : X("instrument-graph-error", "An Instrument voice could not be created.", e.identity), !1;
+			return z.has(e) ? dt(e) : (l?.release(), c && ft(c.release, e.identity)), a ? a("unavailable") : Y("instrument-graph-error", "An Instrument voice could not be created.", e.identity), !1;
 		}
 	}
-	function Nn(e, t, n, r) {
-		let i = 0, a = !1, o = vt(p, () => yn(t.clip.id, t.route));
+	function Pn(e, t, n, r) {
+		let i = 0, a = !1, o = yt(p, () => bn(t.clip.id, t.route));
 		try {
 			for (let a of e) {
-				if (n && !n(a)) return r ? (r("over-limit"), !1) : (P++, X("edit-voice-budget", "An edited Sample layer could not fit with already scheduled voices.", a.identity), !1);
-				if (!Mn(a, t.clip, t.route, r, o.acquire)) return !1;
+				if (n && !n(a)) return r ? (r("over-limit"), !1) : (P++, Y("edit-voice-budget", "An edited Sample layer could not fit with already scheduled voices.", a.identity), !1);
+				if (!Nn(a, t.clip, t.route, r, o.acquire)) return !1;
 				i++;
 			}
 			o.connectAt(e[0].startSample), a = !0;
 		} catch (t) {
-			return r ? r("unavailable") : X("instrument-graph-error", t instanceof Error ? t.message : "A Sample layer could not be connected.", e[0].identity), !1;
+			return r ? r("unavailable") : Y("instrument-graph-error", t instanceof Error ? t.message : "A Sample layer could not be connected.", e[0].identity), !1;
 		} finally {
-			if (!a) for (let t = 0; t < i; t++) ut(e[t]);
+			if (!a) for (let t = 0; t < i; t++) dt(e[t]);
 		}
-		return r || rt.makeRoomForTimeline(), !0;
+		return r || it.makeRoomForTimeline(), !0;
 	}
-	function Pn(e = !1, t) {
+	function Fn(e = !1, t) {
 		if (!V.size) return;
-		let n = J(), r = [...z.values()].filter((e) => e.releaseSample <= n && e.endSample > n).length, i = /* @__PURE__ */ new Set();
+		let n = q(), r = [...z.values()].filter((e) => e.releaseSample <= n && e.endSample > n).length, i = /* @__PURE__ */ new Set();
 		for (let [a, o] of V) {
 			if (t && !t(o)) continue;
 			if (a.layerMember) {
@@ -8320,65 +8437,65 @@ function Io(t) {
 					}] : [];
 				}), t = e.filter(({ entry: e }) => e.releaseSample > n).length, o = r + t <= be.retiring && e.every(({ entry: e }) => e.plan.startSample <= n);
 				o && (r += t);
-				for (let { entry: t, owner: r } of e) o && (r.fading = !0), pt(t, n, o ? n + xe(p?.sampleRate ?? 0) : n);
+				for (let { entry: t, owner: r } of e) o && (r.fading = !0), mt(t, n, o ? n + xe(p?.sampleRate ?? 0) : n);
 				continue;
 			}
 			let s = z.get(a);
 			if (!s) continue;
 			if (e && Ee(a)) {
-				ut(a);
+				dt(a);
 				continue;
 			}
 			let c = a.startSample <= n && (s.releaseSample <= n || r < be.retiring), l = c ? n + xe(p?.sampleRate ?? 0) : n;
-			c && s.releaseSample > n && r++, c && (o.fading = !0), pt(s, n, l);
+			c && s.releaseSample > n && r++, c && (o.fading = !0), mt(s, n, l);
 		}
 	}
-	function In(e) {
+	function Ln(e) {
 		let t = new Set(e);
 		if (Fe.size === t.size && [...t].every((e) => Fe.has(e))) return;
 		let n = Fe;
-		Pn(!1, (e) => !t.has(e.instrumentId)), Fe = t;
-		for (let e of n) t.has(e) || (U?.cancelTrialRequests(void 0, e), an(e));
-		for (let e of t) n.has(e) || zn(e);
-		Rn(), $t(), Xn(), Y();
+		Fn(!1, (e) => !t.has(e.instrumentId)), Fe = t;
+		for (let e of n) t.has(e) || (U?.cancelTrialRequests(void 0, e), on(e));
+		for (let e of t) n.has(e) || Bn(e);
+		zn(), en(), Zn(), J();
 	}
-	function Rn() {
+	function zn() {
 		if (Fe.size || !Ie || !p || p.state === "running" && [...V.values()].some((e) => e.sample && e.fading)) return !1;
-		Ie = !1, Pt("composition"), ht();
-		for (let e of V.keys()) ut(e);
-		p.removeEventListener("statechange", zt), p.removeEventListener("sinkchange", Rt), Lt();
+		Ie = !1, Ft("composition"), gt();
+		for (let e of V.keys()) dt(e);
+		p.removeEventListener("statechange", Bt), p.removeEventListener("sinkchange", zt), Rt();
 		let e = p;
 		return H.stopAll("unavailable", !0), p = null, U?.update(null, n?.sampleSources), Me = null, w = "idle", T = "idle", clearTimeout(F), I = 0, e.close().catch(() => void 0), !0;
 	}
-	function zn(e) {
+	function Bn(e) {
 		if (Xe(e)) return;
-		let t = Z(e);
+		let t = X(e);
 		t && i(t) && m(t) && l.add(e);
 	}
-	function Bn(e) {
+	function Vn(e) {
 		if (!(M || fe)) {
-			for (let t of e) Fe.has(t) && (zn(t), K.retrySingle(t));
-			$t(), Xn(), Y();
+			for (let t of e) Fe.has(t) && (Bn(t), G.retrySingle(t));
+			en(), Zn(), J();
 		}
 	}
-	function Vn(e) {
+	function Hn(e) {
 		let t = O, a = t?.clock.anchor;
 		if (M || fe || p?.state !== "running" || !A || !n || !r?.playing || r.speed !== 1 || !t || !a || e.frame < a.frame || e.frame >= t.endFrame || !Fe.has(e.instrumentId)) return !1;
-		let o = Z(e.instrumentId), s = o && i(o), c = s && m(o), l = c && Be.select(We(Ue, e.placementId), e.instrumentId, o.sample, e.note.note, e.note.vel), u = (t, n, r = l ? l.zones[0]?.id : void 0) => (e.onReject?.(t, r, n), !1);
-		if (l && !l.zones.length) return Xe(e.instrumentId) && (ct(o, e.note.note, e.note.vel, "trial", e.placementId), Y()), u("unassigned");
+		let o = X(e.instrumentId), s = o && i(o), c = s && m(o), l = c && Be.select(We(Ue, e.placementId), e.instrumentId, o.sample, e.note.note, e.note.vel), u = (t, n, r = l ? l.zones[0]?.id : void 0) => (e.onReject?.(t, r, n), !1);
+		if (l && !l.zones.length) return Xe(e.instrumentId) && (lt(o, e.note.note, e.note.vel, "trial", e.placementId), J()), u("unassigned");
 		let d = [];
 		if (s && Xe(e.instrumentId)) {
-			let t = st(o, l ? l.zones : [void 0], e.note.note, "trial", e.placementId);
-			if (t.state !== "ready") return Y(), u(t.state === "pending" ? "preparing" : "sample-failed");
+			let t = ct(o, l ? l.zones : [void 0], e.note.note, "trial", e.placementId);
+			if (t.state !== "ready") return J(), u(t.state === "pending" ? "preparing" : "sample-failed");
 			d.push(...t.members);
 		} else if (s) for (let t of l ? l.zones : [void 0]) {
-			let n = t ? K.zone(e.instrumentId, t.id, !1) : void 0, r = t ? n?.lease : K.get(e.instrumentId), i = !c && r ? {
+			let n = t ? G.zone(e.instrumentId, t.id, !1) : void 0, r = t ? n?.lease : G.get(e.instrumentId), i = !c && r ? {
 				settings: o.sample,
 				info: r.info,
 				buffer: r.buffer
 			} : n?.sample;
 			if (!r || !i) {
-				let r = t ? n?.issue : K.issue(e.instrumentId);
+				let r = t ? n?.issue : G.issue(e.instrumentId);
 				return r ? u(r.code === "decode-budget" ? "over-limit" : "sample-failed", r.message, t?.id) : u("preparing", void 0, t?.id);
 			}
 			d.push({
@@ -8387,8 +8504,8 @@ function Io(t) {
 				zoneId: t?.id
 			});
 		}
-		let f = Math.min(t.end, Cn(a, e.outFrame / a.fps)), h = n, g, _, v = (n) => {
-			let r = yt(e.note, h.bpm, a.sampleRate, Cn(a, e.frame / a.fps), n, f);
+		let f = Math.min(t.end, wn(a, e.outFrame / a.fps)), h = n, g, _, v = (n) => {
+			let r = bt(e.note, h.bpm, a.sampleRate, wn(a, e.frame / a.fps), n, f);
 			if (!r || r.start >= t.end) return u("too-late");
 			g ??= {
 				occurrence: t.clock.generation,
@@ -8401,7 +8518,7 @@ function Io(t) {
 				let t = d.length, n = _ ?? JSON.stringify(o.sample);
 				for (let [a, { prepared: s, lease: c, zoneId: l }] of d.entries()) try {
 					i.push({
-						...ft(s, g, {
+						...pt(s, g, {
 							pitch: e.note.note,
 							velocity: e.note.vel,
 							startSample: r.start,
@@ -8417,12 +8534,12 @@ function Io(t) {
 						} : void 0
 					});
 				} catch (e) {
-					return u("sample-failed", e instanceof at ? e.detail : e instanceof Error ? e.message : void 0, l);
+					return u("sample-failed", e instanceof ot ? e.detail : e instanceof Error ? e.message : void 0, l);
 				}
 			} else {
-				let t = q.getPatch(e.instrumentId, r.start);
+				let t = K.getPatch(e.instrumentId, r.start);
 				if (!t || T !== "ready" && t.nodes.some(re)) return u("unavailable");
-				i.push(zr(t, {
+				i.push(Br(t, {
 					identity: g,
 					note: e.note.note,
 					velocity: e.note.vel,
@@ -8434,9 +8551,9 @@ function Io(t) {
 			}
 			let c = Math.max(...i.map((e) => e.endSample)), l = c + (Ee(i[0]) ? Te(we(a.sampleRate)) : 0);
 			if (l > t.end && t.wrapFrame !== null || h.placements.some((e) => {
-				if (!pn(e, h.durationFrames)) return !1;
-				let n = bn(t, e);
-				return !n || ba(n.notes, Math.max(t.cursor, r.start), l) > 0;
+				if (!mn(e, h.durationFrames)) return !1;
+				let n = xn(t, e);
+				return !n || Ca(n.notes, Math.max(t.cursor, r.start), l) > 0;
 			})) return u("over-limit");
 			let p = [...V.keys()].flatMap((e) => {
 				let t = z.get(e);
@@ -8451,15 +8568,15 @@ function Io(t) {
 		if (s && d.length > 1) {
 			let t = [], n = !1, r;
 			try {
-				let i = "trial:" + e.placementId + ":" + e.route.layer.id, a = vt(p, () => yn(i, e.route));
-				for (let n of d) r = n.zoneId, t.push(_t(p, a, n.prepared, e.note.note, n.lease.retain()));
+				let i = "trial:" + e.placementId + ":" + e.route.layer.id, a = yt(p, () => bn(i, e.route));
+				for (let n of d) r = n.zoneId, t.push(vt(p, a, n.prepared, e.note.note, n.lease.retain()));
 				r = void 0, a.prepareOutput(), _ = JSON.stringify(o.sample);
-				let s = J() + 128;
+				let s = q() + 128;
 				for (let o = 0; o < 2; o++) {
 					if (y = v(s), !y) return !1;
 					let { timing: o, voices: c } = y;
-					for (let [e, t] of c.entries()) if (r = d[e].zoneId, !Hn(t.startSample, t.offSample, t.endSample, t, void 0, c.slice(0, e)) || !A.workletReservationFits(t) || z.size + e >= jo) return u("over-limit", void 0, r);
-					if (s = J() + 128, o.start < s) continue;
+					for (let [e, t] of c.entries()) if (r = d[e].zoneId, !Un(t.startSample, t.offSample, t.endSample, t, void 0, c.slice(0, e)) || !A.workletReservationFits(t) || z.size + e >= Wo) return u("over-limit", void 0, r);
+					if (s = q() + 128, o.start < s) continue;
 					let l = t.map((e, t) => (r = d[t].zoneId, e.start(c[t].sample)));
 					r = void 0, a.connectAt(o.start);
 					for (let [t, n] of l.entries()) {
@@ -8487,19 +8604,19 @@ function Io(t) {
 				}
 				if (!n) return u("too-late");
 			} catch (e) {
-				return u("sample-failed", e instanceof at ? e.detail : r === void 0 && e instanceof Error ? e.message : void 0, r);
+				return u("sample-failed", e instanceof ot ? e.detail : r === void 0 && e instanceof Error ? e.message : void 0, r);
 			} finally {
 				if (!n) for (let e of t) try {
 					e.dispose();
 				} catch {}
 			}
-			rt.makeRoomForTimeline();
+			it.makeRoomForTimeline();
 		} else {
-			if (y = v(J() + (s ? 128 : 256)), !y) return !1;
+			if (y = v(q() + (s ? 128 : 256)), !y) return !1;
 			let { voices: t, identity: n } = y, r = t[0], i = d[0]?.zoneId;
 			try {
-				if (!Hn(r.startSample, r.offSample, r.endSample, r) || !A.workletReservationFits(r)) return u("over-limit", void 0, i);
-				if (!Mn(r, {
+				if (!Un(r.startSample, r.offSample, r.endSample, r) || !A.workletReservationFits(r)) return u("over-limit", void 0, i);
+				if (!Nn(r, {
 					id: n.clipId,
 					instrumentId: e.instrumentId
 				}, e.route, s ? (e) => u(e === "unavailable" ? "sample-failed" : e, void 0, i) : void 0)) return !1;
@@ -8521,12 +8638,12 @@ function Io(t) {
 				} : void 0
 			}), A.trackWorkletEnd(n, n.endSample);
 		}
-		return l && l.commit?.(), b.delayedSamples && (X("live-trigger-delayed", "Live trigger moved to a safe audio sample.", {
+		return l && l.commit?.(), b.delayedSamples && (Y("live-trigger-delayed", "Live trigger moved to a safe audio sample.", {
 			...C,
 			noteId: ""
-		}), e.onDelay?.(b.delayedSamples)), Q(), !0;
+		}), e.onDelay?.(b.delayedSamples)), Z(), !0;
 	}
-	function Hn(e, t, n, r, i, a) {
+	function Un(e, t, n, r, i, a) {
 		let o = [...z.values()].filter((t) => t.plan !== i && t.plan.startSample < n && t.endSample > e);
 		if (a) for (let t of a) t.startSample < n && t.endSample > e && o.push({
 			plan: t,
@@ -8546,52 +8663,52 @@ function Io(t) {
 		}
 		return !0;
 	}
-	function Un(e, t, n = !1) {
+	function Wn(e, t, n = !1) {
 		return e !== void 0 && t !== void 0 && e.startSample === t.startSample && (n || e.offSample === t.offSample) && e.pitch === t.pitch && e.velocity === t.velocity;
 	}
-	function Wn(e, t) {
+	function Gn(e, t) {
 		return e.score === t.score && e.clip.inFrame === t.clip.inFrame && e.clip.outFrame === t.clip.outFrame && e.clip.scoreOffsetTicks === t.clip.scoreOffsetTicks;
 	}
-	function Gn(e, t) {
+	function Kn(e, t) {
 		if (!O || !A || !p || !n) return;
-		let r = n.durationFrames, a = new Map(e.filter((e) => pn(e, r)).map((e) => [e.clip.id, e])), o = new Map(t.filter((e) => pn(e, r)).map((e) => [e.clip.id, e])), s = [.../* @__PURE__ */ new Set([...a.keys(), ...o.keys()])].filter((e) => {
+		let r = n.durationFrames, a = new Map(e.filter((e) => mn(e, r)).map((e) => [e.clip.id, e])), o = new Map(t.filter((e) => mn(e, r)).map((e) => [e.clip.id, e])), s = [.../* @__PURE__ */ new Set([...a.keys(), ...o.keys()])].filter((e) => {
 			let t = a.get(e), n = o.get(e);
-			return !t || !n || !Wn(t, n) || t.clip.instrumentId !== n.clip.instrumentId || t.clip.automation !== n.clip.automation;
+			return !t || !n || !Gn(t, n) || t.clip.instrumentId !== n.clip.instrumentId || t.clip.automation !== n.clip.automation;
 		});
 		if (!s.length) return;
-		let c = J(), l = Math.max(c + ko, te), u = xe(p.sampleRate);
+		let c = q(), l = Math.max(c + Ho, te), u = xe(p.sampleRate);
 		for (let e of [O, k]) if (e) for (let t of s) {
 			let n = e.repairs.get(t);
 			e.repairs.delete(t);
 			let r = a.get(t), s = o.get(t), d = e.placements.get(t);
-			(!r || !s || !Wn(r, s)) && e.placements.delete(t);
-			let f = s ? bn(e, s) : null, p = r?.clip.instrumentId === s?.clip.instrumentId && r?.score.id === s?.score.id, h = r?.clip.automation !== s?.clip.automation, g = new Map(d?.notes.map((e) => [e.noteId, e])), _ = new Map(f?.notes.map((e) => [e.noteId, e])), v = Math.min(e.end, f?.endSample ?? 0), y = /* @__PURE__ */ new Set(), b = /* @__PURE__ */ new Set(), x = s && Z(s.clip.instrumentId);
+			(!r || !s || !Gn(r, s)) && e.placements.delete(t);
+			let f = s ? xn(e, s) : null, p = r?.clip.instrumentId === s?.clip.instrumentId && r?.score.id === s?.score.id, h = r?.clip.automation !== s?.clip.automation, g = new Map(d?.notes.map((e) => [e.noteId, e])), _ = new Map(f?.notes.map((e) => [e.noteId, e])), v = Math.min(e.end, f?.endSample ?? 0), y = /* @__PURE__ */ new Set(), b = /* @__PURE__ */ new Set(), x = s && X(s.clip.instrumentId);
 			if (r && s && r.score !== s.score && x && i(x) && m(x) && x.sample.zoneGroups?.length) for (let t of f?.notes ?? []) {
 				if (t.startSample < l || t.startSample >= e.cursor || !g.has(t.noteId)) continue;
-				let n = un(x.sample, r.score, t.noteId), i = un(x.sample, s.score, t.noteId);
+				let n = dn(x.sample, r.score, t.noteId), i = dn(x.sample, s.score, t.noteId);
 				(n.length !== i.length || n.some((e, t) => e.id !== i[t].id)) && b.add(t.noteId);
 			}
 			for (let n of z.values()) {
 				let r = n.plan, i = r.identity;
 				if (i.occurrence !== e.clock.generation || i.clipId !== t) continue;
 				let a = _.get(i.noteId);
-				if ("sample" in r && a && p && r.hardEnd === v && !b.has(i.noteId) && Un(g.get(i.noteId), a, r.oneShot)) {
+				if ("sample" in r && a && p && r.hardEnd === v && !b.has(i.noteId) && Wn(g.get(i.noteId), a, r.oneShot)) {
 					y.add(i.noteId);
 					continue;
 				}
-				if (!("sample" in r) && a && v > r.startSample && p && (!h || r.startSample < l) && Un(g.get(i.noteId), a, r.oneShotSamples !== void 0)) {
-					let e = kr(r.startSample, a.offSample, v, r);
+				if (!("sample" in r) && a && v > r.startSample && p && (!h || r.startSample < l) && Wn(g.get(i.noteId), a, r.oneShotSamples !== void 0)) {
+					let e = Ar(r.startSample, a.offSample, v, r);
 					if (r.offSample === e.offSample && r.endSample === e.endSample && r.boundaryFade === e.boundaryFade) {
 						y.add(i.noteId);
 						continue;
 					}
 				}
-				n.plan.startSample >= c || !Hn(c, c, c + u, r, r) ? ut(r) : pt(n, c, c + u);
+				n.plan.startSample >= c || !Un(c, c, c + u, r, r) ? dt(r) : mt(n, c, c + u);
 			}
 			if (!s || !f || l >= e.cursor) continue;
 			let S = Math.min(e.cursor, v);
 			if (l >= S) continue;
-			let C = Math.min(e.end, d?.endSample ?? 0), w = new Set(n?.notes.map((e) => e.noteId)), T = [...xa(f.notes, l, S, hr(s.clip.automation?.tracks))].filter((e) => !y.has(e.noteId) && (w.has(e.noteId) || !p || b.has(e.noteId) || h || C !== v || !Un(g.get(e.noteId), e)));
+			let C = Math.min(e.end, d?.endSample ?? 0), w = new Set(n?.notes.map((e) => e.noteId)), T = [...wa(f.notes, l, S, gr(s.clip.automation?.tracks))].filter((e) => !y.has(e.noteId) && (w.has(e.noteId) || !p || b.has(e.noteId) || h || C !== v || !Wn(g.get(e.noteId), e)));
 			T.length && e.repairs.set(t, {
 				placement: s,
 				notes: T,
@@ -8601,19 +8718,19 @@ function Io(t) {
 		}
 		A.restore([...z.values()].filter(({ plan: e }) => !V.has(e) && !B.has(e)));
 	}
-	function Kn(e) {
+	function qn(e) {
 		if (!A) return;
 		let t = [];
 		for (let n of [O, k]) if (n) for (let [r, i] of n.repairs) {
-			let { placement: a, notes: o, hardEnd: s, until: c } = i, l = ba(o, 0, e);
-			l && (P += l, X("late-note", "Edited Instrument notes could not be replanned before their attack.", {
+			let { placement: a, notes: o, hardEnd: s, until: c } = i, l = Ca(o, 0, e);
+			l && (P += l, Y("late-note", "Edited Instrument notes could not be replanned before their attack.", {
 				occurrence: n.clock.generation,
 				clipId: r,
 				scoreId: a.score.id,
 				noteId: ""
 			}, l));
 			let u = /* @__PURE__ */ new Set();
-			if (e < c) for (let r of jn(n, a, o, e, c, s, (e) => u.add(e.noteId))) t.push({
+			if (e < c) for (let r of Mn(n, a, o, e, c, s, (e) => u.add(e.noteId))) t.push({
 				voice: r,
 				placement: a
 			});
@@ -8624,28 +8741,28 @@ function Io(t) {
 			let { voice: n, placement: r } = t[e], i = n.layerMember?.count ?? 1;
 			if (n.layerMember) {
 				let n = t.slice(e, e + i).map((e) => e.voice);
-				if (V.size && n.some((e) => [...V.keys()].some((t) => t.startSample < e.endSample && (z.get(t)?.endSample ?? 0) > e.startSample))) for (let e of V.keys()) ut(e);
-				Nn(n, r, (e) => Hn(e.startSample, e.offSample, e.endSample, e)), e += i;
+				if (V.size && n.some((e) => [...V.keys()].some((t) => t.startSample < e.endSample && (z.get(t)?.endSample ?? 0) > e.startSample))) for (let e of V.keys()) dt(e);
+				Pn(n, r, (e) => Un(e.startSample, e.offSample, e.endSample, e)), e += i;
 				continue;
 			}
-			if (e++, V.size && (!A.workletReservationFits(n) || !Hn(n.startSample, n.offSample, n.endSample, n))) for (let e of V.keys()) ut(e);
-			A.workletReservationFits(n) ? Hn(n.startSample, n.offSample, n.endSample, n) ? Mn(n, r.clip, r.route) && A.trackWorkletEnd(n, n.endSample) : (P++, X("edit-voice-budget", "An edited note could not fit with already scheduled voices.", n.identity)) : (P++, X("worklet-reservation-budget", "An Instrument note was skipped because its AudioWorklet reservation budget was full.", n.identity));
+			if (e++, V.size && (!A.workletReservationFits(n) || !Un(n.startSample, n.offSample, n.endSample, n))) for (let e of V.keys()) dt(e);
+			A.workletReservationFits(n) ? Un(n.startSample, n.offSample, n.endSample, n) ? Nn(n, r.clip, r.route) && A.trackWorkletEnd(n, n.endSample) : (P++, Y("edit-voice-budget", "An edited note could not fit with already scheduled voices.", n.identity)) : (P++, Y("worklet-reservation-budget", "An Instrument note was skipped because its AudioWorklet reservation budget was full.", n.identity));
 		}
 		t.length && A.restore([...z.values()].filter(({ plan: e }) => !V.has(e) && !B.has(e)));
 	}
-	function qn(e, t, r) {
+	function Jn(e, t, r) {
 		if (!n || !p) return;
 		let a = /* @__PURE__ */ new Map();
 		for (let o of n.placements) {
-			if (!pn(o, n.durationFrames)) continue;
-			let s = Z(o.clip.instrumentId);
+			if (!mn(o, n.durationFrames)) continue;
+			let s = X(o.clip.instrumentId);
 			if (!(!s || Xe(s.id) || !i(s) || !m(s))) for (let n of e) {
 				if (!n) continue;
 				let e = Math.max(t, n.clock.anchor.sample), i = Math.min(r, n.end);
 				if (e >= i) continue;
-				let c = bn(n, o);
-				if (c) for (let t of xa(c.notes, e, i, !1)) {
-					let e = un(s.sample, o.score, t.noteId);
+				let c = xn(n, o);
+				if (c) for (let t of wa(c.notes, e, i, !1)) {
+					let e = dn(s.sample, o.score, t.noteId);
 					if (!e.length) continue;
 					let n = a.get(s) ?? /* @__PURE__ */ new Set();
 					for (let t of e) n.add(t);
@@ -8653,48 +8770,48 @@ function Io(t) {
 				}
 			}
 		}
-		K.prepareZones(a, u);
+		G.prepareZones(a, u);
 	}
-	function Jn(e, t, r) {
+	function Yn(e, t, r) {
 		if (!n || !p || !A || e.cursor >= e.end) return;
-		let i = Math.min(e.end, r), a = Math.max(t + ko, e.cursor), o = Math.max(a, te), s = [], c = new Map(n.placements.map((e) => [e.clip.id, e])), l = Math.min(e.end, t + Math.ceil(So * p.sampleRate));
-		for (let t of c.values()) pn(t, n.durationFrames) && (i = Math.min(i, On(e, t, o, l)));
+		let i = Math.min(e.end, r), a = Math.max(t + Ho, e.cursor), o = Math.max(a, te), s = [], c = new Map(n.placements.map((e) => [e.clip.id, e])), l = Math.min(e.end, t + Math.ceil(Fo * p.sampleRate));
+		for (let t of c.values()) mn(t, n.durationFrames) && (i = Math.min(i, kn(e, t, o, l)));
 		if (i <= e.cursor) return;
 		for (let t of c.values()) {
 			let { clip: r, score: c } = t;
-			if (!pn(t, n.durationFrames)) continue;
-			let l = bn(e, t);
+			if (!mn(t, n.durationFrames)) continue;
+			let l = xn(e, t);
 			if (!l) continue;
-			let u = ba(l.notes, e.cursor, Math.min(i, a));
-			u > 0 && (P += u, X("late-note", "Instrument notes arrived too late to schedule.", {
+			let u = Ca(l.notes, e.cursor, Math.min(i, a));
+			u > 0 && (P += u, Y("late-note", "Instrument notes arrived too late to schedule.", {
 				occurrence: e.clock.generation,
 				clipId: r.id,
 				scoreId: c.id,
 				noteId: ""
 			}, u));
-			let d = ba(l.notes, a, Math.min(i, o));
-			if (d > 0 && (P += d, X("retiring-generation", "Instrument notes were skipped while the previous transport was fading.", {
+			let d = Ca(l.notes, a, Math.min(i, o));
+			if (d > 0 && (P += d, Y("retiring-generation", "Instrument notes were skipped while the previous transport was fading.", {
 				occurrence: e.clock.generation,
 				clipId: r.id,
 				scoreId: c.id,
 				noteId: ""
-			}, d)), !(o >= i || l.endSample <= o || l.startSample >= i)) for (let n of jn(e, t, l.notes, o, i, Math.min(l.endSample, e.end))) s.push(n);
+			}, d)), !(o >= i || l.endSample <= o || l.startSample >= i)) for (let n of Mn(e, t, l.notes, o, i, Math.min(l.endSample, e.end))) s.push(n);
 		}
 		let u = A.schedule(s, i, (e) => {
 			let t = c.get(e.identity.clipId);
-			return Mn(e, t.clip, t.route);
-		}, (e) => Nn(e, c.get(e[0].identity.clipId)));
+			return Nn(e, t.clip, t.route);
+		}, (e) => Pn(e, c.get(e[0].identity.clipId)));
 		for (let e of u) if (e.type === "skip") {
 			P++;
 			let t = e.reason === "worklet-reservation-budget" ? "AudioWorklet reservation" : e.reason === "worklet-budget" ? "AudioWorklet" : "voice";
-			X(e.reason, `An Instrument note was skipped because its ${t} budget was full.`, e.voice.identity);
+			Y(e.reason, `An Instrument note was skipped because its ${t} budget was full.`, e.voice.identity);
 		} else if (e.type === "cut") {
 			let t = z.get(e.voice);
-			t && pt(t, e.startSample, e.endSample);
+			t && mt(t, e.startSample, e.endSample);
 		}
 		e.cursor = i;
 	}
-	function Yn(e) {
+	function Xn(e) {
 		if (!e.recoverSeek || !n || !p || !A || !r) return;
 		e.recoverSeek = !1;
 		let t = n, a = A, o = r;
@@ -8703,13 +8820,13 @@ function Io(t) {
 			fps: s.fps,
 			bpm: t.bpm,
 			sampleRate: c
-		}, v = Te(we(c)), y = new Map(t.placements.filter((e) => pn(e, t.durationFrames)).map((e) => [e.clip.id, e]));
+		}, v = Te(we(c)), y = new Map(t.placements.filter((e) => mn(e, t.durationFrames)).map((e) => [e.clip.id, e]));
 		if (![...y.values()].some(({ clip: e }) => {
-			let t = Z(e.instrumentId);
+			let t = X(e.instrumentId);
 			return t && !Xe(t.id) && i(t) && m(t) && t.sample.mode === "gate" && t.sample.zones.some((e) => e.loop);
 		})) return;
-		let b = (e, t, n) => X(e, `Sample seek recovery: ${t}`, n);
-		if (e.cursor <= l || l < Math.max(te, J() + ko)) {
+		let b = (e, t, n) => Y(e, `Sample seek recovery: ${t}`, n);
+		if (e.cursor <= l || l < Math.max(te, q() + Ho)) {
 			b("sample-seek-deadline", "the normal note scheduling window was not ready before the seek.");
 			return;
 		}
@@ -8723,9 +8840,9 @@ function Io(t) {
 		}
 		function* w({ fromSample: n, endExclusive: r }) {
 			for (let { clip: a, score: p } of y.values()) {
-				let y = Z(a.instrumentId);
+				let y = X(a.instrumentId);
 				if (!y || Xe(y.id)) continue;
-				let b = i(y) ? null : q.getPatch(a.instrumentId, l), S = b && Or(b, c), w = b?.nodes.some(re) ? ie(b.nodes) : void 0, E = !!(b && ne(b)), D = i(y) ? JSON.stringify(y.sample) : "", O = S?.releaseSamples ?? Infinity, k = S?.oneShotSamples;
+				let b = i(y) ? null : K.getPatch(a.instrumentId, l), S = b && kr(b, c), w = b?.nodes.some(re) ? ie(b.nodes) : void 0, E = !!(b && ne(b)), D = i(y) ? JSON.stringify(y.sample) : "", O = S?.releaseSamples ?? Infinity, k = S?.oneShotSamples;
 				if (i(y)) {
 					let { sample: e } = y, t = m(y) ? y : void 0;
 					if (O = Math.round(Math.max(e.adsr.release, ...t?.sample.zones.map((e) => e.adsr?.release ?? 0) ?? []) * c), e.mode === "one-shot") {
@@ -8734,22 +8851,22 @@ function Io(t) {
 							k = 0;
 							for (let r of t.sample.zones) {
 								if (r.noteHigh < e || r.noteLow > n) continue;
-								let t = K.zone(y.id, r.id, !1)?.sample;
-								k = Math.max(k, lt(r, Math.max(e, r.noteLow), c, t));
+								let t = G.zone(y.id, r.id, !1)?.sample;
+								k = Math.max(k, ut(r, Math.max(e, r.noteLow), c, t));
 							}
 						} else if (!m(y)) {
-							let t = K.get(y.id), n = t && {
+							let t = G.get(y.id), n = t && {
 								settings: y.sample,
 								buffer: t.buffer,
 								info: t.info
 							};
-							k = lt(y.sample, e, c, n);
+							k = ut(y.sample, e, c, n);
 						}
 					}
 				}
 				for (let d of h(p, a, _, n - (w ? v : 0), r, O, k, g)) {
-					if (++x > Ca.inventory) throw new C("sample-seek-history-voices", "the Score history limit was exceeded.");
-					if (x % 32 == 0 && l < J() + ko) throw new C("sample-seek-deadline", "the Score history exceeded the current audio scheduling window.");
+					if (++x > Ea.inventory) throw new C("sample-seek-history-voices", "the Score history limit was exceeded.");
+					if (x % 32 == 0 && l < q() + Ho) throw new C("sample-seek-deadline", "the Score history exceeded the current audio scheduling window.");
 					if (!d) continue;
 					let r = {
 						occurrence: e.clock.generation,
@@ -8758,11 +8875,11 @@ function Io(t) {
 						noteId: d.noteId
 					}, h = o.loopRange;
 					if (h && s.frame >= h.startFrame && s.frame < h.endFrame && d.startSample < g(h.startFrame / s.fps)) continue;
-					let _ = u * s.fps + (d.startSample - f) * s.fps / c, { endFrame: b } = gn(t, _, h), O = g(Math.min(a.outFrame, b) / s.fps);
+					let _ = u * s.fps + (d.startSample - f) * s.fps / c, { endFrame: b } = _n(t, _, h), O = g(Math.min(a.outFrame, b) / s.fps);
 					if (O <= d.startSample || O + (w ? v : 0) <= n) continue;
 					if (!i(y)) {
 						if (!S || w && T !== "ready") throw new C("sample-seek-history-unavailable", "a competing Instrument was unavailable.", r);
-						let e = kr(d.startSample, Math.min(d.offSample, O), O, S);
+						let e = Ar(d.startSample, Math.min(d.offSample, O), O, S);
 						e.endSample + (w ? v : 0) > n && (yield {
 							identity: r,
 							startSample: d.startSample,
@@ -8772,15 +8889,15 @@ function Io(t) {
 						});
 						continue;
 					}
-					let k = m(y) ? un(y.sample, p, d.noteId) : null, A = k === null ? K.get(y.id) : null, j = [];
+					let k = m(y) ? dn(y.sample, p, d.noteId) : null, A = k === null ? G.get(y.id) : null, j = [];
 					for (let [e, t] of (k ?? [null]).entries()) {
-						let n = t && K.zone(y.id, t.id), i = n?.lease ? n.sample : A && !t && !m(y) ? {
+						let n = t && G.zone(y.id, t.id), i = n?.lease ? n.sample : A && !t && !m(y) ? {
 							buffer: A.buffer,
 							info: A.info,
 							settings: y.sample
 						} : null;
 						if (!i) throw new C("sample-seek-not-prepared", "a required Sample Zone is not ready.", r);
-						let a = ft(i, r, d, O);
+						let a = pt(i, r, d, O);
 						j.push({
 							...a,
 							hardEnd: O,
@@ -8798,7 +8915,7 @@ function Io(t) {
 			}
 		}
 		try {
-			let r = Ta(f, c, w, (e) => !("sample" in e) || e.oneShot || e.sample.derivedSource ? !1 : (e.layerMember && !e.sample.loop && b("sample-seek-layer-nonloop", "a Layer still contains a non-looping member.", e.identity), !!e.sample.loop));
+			let r = Oa(f, c, w, (e) => !("sample" in e) || e.oneShot || e.sample.derivedSource ? !1 : (e.layerMember && !e.sample.loop && b("sample-seek-layer-nonloop", "a Layer still contains a non-looping member.", e.identity), !!e.sample.loop));
 			if (!r.ok) {
 				b(r.code, "the competing Score history could not be resolved within the seek budget.");
 				return;
@@ -8808,7 +8925,7 @@ function Io(t) {
 				if (O !== e || D !== e.clock || A !== a || n !== t || fe) return;
 				let r = y.get(o[0].plan.identity.clipId), s = o.flatMap(({ plan: t }) => {
 					if (!("sample" in t) || t.sample.derivedSource) return [];
-					let n = nt(t.sample, f, c, t.buffer.sampleRate);
+					let n = rt(t.sample, f, c, t.buffer.sampleRate);
 					if (!n || t.endSample + i > e.end) return [];
 					let r = Math.max(l, t.offSample + i), a = t.endSample + i;
 					return [{
@@ -8830,8 +8947,8 @@ function Io(t) {
 							}))
 						}
 					}];
-				}), u = (e) => Hn(l, e.offSample, e.endSample, e);
-				if (s.length !== o.length || z.size - B.size + s.length > jo || l < J() + ko || !s.every(u)) {
+				}), u = (e) => Un(l, e.offSample, e.endSample, e);
+				if (s.length !== o.length || z.size - B.size + s.length > Wo || l < q() + Ho || !s.every(u)) {
 					b("sample-seek-reservation-budget", "a loop could not fit beside ordinary notes.", o[0].plan.identity);
 					continue;
 				}
@@ -8839,27 +8956,27 @@ function Io(t) {
 					let [t, n] = e === "unavailable" ? ["sample-seek-graph-error", "a Sample graph could not be connected."] : e === "too-late" ? ["sample-seek-deadline", "a loop missed its audio scheduling window."] : ["sample-seek-reservation-budget", "all members of a loop could not be reserved."];
 					b(t, n, o[0].plan.identity);
 				};
-				if (s[0].layerMember ? Nn(s, r, (e) => u(e), d) : Mn(s[0], r.clip, r.route, d)) for (let e of s) S.push(z.get(e));
+				if (s[0].layerMember ? Pn(s, r, (e) => u(e), d) : Nn(s[0], r.clip, r.route, d)) for (let e of s) S.push(z.get(e));
 			}
 		} catch (e) {
 			e instanceof C ? b(e.code, e.message, e.identity) : b("sample-seek-history-unavailable", "the Sample history could not be planned.");
 		} finally {
-			O === e && A === a && S.length && (a.restore(S.filter(({ plan: e }) => z.has(e)), !0), rt.makeRoomForTimeline());
+			O === e && A === a && S.length && (a.restore(S.filter(({ plan: e }) => z.has(e)), !0), it.makeRoomForTimeline());
 		}
 	}
-	function Q() {
-		$($n, void 0);
+	function Z() {
+		Q(er, void 0);
 	}
-	function Xn() {
+	function Zn() {
 		for (let e of l) {
-			let t = Z(e);
-			(!t || !i(t) || !m(t) || K.prepareInstrument(t, !0)) && l.delete(e);
+			let t = X(e);
+			(!t || !i(t) || !m(t) || G.prepareInstrument(t, !0)) && l.delete(e);
 		}
 	}
-	function Zn(e) {
+	function Qn(e) {
 		if (e.wrapFrame === null) return null;
 		let t = e.clock.anchor;
-		return Dt({
+		return Ot({
 			generation: e.clock.generation + 1,
 			anchor: {
 				...t,
@@ -8868,42 +8985,42 @@ function Io(t) {
 			}
 		});
 	}
-	function Qn() {
-		ke?.advance(J()), ke?.reset(), ve.clear();
-	}
 	function $n() {
+		ke?.advance(q()), ke?.reset(), ve.clear();
+	}
+	function er() {
 		if (clearTimeout(j), M) return;
-		if (Zt(), Qt(), s !== null) {
-			let e = Z(s);
-			(!e || !i(e) || !m(e) || K.prepareInstrument(e)) && (s = null);
+		if (Qt(), $t(), s !== null) {
+			let e = X(s);
+			(!e || !i(e) || !m(e) || G.prepareInstrument(e)) && (s = null);
 		}
-		Xn();
-		let e = J();
-		ze.expireBefore(p?.state === "running" && (r?.playing || L) ? e + ko : 0);
+		Zn();
+		let e = q();
+		ze.expireBefore(p?.state === "running" && (r?.playing || L) ? e + Ho : 0);
 		for (let t of z.values()) {
 			if (p?.state === "closed") {
-				ut(t.plan);
+				dt(t.plan);
 				continue;
 			}
 			if (!(t.endSample > e)) {
 				if (p?.state === "running" && t.graph.hasPendingWorkletTerminals()) {
 					if (e - t.endSample < .25 * p.sampleRate) continue;
-					X("worklet-terminal-timeout", "An Instrument AudioWorklet did not acknowledge its final sample.", t.plan.identity);
+					Y("worklet-terminal-timeout", "An Instrument AudioWorklet did not acknowledge its final sample.", t.plan.identity);
 				}
-				ut(t.plan, !0);
+				dt(t.plan, !0);
 			}
 		}
-		if (Rn() && $t(), p?.state === "running" && O && r?.playing) {
+		if (zn() && en(), p?.state === "running" && O && r?.playing) {
 			let t = e + Math.ceil(Se * p.sampleRate);
 			if (a) {
-				let t = e + Math.ceil(Eo * p.sampleRate);
-				!k && O.end >= e && O.end < t && (k = Zn(O)), qn([O, k], e, t);
+				let t = e + Math.ceil(zo * p.sampleRate);
+				!k && O.end >= e && O.end < t && (k = Qn(O)), Jn([O, k], e, t);
 			}
-			(O.repairs.size || k?.repairs.size) && Kn(Math.max(e + ko, te));
+			(O.repairs.size || k?.repairs.size) && qn(Math.max(e + Ho, te));
 			for (let e of z.values()) "plan" in e.plan && e.plan.plan.nonlinearAutomation && e.graph.extendAutomation(t);
-			!k && O.end >= e && O.end < t && (k = Zn(O)), !fe && ke && Ce && ke.sync({
+			!k && O.end >= e && O.end < t && (k = Qn(O)), !fe && ke && Ce && ke.sync({
 				context: p,
-				mixer: () => Me ??= _a(p, g),
+				mixer: () => Me ??= ba(p, g),
 				layers: Ce.read().layers,
 				section: {
 					anchor: O.clock.anchor,
@@ -8913,49 +9030,49 @@ function Io(t) {
 				successor: k?.clock.anchor ?? void 0,
 				now: e,
 				worklet: T === "error" ? "error" : T === "ready" ? "ready" : "pending",
-				boundary: () => Et(e + 256)
-			}), Jn(O, e, t), k && Jn(k, e, t), Yn(O), q.advance(e);
+				boundary: () => Dt(e + 256)
+			}), Yn(O, e, t), k && Yn(k, e, t), Xn(O), K.advance(e);
 		} else if (!L && a && n && r && p?.state === "running" && (f?.transport.frame !== r.frame || f.transport.speed !== r.speed || f.transport.loopRange?.startFrame !== r.loopRange?.startFrame || f.transport.loopRange?.endFrame !== r.loopRange?.endFrame || f.composition !== n || f.context !== p)) {
 			f = {
 				transport: r,
 				composition: n,
 				context: p
 			};
-			let e = r.speed > 0 ? Sn(D, {
+			let e = r.speed > 0 ? Cn(D, {
 				...r,
 				audio: p,
 				playing: !0
-			}, "play") : null, t = e && Dt(e);
+			}, "play") : null, t = e && Ot(e);
 			if (t?.clock.anchor) {
-				let e = t.clock.anchor.sample, n = e + Math.ceil(Eo * p.sampleRate);
-				qn([t, t.end < n ? Zn(t) : null], e, n);
-			} else K.prepareZones(/* @__PURE__ */ new Map());
+				let e = t.clock.anchor.sample, n = e + Math.ceil(zo * p.sampleRate);
+				Jn([t, t.end < n ? Qn(t) : null], e, n);
+			} else G.prepareZones(/* @__PURE__ */ new Map());
 		}
-		if (Nt(e), rt.busy && rt.update(), he && $t(), L?.bandlimited && L.readinessDeadline === null && (!O || p?.state !== "running")) Pt("output"), G?.(), G = void 0, r &&= {
+		if (Pt(e), it.busy && it.update(), he && en(), L?.bandlimited && L.readinessDeadline === null && (!O || p?.state !== "running")) Ft("output"), et?.(), et = void 0, r &&= {
 			...r,
 			playing: !1
-		}, At("pause");
+		}, jt("pause");
 		else if (L?.readinessDeadline === null && (!O || !p || p.state !== "running" || e >= O.clock.anchor.sample)) {
 			let { onStart: e } = L;
 			L = null, oe = !!(O && p?.state === "running"), e();
-		} else L && performance.now() >= L.clockDeadline && (L.bandlimited && (G?.(), G = void 0), Pt("audio-clock-stalled"), r &&= {
+		} else L && performance.now() >= L.clockDeadline && (L.bandlimited && (et?.(), et = void 0), Ft("audio-clock-stalled"), r &&= {
 			...r,
 			playing: !1
-		}, At("pause"), X("audio-clock-stalled", "Play was canceled because the audio clock did not advance."));
-		Y(), (O || z.size || L || W || rt.busy) && (j = setTimeout(Q, xo));
+		}, jt("pause"), Y("audio-clock-stalled", "Play was canceled because the audio clock did not advance."));
+		J(), (O || z.size || L || W || it.busy) && (j = setTimeout(Z, Po));
 	}
-	function $(e, t) {
+	function Q(e, t) {
 		try {
 			return e();
 		} catch {
 			clearTimeout(j);
 			let e = L?.countIn || L?.bandlimited ? void 0 : L?.onStart;
-			(W || L?.bandlimited) && Pt("output"), G?.(), G = void 0, jt(), L = null, oe = !1, D = {
+			(W || L?.bandlimited) && Ft("output"), et?.(), et = void 0, Mt(), L = null, oe = !1, D = {
 				generation: D.generation,
 				anchor: null
-			}, O = null, k = null, Qn(), rt.stopAll("graph-error");
-			for (let e of z.keys()) ut(e);
-			return X("instrument-playback-error", "Music playback stopped after an audio engine error."), Y(), e?.(), t;
+			}, O = null, k = null, $n(), it.stopAll("graph-error");
+			for (let e of z.keys()) dt(e);
+			return Y("instrument-playback-error", "Music playback stopped after an audio engine error."), J(), e?.(), t;
 		}
 	}
 	return {
@@ -8966,87 +9083,87 @@ function Io(t) {
 		setMasterGain(e) {
 			C = e, v && p && v.gain.setTargetAtTime(e, p.currentTime, .005);
 		},
-		setTrialInstruments: (e) => $(() => In(e), void 0),
-		prepareTrialSamples: (e) => $(() => Bn(e), void 0),
+		setTrialInstruments: (e) => Q(() => Ln(e), void 0),
+		prepareTrialSamples: (e) => Q(() => Vn(e), void 0),
 		scheduleTrialNote(e) {
 			try {
-				return Vn(e);
+				return Hn(e);
 			} catch {
 				return !1;
 			}
 		},
 		stopTrialNotes(e) {
-			U?.cancelTrialRequests(e), e === void 0 ? Ue.clear() : Ue.delete(e), Pn(!1, e === void 0 ? void 0 : (t) => t.placementId === e);
+			U?.cancelTrialRequests(e), e === void 0 ? Ue.clear() : Ue.delete(e), Fn(!1, e === void 0 ? void 0 : (t) => t.placementId === e);
 		},
 		readTrialClock: () => ({
 			generation: D.generation,
 			audioRunning: p?.state === "running" && !!O
 		}),
-		setComposition: (e, t) => $(() => mn(e, t), void 0),
-		setTransport: (e, t, n = !1) => $(() => Ft(e, t, n), void 0),
-		unlockFromGesture: (e, t, n = !1) => $(() => Ht(e, t, n), !1),
-		requestEditorStart: (e, t, n) => $(() => Yt(e, t, n), U ? "blocked" : "pass-through"),
-		requestPlayerStart: (e, t) => $(() => Jt(e, t), "blocked"),
-		requestEditorRevisit: (e, t) => $(() => Yt(e, t, !1, !1, !1, !0), U ? "blocked" : "pass-through"),
-		prepareMidiRecordingStart: (e, t, n) => $(() => Yt(e, t, !0, n, !0) === "pending", !1),
+		setComposition: (e, t) => Q(() => hn(e, t), void 0),
+		setTransport: (e, t, n = !1) => Q(() => It(e, t, n), void 0),
+		unlockFromGesture: (e, t, n = !1) => Q(() => Ut(e, t, n), !1),
+		requestEditorStart: (e, t, n) => Q(() => Xt(e, t, n), U ? "blocked" : "pass-through"),
+		requestPlayerStart: (e, t) => Q(() => Yt(e, t), "blocked"),
+		requestEditorRevisit: (e, t) => Q(() => Xt(e, t, !1, !1, !1, !0), U ? "blocked" : "pass-through"),
+		prepareMidiRecordingStart: (e, t, n) => Q(() => Xt(e, t, !0, n, !0) === "pending", !1),
 		readMidiCountdown: () => {
 			let e = L?.clickSamples;
 			if (!e) return;
-			let t = J();
+			let t = q();
 			return Math.min(4, 1 + e.filter((e) => e > t).length);
 		},
 		setMidiMetronome(e) {
-			ce !== e && (ce = e, e ? Q() : jt());
+			ce !== e && (ce = e, e ? Z() : Mt());
 		},
-		activateAudioFromGesture: (e) => $(() => tn(e), {
+		activateAudioFromGesture: (e) => Q(() => nn(e), {
 			ok: !1,
 			reason: "unavailable"
 		}),
-		prepareSampleInstrument: (e, t) => $(() => nn(e, t), {
+		prepareSampleInstrument: (e, t) => Q(() => rn(e, t), {
 			ok: !1,
 			reason: "unavailable"
 		}),
-		prepareLiveSampleInstrument: (e, t, n) => $(() => on(e, t, n), {
+		prepareLiveSampleInstrument: (e, t, n) => Q(() => sn(e, t, n), {
 			ok: !1,
 			reason: "unavailable"
 		}),
-		releaseLiveSamplePreparation: (e) => $(() => rn(e), void 0),
-		requestInstrumentDiagnostics: (e, t) => $(() => en(e, t), !1),
+		releaseLiveSamplePreparation: (e) => Q(() => an(e), void 0),
+		requestInstrumentDiagnostics: (e, t) => Q(() => tn(e, t), !1),
 		getSampleAuditionZoneIds(e, t, n) {
-			let r = Z(e);
+			let r = X(e);
 			return r && i(r) && m(r) ? Be.select(Ve, e, r.sample, t, n).zones.map((e) => e.id) : [];
 		},
 		getCurrentSampleDurationFailure(e, t) {
-			if (Z(e.id)?.sample === e.sample) return K.readDurationFailure(e, t);
+			if (X(e.id)?.sample === e.sample) return G.readDurationFailure(e, t);
 		},
 		getSampleWaveform(e, t) {
-			let n = t === void 0 ? K.get(e) : K.zone(e, t, !1)?.sample;
-			if (n) return "waveform" in n && n.waveform || wt(n.buffer, n.info);
+			let n = t === void 0 ? G.get(e) : G.zone(e, t, !1)?.sample;
+			if (n) return "waveform" in n && n.waveform || Tt(n.buffer, n.info);
 		},
 		getSampleBuffer(e) {
-			let t = K.get(e);
+			let t = G.get(e);
 			return t && {
 				buffer: t.buffer,
 				info: t.info
 			};
 		},
-		getSamplePlaybackUnavailableReason: K.reason,
-		auditionSample: (e) => $(() => sn(e), bt("graph-error", "Unable to start the Sample audio graph.")),
-		getCompiledInstrumentParameters: q.getCompiledInstrumentParameters,
-		readInstrumentDiagram: q.readInstrumentDiagram,
-		noteOnPrepared: (e, t) => $(() => ln(e, "prepared", t), {
+		getSamplePlaybackUnavailableReason: G.reason,
+		auditionSample: (e) => Q(() => cn(e), xt("graph-error", "Unable to start the Sample audio graph.")),
+		getCompiledInstrumentParameters: K.getCompiledInstrumentParameters,
+		readInstrumentDiagram: K.readInstrumentDiagram,
+		noteOnPrepared: (e, t) => Q(() => un(e, "prepared", t), {
 			ok: !1,
 			reason: "unavailable"
 		}),
-		noteOn: (e) => $(() => ln(e, { gesture: e.gesture }), {
+		noteOn: (e) => Q(() => un(e, { gesture: e.gesture }), {
 			ok: !1,
 			reason: "unavailable"
 		}),
-		setExporting: (e) => $(() => fn(e), void 0),
+		setExporting: (e) => Q(() => pn(e), void 0),
 		isWaitingToStart: () => L !== null || W !== void 0,
 		isPreparingInterpolationStart: () => W !== void 0,
 		cancelPreparedStart(e, t = "pause") {
-			return !L && !oe && !W ? !1 : ((W || L?.bandlimited) && Pt(t), $(() => Ft({
+			return !L && !oe && !W ? !1 : ((W || L?.bandlimited) && Ft(t), Q(() => It({
 				...e,
 				playing: !1
 			}, t), void 0), !L && !oe && !W);
@@ -9054,9 +9171,9 @@ function Io(t) {
 		readMidiRecordingDiscontinuity: () => E,
 		readMidiRecordingClock: () => {
 			let e = O?.clock.anchor;
-			return M || fe || !r?.playing || !p || p.state !== "running" || !O || !e || e.speed !== 1 ? null : sa(O.clock.generation, e, O.end, O.wrapFrame !== null, p, () => performance.now());
+			return M || fe || !r?.playing || !p || p.state !== "running" || !O || !e || e.speed !== 1 ? null : ua(O.clock.generation, e, O.end, O.wrapFrame !== null, p, () => performance.now());
 		},
-		readFrame: () => $(() => p?.state === "running" ? wn(D, p.currentTime) : null, null),
+		readFrame: () => Q(() => p?.state === "running" ? Tn(D, p.currentTime) : null, null),
 		getSnapshot: () => R,
 		subscribe(e) {
 			return ge.add(e), () => {
@@ -9065,45 +9182,45 @@ function Io(t) {
 		},
 		dispose() {
 			if (!M) {
-				M = !0, clearTimeout(ae), clearTimeout(j), clearTimeout(F), jt(), Pt("document"), G?.(), U?.dispose(), Je?.dispose(), rt.stopAll("disposed"), H.stopAll("unavailable", !0), K.clear(), q.dispose(), Qn(), Ce?.dispose(), ze.dispose();
-				for (let { plan: e } of z.values()) ut(e);
-				Me = null, p && (p.removeEventListener("statechange", zt), p.removeEventListener("sinkchange", Rt), Lt(), p.close().catch(() => void 0)), ge.clear();
+				M = !0, clearTimeout(ae), clearTimeout(j), clearTimeout(F), Mt(), Ft("document"), et?.(), U?.dispose(), Je?.dispose(), it.stopAll("disposed"), H.stopAll("unavailable", !0), G.clear(), K.dispose(), $n(), Ce?.dispose(), ze.dispose();
+				for (let { plan: e } of z.values()) dt(e);
+				Me = null, p && (p.removeEventListener("statechange", Bt), p.removeEventListener("sinkchange", zt), Rt(), p.close().catch(() => void 0)), ge.clear();
 			}
 		}
 	};
 }
 //#endregion
 //#region src/music/instrumentCompilerClient.ts
-function Lo(e, { startupMs: t = 3e3, compileMs: n = 200 } = {}) {
+function Xo(e, { startupMs: t = 3e3, compileMs: n = 200 } = {}) {
 	let r = 0, i = 0, a = !1, o = /* @__PURE__ */ new Map();
 	function s(e) {
-		if (!Fi(e) || e < i) throw Error("Invalid Instrument compiler generation.");
+		if (!Ri(e) || e < i) throw Error("Invalid Instrument compiler generation.");
 		i = e;
 		for (let e of o.values()) e.cancel();
 	}
 	function c(c, l, u) {
-		if (a || Fi(c.projectGeneration) && c.projectGeneration < i || c.signal?.aborted) return Promise.resolve(u(Ri("cancelled", "Instrument compilation was cancelled.")));
-		if (!Fi(c.projectGeneration) || !Ii(c.instrumentId)) return Promise.resolve(u(Ri("invalid-value", "Invalid Instrument compiler identity.")));
+		if (a || Ri(c.projectGeneration) && c.projectGeneration < i || c.signal?.aborted) return Promise.resolve(u(Vi("cancelled", "Instrument compilation was cancelled.")));
+		if (!Ri(c.projectGeneration) || !zi(c.instrumentId)) return Promise.resolve(u(Vi("invalid-value", "Invalid Instrument compiler identity.")));
 		c.projectGeneration > i && s(c.projectGeneration);
 		let d = (l ? "source:" : "patch:") + c.instrumentId;
 		o.get(d)?.cancel();
 		let f = c.source;
-		if (typeof f != "string" || !Li(f)) return Promise.resolve(u(Ri("source-limit", "Instrument source is too large or invalid.")));
+		if (typeof f != "string" || !Bi(f)) return Promise.resolve(u(Vi("source-limit", "Instrument source is too large or invalid.")));
 		if (r === 2 ** 53 - 1) throw Error("Instrument compile request IDs are exhausted.");
 		let p = ++r;
 		return new Promise((r) => {
-			let a, s, m = !1, h, g = !1, _ = { cancel: () => v(Ri("cancelled", "Instrument compilation was cancelled.")) };
+			let a, s, m = !1, h, g = !1, _ = { cancel: () => v(Vi("cancelled", "Instrument compilation was cancelled.")) };
 			function v(e, t) {
 				g || (g = !0, clearTimeout(h), c.signal?.removeEventListener("abort", _.cancel), s?.port1.close(), m || s?.port2.close(), a?.terminate(), o.get(d) === _ && o.delete(d), r(u(e, t)));
 			}
 			o.set(d, _), c.signal?.addEventListener("abort", _.cancel, { once: !0 });
 			function y(e, t) {
-				let n = performance.now() + e, r = () => v(Ri("worker-timeout", t));
+				let n = performance.now() + e, r = () => v(Vi("worker-timeout", t));
 				h = setTimeout(() => {
 					performance.now() >= n + 25 ? h = setTimeout(r, 50) : r();
 				}, e);
 			}
-			y(t, "Instrument compiler did not start in time."), Vi(f).then((t) => {
+			y(t, "Instrument compiler did not start in time."), Wi(f).then((t) => {
 				if (g) return;
 				let r = {
 					requestId: p,
@@ -9112,16 +9229,16 @@ function Lo(e, { startupMs: t = 3e3, compileMs: n = 200 } = {}) {
 					sourceDigest: t,
 					compilerVersion: 6
 				};
-				a = e(), s = new MessageChannel(), a.onerror = () => v(Ri("worker-unavailable", "Instrument compiler Worker failed.")), a.onmessageerror = () => v(Ri("invalid-response", "Instrument compiler could not receive its port.")), s.port1.onmessageerror = () => v(Ri("invalid-response", "Instrument compiler reply could not be decoded."));
+				a = e(), s = new MessageChannel(), a.onerror = () => v(Vi("worker-unavailable", "Instrument compiler Worker failed.")), a.onmessageerror = () => v(Vi("invalid-response", "Instrument compiler could not receive its port.")), s.port1.onmessageerror = () => v(Vi("invalid-response", "Instrument compiler reply could not be decoded."));
 				let u = !1;
 				s.port1.onmessage = ({ data: e }) => {
 					if (!g) try {
 						if (u) {
 							if (o.get(d) !== _ || c.projectGeneration !== i) return _.cancel();
 							if (l) {
-								let { result: t, sourceMap: n } = Ki(e, r, f);
+								let { result: t, sourceMap: n } = Yi(e, r, f);
 								v(t, n);
-							} else v(Gi(e, r));
+							} else v(Ji(e, r));
 						} else {
 							if (e !== "ready") throw Error("Invalid Instrument compiler handshake.");
 							u = !0, clearTimeout(h), y(n + 750, "Instrument compilation exceeded its time budget without replying."), s.port1.postMessage({
@@ -9132,10 +9249,10 @@ function Lo(e, { startupMs: t = 3e3, compileMs: n = 200 } = {}) {
 							});
 						}
 					} catch {
-						v(Ri("invalid-response", "Instrument compiler returned an invalid reply."));
+						v(Vi("invalid-response", "Instrument compiler returned an invalid reply."));
 					}
 				}, a.postMessage("connect", [s.port2]), m = !0;
-			}).catch(() => v(Ri("worker-unavailable", "Instrument compiler Worker is unavailable.")));
+			}).catch(() => v(Vi("worker-unavailable", "Instrument compiler Worker is unavailable.")));
 		});
 	}
 	return {
@@ -9151,15 +9268,171 @@ function Lo(e, { startupMs: t = 3e3, compileMs: n = 200 } = {}) {
 	};
 }
 //#endregion
+//#region src/music/effectSourceOptions.ts
+function Zo(e, t, n) {
+	let r = /(?<trivia>\s+|\/\/[^\r\n\u2028\u2029]*|\/\*[^]*?\*\/)|"(?:\\(?:\r\n|[^])|[^"\\])*"|'(?:\\(?:\r\n|[^])|[^'\\])*'|\\u\{[\da-fA-F]+\}|[^\s(){},:'"\/\\]+|./gsuy;
+	r.lastIndex = t;
+	function i() {
+		for (; r.lastIndex < n;) {
+			let t = r.exec(e);
+			if (!t || r.lastIndex > n) return;
+			if (!t.groups?.trivia) return {
+				text: t[0],
+				start: t.index,
+				end: r.lastIndex
+			};
+		}
+	}
+	let a = i();
+	if (a?.text !== "(") return;
+	do
+		a = i();
+	while (a?.text === "(");
+	if (a?.text !== "{") return;
+	let o = [];
+	for (a = i(); a && a.text !== "}";) {
+		let t = a.start, n = a.end;
+		for (a = i(); a && a.text !== ":" && a.start === n; a = i()) n = a.end;
+		if (a?.text !== ":") return;
+		let r = e.slice(t, n);
+		if (a = i(), !a) return;
+		let s = a.start, c = s, l = 0;
+		for (; a && (l || a.text !== "," && a.text !== "}"); a = i()) {
+			if (a.text === "(" && l++, a.text === ")" && --l < 0) return;
+			c = a.end;
+		}
+		if (!a || c === s) return;
+		o.push({
+			key: r,
+			value: {
+				start: s,
+				end: c
+			}
+		}), a.text === "," && (a = i());
+	}
+	return a ? o : void 0;
+}
+function Qo(e) {
+	let t = e[0] === "\"" || e[0] === "'";
+	return (t ? e.slice(1, -1) : e).replace(/\\(u\{[\da-fA-F]+\}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[0-3][0-7]{0,2}|[4-7][0-7]?|\r\n|[^])/g, (e, n) => {
+		if (n.startsWith("u") || n.startsWith("x")) {
+			let t = n[1] === "{" ? n.slice(2, -1) : n.slice(1), r = Number.parseInt(t, 16);
+			return r <= 1114111 ? String.fromCodePoint(r) : e;
+		}
+		return t ? /^[0-7]/.test(n) ? String.fromCharCode(Number.parseInt(n, 8)) : /^[\r\n\u2028\u2029]/.test(n) ? "" : /^[bfnrtv]$/.test(n) ? e : n : e;
+	});
+}
+//#endregion
+//#region src/music/effectSourceMap.ts
+var $o = {
+	input: [],
+	mix: [],
+	lp: ["cutoff", "q"],
+	hp: ["cutoff", "q"],
+	bp: ["cutoff", "q"],
+	peaking: [
+		"frequency",
+		"q",
+		"gain"
+	],
+	lowShelf: ["frequency", "gain"],
+	highShelf: ["frequency", "gain"],
+	gain: ["level"],
+	softClip: ["drive"],
+	delay: ["time", "feedback"],
+	tremolo: ["rate", "depth"],
+	bitcrush: ["bits", "hold"],
+	granular: Ka,
+	modDelay: qa
+};
+function es(e) {
+	let t = e.nodes.map(() => 0);
+	for (let n of e.nodes) for (let e of n.inputs) t[e]++;
+	let n = /* @__PURE__ */ new Set();
+	for (let r = t.length - 1; r >= 0; r--) if (!(t[r] < 2 && !n.has(r))) {
+		n.add(r);
+		for (let t of e.nodes[r].inputs) n.add(t);
+	}
+	return n;
+}
+function ts(e, t, n) {
+	return e === "granular" && t === "protect" ? "boolean" : e === "peaking" || e === "lowShelf" || e === "highShelf" ? "unsupported" : n ? "shared" : void 0;
+}
+function ns(e) {
+	let t = e.replace(/\\u(?:\{([\da-fA-F]+)\}|([\da-fA-F]{4}))/g, (e, t, n) => {
+		let r = Number.parseInt(t ?? n, 16);
+		return r <= 1114111 ? String.fromCodePoint(r) : e;
+	});
+	return /^[$_\p{ID_Start}][$_\u200c\u200d\p{ID_Continue}]*$/u.test(t) ? t : void 0;
+}
+function rs(e, t, n) {
+	let r = /[.\p{ID_Continue}]/u;
+	return !r.test(e[t.start - 1] ?? "") && !r.test(e[t.end] ?? "") && vi(e.slice(t.start, t.end)) === n;
+}
+function is(e, t, n) {
+	let r = () => {
+		throw Error("Invalid Effect patch source map.");
+	};
+	if (!Array.isArray(e) || e.length !== n.nodes.length) return r();
+	let i = es(n), a = [], o = 0;
+	for (let [s, c] of n.nodes.entries()) {
+		let n = e[s], l = $o[c.kind];
+		if (!Gi(n, [
+			"nodeId",
+			"range",
+			"call",
+			"references",
+			"arguments"
+		]) || n.nodeId !== s || !xi(n.range, t) || !xi(n.call, t) || !Gi(n.arguments, l) || !Array.isArray(n.references)) return r();
+		let { range: u, call: d } = n;
+		if (d.start < u.start || d.end > u.end || d.end - d.start > mi.tokenLength || ns(t.slice(d.start, d.end)) !== c.kind || (c.kind === "input" ? d.start !== u.start || d.end !== u.end : t[u.end - 1] !== ")") || (o += n.references.length, o > Va.expressions)) return r();
+		a.push(d);
+		for (let e of n.references) {
+			if (!xi(e, t) || e.end - e.start > mi.tokenLength || !ns(t.slice(e.start, e.end))) return r();
+			a.push(e);
+		}
+		let f = c.kind === "granular" || c.kind === "modDelay", p = f ? Zo(t, d.end, u.end) : void 0;
+		if (f && !p) return r();
+		let m = p && new Map(p.map(({ key: e, value: t }) => [Qo(e), t])), h = d.end;
+		for (let [e, o] of l.entries()) {
+			let l = n.arguments[o], d = ts(c.kind, o, i.has(s)), p = c.controls[e];
+			if (Gi(l, ["readOnly"])) {
+				if (d ? l.readOnly !== d : l.readOnly !== "identifier" && l.readOnly !== "expression" && !(l.readOnly === "parameter" && typeof p != "number" && "param" in p) && (l.readOnly !== "default" || (c.kind !== "granular" || o !== "mix") && (c.kind !== "lp" && c.kind !== "hp" && c.kind !== "bp" || o !== "q") || p !== Ja[c.kind][e].fallback)) return r();
+			} else {
+				if (d || !Gi(l, ["range", "value"]) || !xi(l.range, t) || l.range.start < h || l.range.end >= u.end || l.range.end - l.range.start > mi.tokenLength + 1 || typeof l.value != "number" || l.value !== p || !rs(t, l.range, l.value)) return r();
+				if (f) {
+					let e = m?.get(o);
+					if (!e || l.range.start < e.start || l.range.end > e.end) return r();
+				} else h = l.range.end;
+				a.push(l.range);
+			}
+		}
+	}
+	a.sort((e, t) => e.start - t.start), a.some((e, t) => t > 0 && a[t - 1].end > e.start) && r();
+}
+function as(e, t, n) {
+	for (let e of n) {
+		Object.freeze(e.range), Object.freeze(e.call);
+		for (let t of e.references) Object.freeze(t);
+		for (let t of Object.values(e.arguments)) "range" in t && Object.freeze(t.range), Object.freeze(t);
+		Object.freeze(e.references), Object.freeze(e.arguments), Object.freeze(e);
+	}
+	return Object.freeze({
+		identity: Object.freeze(e),
+		source: t,
+		nodes: Object.freeze(n)
+	});
+}
+//#endregion
 //#region src/music/effectCompilerProtocol.ts
-var Ro = [
+var os = [
 	"kind",
 	"projectGeneration",
 	"requestId",
 	"effectId",
 	"sourceDigest",
 	"compilerVersion"
-], zo = (e) => e.length <= 1048576 && new TextEncoder().encode(e).byteLength <= 1048576, Bo = Vi, Vo = (e) => `effect:1:${e}`, Ho = ["identity", "result"], Uo = [
+], ss = (e) => e.length <= 1048576 && new TextEncoder().encode(e).byteLength <= 1048576, cs = Wi, ls = (e) => `effect:3:${e}`, us = ["identity", "result"], ds = [
 	"phase",
 	"code",
 	"message",
@@ -9167,7 +9440,7 @@ var Ro = [
 	"column",
 	"endLine",
 	"endColumn"
-], Wo = {
+], fs = {
 	syntax: [
 		"syntax-error",
 		"source-limit",
@@ -9187,13 +9460,13 @@ var Ro = [
 		"worker-timeout",
 		"worker-unavailable"
 	]
-}, Go = () => {
+}, ps = () => {
 	throw Error("Invalid Effect compiler message.");
-}, Ko = (e) => Fi(e) && e > 0, qo = ja.bytes + 4096;
-function Jo(e) {
-	return !Hi(e, Ro) || e.kind !== "effect" || !Ko(e.requestId) || !Fi(e.projectGeneration) || !Ii(e.effectId) || e.compilerVersion !== 1 || typeof e.sourceDigest != "string" || !/^[0-9a-f]{64}$/.test(e.sourceDigest) ? Go() : e;
+}, ms = (e) => Ri(e) && e > 0, hs = Va.bytes + 4096, gs = hs + 49152;
+function _s(e) {
+	return !Gi(e, os) || e.kind !== "effect" || !ms(e.requestId) || !Ri(e.projectGeneration) || !zi(e.effectId) || e.compilerVersion !== 3 || typeof e.sourceDigest != "string" || !/^[0-9a-f]{64}$/.test(e.sourceDigest) ? ps() : e;
 }
-function Yo(e, t) {
+function vs(e, t) {
 	return {
 		ok: !1,
 		diagnostic: {
@@ -9207,88 +9480,127 @@ function Yo(e, t) {
 		}
 	};
 }
-function Xo(e, t) {
-	if (!(e instanceof ArrayBuffer) || e.byteLength > qo) return Go();
-	let n = JSON.parse(new TextDecoder("utf-8", { fatal: !0 }).decode(e));
-	if (!Hi(n, Ho)) return Go();
-	let r = Jo(n.identity);
-	if (Ro.some((e) => r[e] !== t[e])) return Go();
-	let i = n.result;
-	if (Hi(i, ["ok", "ir"]) && i.ok === !0) return to(i.ir), {
-		ok: !0,
-		ir: i.ir
-	};
-	if (!Hi(i, ["ok", "diagnostic"]) || i.ok !== !1) return Go();
-	let a = i.diagnostic;
-	return !Hi(a, Uo) || typeof a.phase != "string" || !Object.prototype.hasOwnProperty.call(Wo, a.phase) || !Wo[a.phase].includes(a.code) || typeof a.message != "string" || !a.message.length || a.message.length > 512 || !Ko(a.line) || !Ko(a.column) || !Ko(a.endLine) || !Ko(a.endColumn) || a.endLine < a.line || a.endLine === a.line && a.endColumn < a.column ? Go() : {
+function ys(e, t) {
+	return xs(e, t).result;
+}
+function bs(e, t, n) {
+	return xs(e, t, n);
+}
+function xs(e, t, n) {
+	if (!(e instanceof ArrayBuffer) || e.byteLength > (n === void 0 ? hs : gs)) return ps();
+	let r = JSON.parse(new TextDecoder("utf-8", { fatal: !0 }).decode(e));
+	if (!Gi(r, us) && (n === void 0 || !Gi(r, [...us, "sourceMap"])) || !("sourceMap" in r) && e.byteLength > hs) return ps();
+	let i = _s(r.identity);
+	if (os.some((e) => i[e] !== t[e])) return ps();
+	let a = r.result;
+	if (Gi(a, ["ok", "ir"]) && a.ok === !0) {
+		ho(a.ir);
+		let e = {
+			ok: !0,
+			ir: a.ir
+		};
+		return "sourceMap" in r ? (is(r.sourceMap, n, a.ir), {
+			result: e,
+			sourceMap: as(i, n, r.sourceMap)
+		}) : { result: e };
+	}
+	if ("sourceMap" in r || !Gi(a, ["ok", "diagnostic"]) || a.ok !== !1) return ps();
+	let o = a.diagnostic;
+	return !Gi(o, ds) || typeof o.phase != "string" || !Object.prototype.hasOwnProperty.call(fs, o.phase) || !fs[o.phase].includes(o.code) || typeof o.message != "string" || !o.message.length || o.message.length > 512 || !ms(o.line) || !ms(o.column) || !ms(o.endLine) || !ms(o.endColumn) || o.endLine < o.line || o.endLine === o.line && o.endColumn < o.column ? ps() : { result: {
 		ok: !1,
-		diagnostic: a
-	};
+		diagnostic: o
+	} };
 }
 //#endregion
 //#region src/music/effectCompilerClient.ts
-var Zo = 16, Qo = () => Yo("cancelled", "Effect compilation was cancelled.");
-function $o(e, t = 3e3) {
+var Ss = 16, Cs = () => vs("cancelled", "Effect compilation was cancelled.");
+function ws(e, t) {
+	let { compile: n, reset: r, dispose: i } = Ts(e, t);
+	return {
+		compile: n,
+		reset: r,
+		dispose: i
+	};
+}
+function Ts(e, t = 3e3) {
 	let n = 0, r = 0, i = !1, a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
 	function s(e) {
-		if (!Fi(e) || e < r) throw Error("Invalid Effect compiler generation.");
+		if (!Ri(e) || e < r) throw Error("Invalid Effect compiler generation.");
 		r = e;
 		for (let e of a.values()) e();
 		o.clear();
 	}
-	function c({ effectId: c, projectGeneration: l, source: u, signal: d }) {
-		if (i || d?.aborted || l < r) return Promise.resolve(Qo());
-		if (!Fi(l) || !Ii(c)) return Promise.resolve(Yo("invalid-response", "Invalid Effect compiler identity."));
-		if (l > r && s(l), a.get(c)?.(), typeof u != "string" || !zo(u)) return Promise.resolve(Yo("source-limit", "Effect source exceeds 1 MiB or is invalid."));
+	function c(e) {
+		return u(e, !1).then(({ result: e }) => e);
+	}
+	function l(e) {
+		return u(e, !0);
+	}
+	function u({ effectId: c, projectGeneration: l, source: u, signal: d }, f) {
+		if (i || d?.aborted || l < r) return Promise.resolve({ result: Cs() });
+		if (!Ri(l) || !zi(c)) return Promise.resolve({ result: vs("invalid-response", "Invalid Effect compiler identity.") });
+		if (l > r && s(l), a.get(c)?.(), typeof u != "string" || !ss(u)) return Promise.resolve({ result: vs("source-limit", "Effect source exceeds 1 MiB or is invalid.") });
 		if (n === 2 ** 53 - 1) throw Error("Effect compile request IDs are exhausted.");
-		let f = ++n;
+		let p = ++n;
 		return new Promise((n) => {
-			let r, i, s = !1, p = !1, m, h = () => g(Qo());
-			function g(e) {
-				p || (p = !0, clearTimeout(m), d?.removeEventListener("abort", h), a.get(c) === h && a.delete(c), i?.port1.close(), s || i?.port2.close(), r?.terminate(), n(e));
+			let r, i, s = !1, m = !1, h, g = () => _(Cs());
+			function _(e, t) {
+				m || (m = !0, clearTimeout(h), d?.removeEventListener("abort", g), a.get(c) === g && a.delete(c), i?.port1.close(), s || i?.port2.close(), r?.terminate(), n(t ? {
+					result: e,
+					sourceMap: t
+				} : { result: e }));
 			}
-			let _ = (e, t) => setTimeout(() => g(Yo("worker-timeout", t)), e);
-			a.set(c, h), d?.addEventListener("abort", h, { once: !0 }), m = _(t, "Effect compiler did not start in time."), Bo(u).then((t) => {
-				if (p) return;
-				let n = Vo(t), a = o.get(n);
+			let v = (e, t) => setTimeout(() => _(vs("worker-timeout", t)), e);
+			a.set(c, g), d?.addEventListener("abort", g, { once: !0 }), h = v(t, "Effect compiler did not start in time."), cs(u).then((t) => {
+				if (m) return;
+				let n = ls(t), a = f ? void 0 : o.get(n);
 				if (a) {
-					o.delete(n), o.set(n, a), g(structuredClone(a));
+					o.delete(n), o.set(n, a), _(structuredClone(a));
 					return;
 				}
 				let d = {
 					kind: "effect",
 					projectGeneration: l,
-					requestId: f,
+					requestId: p,
 					effectId: c,
 					sourceDigest: t,
-					compilerVersion: 1
-				}, h = i = new MessageChannel();
-				r = e(), r.onerror = () => g(Yo("worker-unavailable", "Effect compiler Worker failed."));
-				let v = () => g(Yo("invalid-response", "Effect compiler returned an invalid reply."));
-				r.onmessageerror = h.port1.onmessageerror = v;
-				let y = !1;
-				h.port1.onmessage = ({ data: e }) => {
-					if (!p) try {
-						if (!y) {
-							if (e !== "ready") return v();
-							y = !0, clearTimeout(m), m = _(1500, "Effect compilation exceeded its time budget without replying."), h.port1.postMessage({
+					compilerVersion: 3
+				}, g = i = new MessageChannel();
+				r = e(), r.onerror = () => _(vs("worker-unavailable", "Effect compiler Worker failed."));
+				let y = () => _(vs("invalid-response", "Effect compiler returned an invalid reply."));
+				r.onmessageerror = g.port1.onmessageerror = y;
+				let b = !1;
+				g.port1.onmessage = ({ data: e }) => {
+					if (!m) try {
+						if (!b) {
+							if (e !== "ready") return y();
+							b = !0, clearTimeout(h), h = v(1500, "Effect compilation exceeded its time budget without replying.");
+							let t = {
 								...d,
 								source: u,
 								budgetMs: 750
-							});
+							};
+							g.port1.postMessage(f ? {
+								...t,
+								includeSourceMap: !0
+							} : t);
 							return;
 						}
-						let t = Xo(e, d);
-						t.ok && (o.set(n, structuredClone(t)), o.size > Zo && o.delete(o.keys().next().value)), g(t);
+						let { result: t, sourceMap: r } = f ? bs(e, d, u) : {
+							result: ys(e, d),
+							sourceMap: void 0
+						};
+						!f && t.ok && (o.set(n, structuredClone(t)), o.size > Ss && o.delete(o.keys().next().value)), _(t, r);
 					} catch {
-						v();
+						y();
 					}
-				}, r.postMessage("connect", [h.port2]), s = !0;
-			}).catch(() => g(Yo("worker-unavailable", "Effect compiler Worker is unavailable.")));
+				}, r.postMessage("connect", [g.port2]), s = !0;
+			}).catch(() => _(vs("worker-unavailable", "Effect compiler Worker is unavailable.")));
 		});
 	}
 	return {
 		compile: c,
+		compileWithSourceMap: l,
 		reset: s,
 		dispose() {
 			i = !0, s(r);
@@ -9297,8 +9609,8 @@ function $o(e, t = 3e3) {
 }
 //#endregion
 //#region src/music/musicBrowserDelivery.ts
-function es(e) {
-	let { compile: t, reset: n, releaseIdle: r, dispose: i } = ts(e);
+function Es(e) {
+	let { compile: t, reset: n, releaseIdle: r, dispose: i } = Ds(e);
 	return {
 		compile: t,
 		reset: n,
@@ -9306,23 +9618,23 @@ function es(e) {
 		dispose: i
 	};
 }
-function ts(e) {
-	let t = rs("open", e), n = Lo(t.createWorker, { startupMs: t.startupMs });
+function Ds(e) {
+	let t = ks("open", e), n = Xo(t.createWorker, { startupMs: t.startupMs });
 	return {
 		...n,
 		releaseIdle: t.releaseIdle,
 		dispose: () => t.dispose(n.dispose)
 	};
 }
-function ns(e) {
-	let t = rs("open-effect", e), n = $o(t.createWorker, t.startupMs);
+function Os(e) {
+	let t = ks("open-effect", e), n = ws(t.createWorker, t.startupMs);
 	return {
 		...n,
 		releaseIdle: t.releaseIdle,
 		dispose: () => t.dispose(n.dispose)
 	};
 }
-function rs(e, { extendBootstrapRetry: t = !1, extendedBootstrap: n = !1, source: r } = {}) {
+function ks(e, { extendBootstrapRetry: t = !1, extendedBootstrap: n = !1, source: r } = {}) {
 	let i = null, a = null, o = null, s = !1, c = 0, l, u, d = 0, f = /* @__PURE__ */ new Map();
 	function p() {
 		if (o) return o;
@@ -9406,8 +9718,8 @@ function rs(e, { extendBootstrapRetry: t = !1, extendedBootstrap: n = !1, source
 }
 //#endregion
 //#region src/player/playerMusicTransport.ts
-var is = 500, as = .1, os = 1e3, ss = 3;
-function cs(e, t, n, r) {
+var As = 500, js = .1, Ms = 1e3, Ns = 3;
+function Ps(e, t, n, r) {
 	let i, a, o = !1, s = !0, c = !1, l, u, d, f = [], p, m = !1, h = 0;
 	function g() {
 		f = [], c && (c = !1, n(!1));
@@ -9457,9 +9769,9 @@ function cs(e, t, n, r) {
 			}
 			if (w && T === "tick" && (T = "rate"), !a.playing && T === "tick" && (T = "play"), T === "tick" && C !== void 0 && S < C && (T = C >= i.durationFrames / 2 && S < i.durationFrames / 2 ? "wrap" : "seek"), T === "tick" && p && S >= p.endFrame && (T = "bounds"), T === "tick" && t === "follower" && !p && !m) {
 				let t = e.readFrame();
-				if (t !== null && Math.abs(t - S) > Math.max(1, i.fps * as)) {
+				if (t !== null && Math.abs(t - S) > Math.max(1, i.fps * js)) {
 					let e = performance.now();
-					if (f = f.filter((t) => e - t < os), f.push(e), f.length >= ss) {
+					if (f = f.filter((t) => e - t < Ms), f.push(e), f.length >= Ns) {
 						c = !0, _(), n(!0);
 						return;
 					}
@@ -9473,10 +9785,10 @@ function cs(e, t, n, r) {
 				speed: y,
 				loopRange: b
 			}, r) {
-				if (h = performance.now() + is, clearTimeout(d), d = setTimeout(_, is), T === "tick" && (p || m)) return;
+				if (h = performance.now() + As, clearTimeout(d), d = setTimeout(_, As), T === "tick" && (p || m)) return;
 				if (T !== "tick") {
 					p && (p = void 0, r.cancelPreparedStart(a, "bounds"));
-					let e = p = { endFrame: gn(i, S, b).endFrame };
+					let e = p = { endFrame: _n(i, S, b).endFrame };
 					m = !1;
 					let t = r.requestPlayerStart(a, (t) => {
 						if (p === e) {
@@ -9493,7 +9805,7 @@ function cs(e, t, n, r) {
 					if (t === "pending" || (p = void 0, m = t === "blocked", m)) return;
 				}
 			}
-			v.cause === "seek" && !w && i.sampleSeekMode === "resume-loop" ? e.setTransport(a, T, !0) : e.setTransport(a, T), r || (clearTimeout(d), d = setTimeout(_, is));
+			v.cause === "seek" && !w && i.sampleSeekMode === "resume-loop" ? e.setTransport(a, T, !0) : e.setTransport(a, T), r || (clearTimeout(d), d = setTimeout(_, As));
 		},
 		readTime() {
 			let t = a?.playing && !p && !m ? e.readFrame() : null;
@@ -9506,53 +9818,53 @@ function cs(e, t, n, r) {
 }
 //#endregion
 //#region src/player/playerMusicWorklet.ts
-var ls = "music-raw-worklet.js", us = 3e3;
-function ds(e) {
+var Fs = "music-raw-worklet.js", Is = 3e3;
+function Ls(e) {
 	return new Promise((t, n) => {
 		let r = () => {
 			clearTimeout(o), e.removeEventListener("abort", a);
 		}, i = (e) => {
 			r(), n(e);
-		}, a = () => i(e.reason), o = setTimeout(() => i(/* @__PURE__ */ Error("Player AudioWorklet fallback timed out.")), us);
-		e.addEventListener("abort", a, { once: !0 }), import("./playerMusicWorkletFallback-3COjKisS.js").then((e) => {
+		}, a = () => i(e.reason), o = setTimeout(() => i(/* @__PURE__ */ Error("Player AudioWorklet fallback timed out.")), Is);
+		e.addEventListener("abort", a, { once: !0 }), import("./playerMusicWorkletFallback-CEcHac_y.js").then((e) => {
 			r(), t(e.workletDataUrl);
 		}, i);
 	});
 }
-async function fs(e, t) {
+async function Rs(e, t) {
 	t.throwIfAborted();
 	let n = e.audioWorklet;
 	if (!n) throw Error("Player AudioWorklet is unavailable.");
-	let r = new URL(ls, import.meta.url);
+	let r = new URL(Fs, import.meta.url);
 	if (r.protocol !== "file:") try {
 		await n.addModule(r.href);
 		return;
 	} catch {
 		t.throwIfAborted();
 	}
-	let i = await ds(t);
+	let i = await Ls(t);
 	if (t.throwIfAborted(), !i) throw Error("Player AudioWorklet fallback is unavailable.");
 	await n.addModule(i);
 }
 //#endregion
 //#region src/player/playerMusicPlanningWorkerSource.ts
-var ps = "\"use strict\";(()=>{var nn=Object.defineProperty;var tn=(e,n,r)=>n in e?nn(e,n,{enumerable:!0,configurable:!0,writable:!0,value:r}):e[n]=r;var Y=(e,n,r)=>tn(e,typeof n!=\"symbol\"?n+\"\":n,r);var rn=new Set([\"prototype\",...Object.getOwnPropertyNames(Object.prototype)]);function Z(e){return typeof e==\"string\"&&/^[A-Za-z_][A-Za-z_0-9]{0,63}$/.test(e)&&!rn.has(e)}var on=1;var F=Object.freeze({state:8,locals:16,stack:32,instructions:256,work:64,loopDepth:2,loopProduct:16}),sn=Object.freeze({voices:24,workPerSample:24*F.work});var an=[\"t\",\"note\",\"vel\",\"sampleRate\"],ae=Object.freeze([{name:\"sin\",arity:1,cost:4,evaluate:Math.sin},{name:\"cos\",arity:1,cost:4,evaluate:Math.cos},{name:\"abs\",arity:1,cost:1,evaluate:Math.abs},{name:\"min\",arity:2,cost:1,evaluate:Math.min},{name:\"max\",arity:2,cost:1,evaluate:Math.max},{name:\"floor\",arity:1,cost:1,evaluate:Math.floor},{name:\"ceil\",arity:1,cost:1,evaluate:Math.ceil},{name:\"sqrt\",arity:1,cost:3,evaluate:Math.sqrt},{name:\"midiToHz\",arity:1,cost:5,evaluate:e=>440*2**((e-69)/12)}]);function M(e){throw new Error(`Invalid raw program. ${e}`)}var C=(e,n,r)=>typeof e==\"number\"&&Number.isInteger(e)&&e>=n&&e<=r;function un(e){let n=e;(!n||typeof n!=\"object\"||n.version!==on||Object.keys(n).some(t=>![\"version\",\"state\",\"locals\",\"instructions\"].includes(t))||!Array.isArray(n.state)||n.state.length>F.state||!C(n.locals,0,F.locals)||!Array.isArray(n.instructions)||!C(n.instructions.length,1,F.instructions))&&M(\"Bad version or limits.\");let r=new Set;for(let t of n.state)(!t||typeof t!=\"object\"||!Z(t.name)||r.has(t.name)||!Number.isFinite(t.initial)||Object.is(t.initial,-0)||Object.keys(t).some(o=>o!==\"name\"&&o!==\"initial\"))&&M(\"Invalid state slot.\"),r.add(t.name);return n}function we(e){let n=un(e),{instructions:r}=n,t=[0],o=[0],i=0,m=0;for(let[u,f]of r.entries()){(!Array.isArray(f)||!C(f[0],0,22))&&M(\"Unknown opcode.\");let[s,a]=f,p=u+1,d=0,l=0,y=1,I=s<=5||s===19||s===20||s===21;switch((f.length!==(I?2:1)||I&&typeof a!=\"number\")&&M(\"Invalid instruction operand.\"),s){case 0:Number.isFinite(a)||M(\"Non-finite literal.\"),Object.is(a,-0)&&M(\"Non-canonical literal.\"),l=1;break;case 1:C(a,0,an.length-1)||M(\"Invalid input slot.\"),l=1;break;case 2:case 4:C(a,0,n.state.length-1)||M(\"Invalid state slot.\"),d=s===4?1:0,l=1-d;break;case 3:case 5:C(a,0,n.locals-1)||M(\"Invalid local slot.\"),d=s===5?1:0,l=1-d;break;case 11:case 12:d=l=1;break;case 21:case 20:C(a,p,r.length-1)||M(\"Jump must target a later instruction.\"),d=s===21?1:0;break;case 19:C(a,0,ae.length-1)||M(\"Unrecognized math operation.\"),d=ae[a].arity,y=ae[a].cost,l=1;break;case 22:d=1;break;default:d=2,l=1}let c=t[u],b=o[u];(c===void 0||b===void 0)&&M(\"Unreachable instruction.\"),(c<d||s===22&&c!==1)&&M(\"Stack underflow or invalid return.\");let h=c-d+l,g=b+y;if(i=Math.max(i,h),m=Math.max(m,g),(i>F.stack||m>F.work)&&M(\"Execution budget exceeded.\"),s===22)continue;let k=w=>{w>=r.length&&M(\"Missing return.\"),t[w]!==void 0&&t[w]!==h&&M(\"Branches have different stack heights.\"),t[w]=h,o[w]=Math.max(o[w]??0,g)};s!==20&&k(p),(s===20||s===21)&&k(a)}return{program:n,maxWork:m,stackSize:i}}var pt=Object.freeze({nodes:64,connections:128,depth:32,expressions:256,params:32,bytes:128*1024}),K=Object.freeze({portableNyquist:44100/2,filterQ:1e3,gain:16,softClipDrive:16}),ke=Object.freeze({nodes:4,workPerSample:128,softClipWork:8,activeNodes:80,scheduledNodes:128}),mn=60,ce=2**-126;function H(e){return e.version<4&&e.nodes[0].kind===\"raw\"}function me(e){return e.kind===\"raw\"||e.kind===\"softClip\"}function Se(e){let n=0,r=0,t=0;for(let o of e)o.kind===\"raw\"?(r++,t+=we(o.program).maxWork):o.kind===\"softClip\"&&(t+=ke.softClipWork),me(o)&&n++;return{count:n,raw:r,work:t}}var ue=class extends Error{constructor(r,t){super(r);Y(this,\"expression\",t)}};function ee(e,n){let r=`Invalid Instrument IR. ${e}`;throw n?new ue(r,n.expression):new Error(r)}function ln(e,n,r){return(!e||typeof e!=\"object\"||Array.isArray(e)||Object.keys(e).some(t=>!n.includes(t)))&&ee(`Invalid ${r}.`),e}function pn(e,n){return(typeof e!=\"number\"||!Number.isFinite(e))&&ee(`Non-finite ${n}.`),Object.is(e,-0)&&ee(`Non-canonical ${n}.`),e}function Me(e,n,r){switch(e){case\"<\":return n<r;case\"<=\":return n<=r;case\">\":return n>r;case\">=\":return n>=r;case\"===\":return n===r;case\"!==\":return n!==r}}function xe(e){let n=ln(e,[\"attack\",\"decay\",\"sustain\",\"release\"],\"ADSR\");for(let[r,t]of[[\"attack\",60],[\"decay\",60],[\"sustain\",1],[\"release\",mn]]){let o=pn(n[r],`ADSR ${r}`);(o<0||o>t)&&ee(`ADSR ${r} must be between 0 and ${t}.`)}}var ve=[\"linear\",\"step\",\"quadIn\",\"quadOut\",\"quadInOut\",\"cubicIn\",\"cubicOut\",\"cubicInOut\",\"quartIn\",\"quartOut\",\"quartInOut\",\"quintIn\",\"quintOut\",\"quintInOut\",\"sineIn\",\"sineOut\",\"sineInOut\",\"expoIn\",\"expoOut\",\"expoInOut\",\"circIn\",\"circOut\",\"circInOut\",\"backIn\",\"backOut\",\"backInOut\",\"elasticIn\",\"elasticOut\",\"elasticInOut\",\"bounceIn\",\"bounceOut\",\"bounceInOut\",\"smoothStep\",\"smootherStep\"];function dn(e){return e}function fn(e){return e*e}function bn(e){return e*(2-e)}function hn(e){return e<.5?2*e*e:-1+(4-2*e)*e}function yn(e){return e*e*e}function gn(e){return 1+--e*e*e}function In(e){return e<.5?4*e*e*e:(e-1)*(2*e-2)*(2*e-2)+1}function wn(e){return e===1?1:1-Math.cos(e*Math.PI/2)}function kn(e){return Math.sin(e*Math.PI/2)}function Sn(e){return e===0||e===.5||e===1?e:(1-Math.cos(Math.PI*e))/2}function Mn(e){return e===0?0:Math.pow(2,10*e-10)}function xn(e){return e===1?1:1-Math.pow(2,-10*e)}function vn(e){return e===0||e===1?e:e<.5?Math.pow(2,20*e-10)/2:(2-Math.pow(2,-20*e+10))/2}function An(e){return e**4}function En(e){return 1-(1-e)**4}function Pn(e){return e<.5?8*e**4:1-(-2*e+2)**4/2}function Rn(e){return e**5}function On(e){return 1-(1-e)**5}function Cn(e){return e<.5?16*e**5:1-(-2*e+2)**5/2}function Nn(e){return 1-Math.sqrt(Math.max(0,1-e**2))}function Tn(e){return Math.sqrt(Math.max(0,1-(e-1)**2))}function _n(e){return e<.5?(1-Math.sqrt(Math.max(0,1-(2*e)**2)))/2:(Math.sqrt(Math.max(0,1-(-2*e+2)**2))+1)/2}function Fn(e){return e===0||e===1?e:2.70158*e**3-1.70158*e**2}function $n(e){return e===0||e===1?e:1+2.70158*(e-1)**3+1.70158*(e-1)**2}function Vn(e){if(e===0||e===1)return e;let n=1.70158*1.525;return e<.5?(2*e)**2*((n+1)*2*e-n)/2:((2*e-2)**2*((n+1)*(2*e-2)+n)+2)/2}function qn(e){return e===0||e===1?e:-(2**(10*e-10))*Math.sin((10*e-10.75)*(2*Math.PI/3))}function Ln(e){return e===0||e===1?e:2**(-10*e)*Math.sin((10*e-.75)*(2*Math.PI/3))+1}function Dn(e){if(e===0||e===1)return e;let n=Math.sin((20*e-11.125)*(2*Math.PI/4.5));return e<.5?-(2**(20*e-10)*n)/2:2**(-20*e+10)*n/2+1}function ne(e){if(e===0||e===1)return e;let n=7.5625,r=2.75;return e<1/r?n*e*e:e<2/r?n*(e-1.5/r)**2+.75:e<2.5/r?n*(e-2.25/r)**2+.9375:n*(e-2.625/r)**2+.984375}function Un(e){return e===0||e===1?e:1-ne(1-e)}function zn(e){return e===0||e===1?e:e<.5?(1-ne(1-2*e))/2:(1+ne(2*e-1))/2}function jn(e){return e*e*(3-2*e)}function Wn(e){return e**3*(e*(e*6-15)+10)}var Bn={linear:dn,quadIn:fn,quadOut:bn,quadInOut:hn,cubicIn:yn,cubicOut:gn,cubicInOut:In,quartIn:An,quartOut:En,quartInOut:Pn,quintIn:Rn,quintOut:On,quintInOut:Cn,sineIn:wn,sineOut:kn,sineInOut:Sn,expoIn:Mn,expoOut:xn,expoInOut:vn,circIn:Nn,circOut:Tn,circInOut:_n,backIn:Fn,backOut:$n,backInOut:Vn,elasticIn:qn,elasticOut:Ln,elasticInOut:Dn,bounceIn:Un,bounceOut:ne,bounceInOut:zn,smoothStep:jn,smootherStep:Wn};function Zn(e,n){let[r=0,t=0,o=1,i=1]=n,m=pe(e),u=m;for(let a=0;a<8;a+=1){let p=le(u,0,r,o,1)-m,d=Kn(u,0,r,o,1);if(Math.abs(p)<1e-5||Math.abs(d)<1e-5)break;u=pe(u-p/d)}let f=0,s=1;for(let a=0;a<12;a+=1){let p=le(u,0,r,o,1);if(Math.abs(p-m)<1e-5)break;p<m?f=u:s=u,u=(f+s)/2}return le(u,0,t,i,1)}function Ae(e,n,r){let t=pe(n);return e===\"step\"?0:e===\"bezier\"?Zn(t,r??[.25,.1,.25,1]):Bn[e]?.(t)??t}function le(e,n,r,t,o){let i=1-e;return i**3*n+3*i**2*e*r+3*i*e**2*t+e**3*o}function Kn(e,n,r,t,o){let i=1-e;return 3*i**2*(r-n)+6*i*e*(t-r)+3*e**2*(o-t)}function pe(e){return Math.max(0,Math.min(1,e))}var gt=2**31-1;var Hn=[...ve,\"bezier\"],It=new Set(Hn);var Gn=[.25,.1,.25,1];function D(e,n,r){let t=1-e;return 3*t*t*e*n+3*t*e*e*r+e*e*e}function te(e,n,r){if(e!==\"bezier\")return Ae(e,n);if(n<=0)return 0;if(n>=1)return 1;let[t,o,i,m]=r??Gn;if(t===o&&i===m)return n;let u=0,f=1,s=n;for(let a=0;a<8;a++){let p=D(s,t,i);if(p===n)return D(s,o,m);p<n?u=s:f=s;let d=1-s,l=3*(d*d*t+2*d*s*(i-t)+s*s*(1-i));if(l<=1e-4)break;let y=(p-n)/l;if(Math.abs(y)<=1e-13)return D(s-y,o,m);let I=s-y;if(I<=u||I>=f)break;s=I}for(let a=0;a<46;a++){let p=(u+f)*.5,d=D(p,t,i);if(d===n)return D(p,o,m);d<n?u=p:f=p}return D((u+f)*.5,o,m)}function U(e,n){let r=0,t=e.length;for(;r<t;){let o=r+t>>>1;e[o].frame<=n?r=o+1:t=o}return r}function re(e,n){if(!e.length)return;let r=U(e,n);if(!r)return e[0].value;let t=e[r-1],o=e[r];if(!o||t.easing===\"step\"||n===t.frame)return t.value;let i=(n-t.frame)/(o.frame-t.frame),m=t.easing===\"linear\"?i:te(t.easing,i,t.bezier);return t.value*(1-m)+o.value*m}function G(e,n){return Math.max(e.min??-1/0,Math.min(e.max??1/0,n??e.default))}var de={names:[],varying:[],nonlinear:[],conditional:[]},Ee=new WeakMap,Pe=new WeakMap,X=e=>[...new Set(e.flat())];function z(e){let n=Ee.get(e);if(n)return n;let r;switch(e.kind){case\"number\":case\"note\":case\"vel\":return de;case\"param\":r={...de,names:[e.name],varying:[e.name]};break;case\"midiToHz\":{let t=z(e.input);r={...t,nonlinear:t.varying};break}case\"compare\":case\"select\":{let t=e.kind===\"compare\"?[e.left,e.right]:[e.condition,e.whenTrue,e.whenFalse],o=X(t.map(i=>z(i).names));r={...de,names:o,conditional:o};break}default:{let t=z(e.left),o=z(e.right),i=X([t.names,o.names]),m=X([t.varying,o.varying]),u=e.kind===\"mul\"&&t.varying.length&&o.varying.length||e.kind===\"div\"&&o.varying.length?m:X([t.nonlinear,o.nonlinear]);r={names:i,varying:m,nonlinear:u,conditional:X([t.conditional,o.conditional])}}}return Ee.set(e,r),r}function oe(e){return z(e).names}function Re(e){let n=Pe.get(e);if(n)return n;let r=new Set,t=new Map,o=new Set,i=new Set;function m(s,a){let{names:p,nonlinear:d,conditional:l}=z(s);for(let y of p)r.add(y);if(a)for(let y of p)t.set(y,a);for(let y of d)i.add(y);for(let y of l)o.add(y)}function u(s,a){m(s.kind===\"value\"?s.value:s.scale,a)}for(let s of e.nodes)switch(s.kind){case\"osc\":s.frequency.kind===\"sweep\"?(m(s.frequency.from,\"Pitch sweep endpoints cannot be animated.\"),m(s.frequency.to,\"Pitch sweep endpoints cannot be animated.\")):m(s.frequency,\"Oscillator pitch cannot be animated.\");break;case\"gain\":u(s.level);break;case\"softClip\":m(s.drive,\"Instrument softClip drive cannot be keyframed.\");break;case\"lp\":case\"hp\":case\"bp\":u(s.cutoff,s.cutoff.kind===\"envelope\"?\"A filter cutoff with ADSR cannot be animated.\":void 0),m(s.q,\"Filter Q cannot be animated.\");break}let f=Object.fromEntries(e.params.map(({name:s})=>{let a=H(e)?\"Raw patches cannot read declared parameters.\":t.get(s)??(o.has(s)?\"Parameters used in select() or a comparison cannot be keyframed.\":i.has(s)?\"An automated control requires a linear expression of its parameters.\":r.has(s)?void 0:\"This parameter does not control the patch.\");return[s,a?{supported:!1,reason:a}:{supported:!0}]}));return Pe.set(e,f),f}function fe(e,n){return .8*(n?Math.min(1,.002*Math.max(20,e)):2e-4)}function Oe(e,n){return e>=0&&e<=n}function Ce(e,n){let r=[0],t=[[0,e.length-1]];for(;t.length;){let[o,i]=t.pop(),m=e[o],u=e[i],f=1,s=0;for(let a=o+1;a<i;a++){let p=e[a],d=ie(m,u,a-o,i-o);if(Oe(p,n.max)&&!Oe(d,n.max)){s=a;break}let l=Math.abs(d-p)/fe(p,n.frequency);l>f&&(s=a,f=l)}s?t.push([s,i],[o,s]):r.push(i)}return r}function ie(e,n,r,t){if(e===n||r===0)return e;if(r===t)return n;let o=r/t;return e*(1-o)+n*o}function Xn(e,n,r){if(e===\"sineInOut\")return Math.PI**2/2;if(e===\"sineIn\"||e===\"sineOut\")return(Math.PI/2)**2;if(e===\"smoothStep\")return 6;if(e===\"smootherStep\")return 15;if(e===\"backInOut\")return 80;if(e===\"backIn\"||e===\"backOut\")return 20;if(e===\"elasticInOut\"&&n>0&&r<1&&(r<=.5||n>=.5)){let t=20*Math.LN2,o=40*Math.PI/4.5;return(t*t+o*o)*2**(r<=.5?20*r-11:9-20*n)}if(e===\"bounceOut\"&&[1/2.75,2/2.75,2.5/2.75].every(t=>r<=t||n>=t))return 15.125}function be(e,n,r){let t=1-e;return 3*t*t*e*n+3*t*e*e*r+e*e*e}function Ne(e,n,r){let t=1-e;return 3*(t*t*n+2*t*e*(r-n)+e*e*(1-r))}function Te(e,n,r,t){if(e===0||e===1)return e;let o=e+(t?1e-14:-1e-14),i=0,m=1;for(let u=0;u<44;u++){let f=(i+m)*.5;be(f,n,r)<o?i=f:m=f}return t?m:i}function _e(e,n,r,t){let o=(n-e)/3,i=be(e,r,t),m=be(n,r,t);return[i,i+o*Ne(e,r,t),m-o*Ne(n,r,t),m]}function Fe(e,n,r,t,o,i,m){let u=n.frame-e.frame,f=(r-e.frame)/u,s=(t-e.frame)/u;if(s-f<1e-8)return!1;let a=n.value-e.value,p=te(e.easing,f,e.bezier),d=te(e.easing,s,e.bezier),l,y,I;if(e.easing===\"bezier\"){let[w,E,R,x]=e.bezier??[.25,.1,.25,1],S=Te(f,w,R,!1),v=Te(s,w,R,!0),P=_e(S,v,w,R),N=_e(S,v,E,x),T=(d-p)/(s-f);I=Math.max(...N.map((Q,L)=>Math.abs(Q-(p+(P[L]-f)*T))))+1e-13*(1+Math.abs(T)),l=Math.min(...N),y=Math.max(...N)}else{let w=Xn(e.easing,f,s);if(w===void 0)return!1;I=w*(s-f)**2/8,l=Math.min(p,d)-I,y=Math.max(p,d)+I}let c=e.value+a*l,b=e.value+a*y,h=Math.min(c,b),g=Math.max(c,b),k=(1+Math.abs(e.value)+Math.abs(n.value))*1e-10;return h-k>=Math.max(0,o.min??-1/0)&&g+k<=Math.min(i,o.max??1/0)&&I*Math.abs(a)+k<=fe(h,m)}var Qn=4*1024*1024,$e=16384,$=new Map,V=new Map,Ve=new WeakMap,he=0,ye=0,Yn=0;function j(e){let n=Ve.get(e);return n===void 0&&Ve.set(e,n=++Yn),n}function qe(e){return e.offsets.byteLength+e.levels.byteLength+(e.outside?.byteLength??0)+128}function Le(e,n,r,t,o,i){let m=e&&$.get(e);if(m)return $.delete(e),$.set(e,m),m;let u;if(i?.())u={offsets:Uint16Array.of(0,r-n),levels:Float64Array.of(t(n),t(r))};else{let s=Float64Array.from({length:r-n+1},(p,d)=>t(n+d)),a=Ce(s,o);u={offsets:Uint16Array.from(a),levels:Float64Array.from(a,p=>s[p]),...s.some(p=>p<0||p>o.max)?{outside:s}:{}}}if(!e)return u;let f=qe(u);for(;he+f>Qn&&$.size;){let[s,a]=$.entries().next().value;he-=qe(a),$.delete(s)}return $.set(e,u),he+=f,u}var De=1024;var et=4096;function ze(e){return new Error(`Instrument automation exceeds the ${e} remaining point budget for one voice. Gain and cutoff curves together may reach the limit around 21 seconds. Shorten the note or automate fewer controls.`)}function je(e,n,r){return r?Math.min(et,De+256*Math.max(0,Math.ceil(e/n)-1)):De}function ge(e){return e.easing!==\"linear\"&&e.easing!==\"step\"}function We(e,n,r){return!!(e&&Object.values(e).some(t=>t.some((o,i)=>ge(o)&&o.frame<r-1&&t[i+1]?.frame>n)))}function Be(e,n,r){if(!n)return;let t=Re(e),o=Object.entries(n).filter(([i])=>{let m=t[i];if(!m)return!1;if(m.supported)return!0;let u=`Instrument parameter \"${i}\" cannot be animated. ${m.reason}`;if(!r)throw new Error(u);return r(u),!1});return o.length===Object.keys(n).length?n:o.length?Object.fromEntries(o):void 0}function Ze(e,n,r,t){for(let o of[r.min,r.max]){if(o===void 0||o<=Math.min(e.value,n.value)||o>=Math.max(e.value,n.value))continue;let i=Math.max(Math.abs(e.value),Math.abs(n.value)),m=(o/i-e.value/i)/(n.value/i-e.value/i),u=e.frame+m*(n.frame-e.frame);t(Math.floor(u)),t(Math.ceil(u))}}function Ke(e,n,r,t,o,i,m,u){let f=oe(e).filter(p=>n[p]);if(!f.length)return;if(f.some(p=>n[p].some((d,l,y)=>ge(d)&&d.frame<o-1&&y[l+1]?.frame>t))){let p=u.cacheKey===void 0?void 0:`${j(n)}:${j(e)}:${u.cacheKey}`;if(u.unitScale===void 0||f.length!==1)return Ue(f,n,r,t,o,i,m,u,p);let d=f[0],l=`${j(n[d])}:${j(r.get(d))}:${u.sampleRate}:${u.max}:${u.frequency}:${u.unitScale}:${t}:${o}`,y=V.get(l);if(y){if(y.length>m)throw ze(m);return V.delete(l),V.set(l,y),y}let I=Ue(f,n,r,t,o,i,m,u,p);for(;ye+I.length>$e&&V.size;){let[c,b]=V.entries().next().value;ye-=b.length,V.delete(c)}return I.length<=$e&&(V.set(l,I),ye+=I.length),I}let s=new Map;function a(p,d=\"ramp\"){if(!(p<t||p>=o)&&((d===\"set\"||!s.has(p))&&s.set(p,d),s.size>m))throw new Error(\"Instrument automation exceeds the event limit for one voice.\")}a(t,\"set\"),a(o-1);for(let p of f){let d=n[p];for(let l=Math.max(0,U(d,t)-1);l<d.length;l++){let y=d[l],I=d[l+1];if(y.frame>=o||(a(y.frame),!I))break;y.easing===\"step\"?(a(I.frame-1),a(I.frame,\"set\")):Ze(y,I,r.get(p),a)}}return[...s].sort(([p],[d])=>p-d).map(([p,d])=>({sample:p,kind:d,level:u.validate(i(p))}))}function Ue(e,n,r,t,o,i,m,u,f){let s=new Map;function a(b,h=\"ramp\"){(!s.has(b)||h===\"set\")&&s.set(b,h)}for(let b of e){let h=n[b],g=Math.max(0,U(h,t)-1);for(let k=g;k<h.length;k++){let w=h[k],E=h[k+1];if(a(w.frame,h[k-1]?.easing===\"step\"?\"set\":\"ramp\"),w.frame>=o||!E)break;w.easing===\"step\"?a(E.frame-1):w.easing===\"linear\"&&Ze(w,E,r.get(b),a)}}let p=[...s.keys()].sort((b,h)=>b-h),d=new Map,l=u.unitScale===void 0||e.length!==1?void 0:{track:n[e[0]],declaration:r.get(e[0]),scale:u.unitScale},y=Math.max(1,Math.min(1024,Math.round(u.sampleRate*512/48e3))),I=0;function c(b,h,g=\"ramp\"){if(b<t||b>=o)return;if((!d.get(b)||g===\"set\")&&d.set(b,{sample:b,level:u.validate(h),kind:b===t?\"set\":g}),d.size>m)throw ze(m)}t<p[0]&&c(t,i(t)),o-1>p[p.length-1]&&c(o-1,i(o-1));for(let b=0;b<p.length;b++){let h=p[b],g=p[b+1];if(h>=o)break;if(c(h,i(h),s.get(h)),g===void 0||g<=t)continue;let k=Math.max(t,h),w=Math.min(o-1,g);if(s.get(g)===\"set\"){c(k,i(k));continue}if(!e.some(S=>{let v=n[S],P=U(v,h);return P>0&&P<v.length&&ge(v[P-1])})){c(k,i(k)),c(w,i(w));continue}let R=h+Math.floor((k-h)/y)*y,x=l?U(l.track,h):0;for(let S=R;S<g&&S<=w;S+=y){let v=Math.min(g,S+y);if((I+=v-S+1)>u.sampleRate*64)throw new Error(\"Instrument automation exceeds the per-voice sample planning budget.\");let P;if(l&&x>0&&x<l.track.length){let A=l.track[x-1],_=l.track[x],W=`unit:${j(l.track)}:${j(l.declaration)}:${u.sampleRate}:${u.max}:${u.frequency}:${S}:${v}`;P=Le(W,S,v,B=>G(l.declaration,re(l.track,B)),u,()=>Fe(A,_,S,v,l.declaration,u.max,u.frequency)),P.outside&&(P=void 0)}let{offsets:N,levels:T,outside:Q}=P??Le(f===void 0?void 0:`${f}:${S}:${v}`,S,v,i,u),L=P?l.scale:1;if(Q)for(let A=Math.max(t,S);A<=Math.min(o-1,v);A++)u.validate(Q[A-S]);for(let A=1;A<N.length;A++){let _=N[A-1],W=N[A],B=Math.max(k-S,_),se=Math.min(w-S,W);B>se||(c(S+B,ie(T[A-1]*L,T[A]*L,B-_,W-_)),c(S+se,ie(T[A-1]*L,T[A]*L,se-_,W-_)))}}}return c(t,d.get(t)?.level??i(t),\"set\"),c(o-1,d.get(o-1)?.level??i(o-1)),[...d.values()].sort((b,h)=>b.sample-h.sample)}function He(e,n,r,t){return n?G(e,re(n,r)):t}var Ge=new WeakMap;function q(e){let n=Ge.get(e);if(n!==void 0)return n;let r=0;return e.kind===\"note\"?r=1:e.kind===\"vel\"?r=2:e.kind===\"midiToHz\"?r=q(e.input):e.kind===\"select\"?r=q(e.condition)|q(e.whenTrue)|q(e.whenFalse):\"left\"in e&&(r=q(e.left)|q(e.right)),Ge.set(e,r),r}function O(e,n,r,t){if(!Number.isFinite(e)||e<n||e>r)throw new Error(`Instrument ${t} must be between ${n} and ${r}.`);return e}function Xe(e){if(!Number.isSafeInteger(e)||e<=0||e>Number.MAX_SAFE_INTEGER/60)throw new Error(\"Invalid Instrument sample rate.\")}function nt(e,n){return xe(e),Xe(n),{attackSamples:Math.round(e.attack*n),decaySamples:Math.round(e.decay*n),sustain:e.sustain,releaseSamples:Math.round(e.release*n)}}function Je(e,n){if(e.oneShot!==void 0)return{releaseSamples:0,oneShotSamples:Math.max(1,Math.round(e.oneShot*n))};if(e.releaseFade!==void 0){let t=Math.max(1,Math.round(e.releaseFade*n));return{releaseSamples:t,releaseFadeSamples:t}}let r=0;for(let t of e.nodes){let o=t.kind===\"gain\"?t.level:t.kind===\"lp\"||t.kind===\"hp\"||t.kind===\"bp\"?t.cutoff:void 0;o?.kind===\"envelope\"&&(r=Math.max(r,o.adsr.release))}return{releaseSamples:Math.round(r*n)}}function Qe(e,n,r,t){if(t.oneShotSamples!==void 0){let m=e+Math.min(t.oneShotSamples,r-e);return{offSample:m,endSample:m,boundaryFade:!0}}let o=Math.min(r,n),i=o+Math.min(r-o,t.releaseSamples);return{offSample:o,endSample:i,boundaryFade:i===r}}function Ye(e,{note:n,velocity:r,sampleRate:t,parameterValues:o,automation:i}){if(!Number.isInteger(n)||!Number.isInteger(r))throw new Error(\"Instrument note and velocity must be MIDI integers.\");O(n,0,127,\"note\"),O(r,0,127,\"velocity\"),Xe(t);let m=t/2,u=r/127,f=new Map(e.params.map(c=>[c.name,G(c,o?.[c.name])])),s=new Map(i?e.params.map(c=>[c.name,c]):[]),a=i&&We(i.tracks,i.start,i.end),p=i?je(i.end-i.start,t,!!a):0,d=0;function l(c,b){let h;switch(c.kind){case\"number\":h=c.value;break;case\"note\":h=n;break;case\"vel\":h=u;break;case\"param\":{let g=f.get(c.name)??NaN;h=b===void 0||!i?g:He(s.get(c.name),i.tracks[c.name],b,g);break}case\"midiToHz\":h=440*2**((l(c.input,b)-69)/12);break;case\"compare\":h=Number(Me(c.operator,l(c.left,b),l(c.right,b)));break;case\"select\":h=l(l(c.condition,b)===0?c.whenFalse:c.whenTrue,b);break;case\"add\":h=l(c.left,b)+l(c.right,b);break;case\"sub\":h=l(c.left,b)-l(c.right,b);break;case\"mul\":h=l(c.left,b)*l(c.right,b);break;case\"div\":h=l(c.left,b)/l(c.right,b);break}if(!Number.isFinite(h))throw new Error(`Instrument ${c.kind} expression produced a non-finite value.`);return h}function y(c,b,h){let g=c.kind===\"value\"?c.value:c.scale,k=g.kind===\"param\"?1:h===\"gain\"&&g.kind===\"mul\"&&(g.left.kind===\"param\"&&g.right.kind===\"vel\"||g.right.kind===\"param\"&&g.left.kind===\"vel\")?u:void 0,w=a?q(g):0,E=a&&i?JSON.stringify([t,b,w&1?n:0,w&2?r:0,oe(g).filter(x=>!i.tracks[x]).map(x=>f.get(x))]):void 0,R=i&&Ke(g,i.tracks,s,i.start,i.end,x=>l(g,x),p-d,{sampleRate:t,max:b,cacheKey:E,unitScale:k,frequency:h===\"filter cutoff\",validate:x=>O(x,0,b,h)});return d+=R?.length??0,{value:R?.[0].level??O(l(g),0,b,h),...c.kind===\"envelope\"?{envelope:nt(c.adsr,t)}:{},...R?{automation:R}:{}}}let I=e.nodes.map(c=>{switch(c.kind){case\"osc\":{let{id:b,wave:h,frequency:g}=c;if(g.kind!==\"sweep\")return{id:b,kind:\"osc\",wave:h,frequency:O(l(g),0,m,\"oscillator frequency\")};let k=Math.min(m,K.portableNyquist),w=O(l(g.from),0,k,\"pitch sweep frequency\"),E=O(l(g.to),0,k,\"pitch sweep frequency\");if(g.curve===\"exponential\"&&(w<ce||E<ce))throw new Error(\"Exponential pitch sweeps require positive frequencies at or above the smallest normal AudioParam value.\");return{id:b,kind:\"osc\",wave:h,frequency:w,sweep:{target:E,samples:Math.max(1,Math.round(g.seconds*t)),curve:g.curve}}}case\"lp\":case\"hp\":case\"bp\":return{...c,cutoff:y(c.cutoff,m,\"filter cutoff\"),q:O(l(c.q),0,K.filterQ,\"filter Q\")};case\"gain\":return{...c,level:y(c.level,K.gain,\"gain\")};case\"softClip\":return{...c,drive:O(l(c.drive),0,K.softClipDrive,\"softClip drive\")};case\"mix\":case\"noise\":return c;case\"raw\":{if(c.oneShot===void 0)return c;let{id:b,kind:h,program:g}=c;return{id:b,kind:h,program:g,oneShotSamples:Math.max(1,Math.round(c.oneShot*t))}}}});return{sampleRate:t,nodes:I,output:e.output,connections:e.connections,...d?{automationEvents:d}:{},...a?{nonlinearAutomation:!0}:{}}}var tt=Object.freeze({eventsPerVisit:32,bytesPerVisit:4096,eventsPerSecond:240,pendingPerPlacement:8,pendingMilliseconds:150,liveVoices:8});var Zt=2**31-1;var Kt=1024*1024;var Ht=1024*1024;var tr=Object.freeze({active:32,retiring:8});var ir=Object.freeze({generation:0,anchor:null});function en(e,n){let{identity:r,startSample:t,offSample:o,hardEndSample:i,note:m,velocity:u}=n;if(![t,o,i].every(I=>Number.isSafeInteger(I)&&I>=0)||t>=o||o>i)throw new Error(\"Invalid Instrument note interval.\");let f=Je(e,n.sampleRate),s=Qe(t,o,i,f),a=Be(e,n.automationTracks,n.onUnsupportedAutomation),p=Ye(e,{...n,automation:a&&{tracks:a,start:t,end:s.endSample}}),d=e.nodes.some(me)?Se(e.nodes):void 0,l=H(e),y=l?d.work:null;return{identity:r,startSample:t,...s,rawWork:y,note:m,velocity:u,...f,plan:p,...d&&!l?{worklets:d}:{}}}var J=new Map,Ie=globalThis;Ie.onmessage=({data:{id:e,programId:n,program:r,input:t}})=>{r&&(J.size===32&&J.delete(J.keys().next().value),J.set(n,r));try{let f=function(a){let{automation:p,...d}=a;if(!p)return a;let l=Float64Array.from(p,c=>c.sample),y=Float64Array.from(p,c=>c.level),I=Uint8Array.from(p,c=>+(c.kind===\"ramp\"));return u.push(l.buffer,y.buffer,I.buffer),{...d,packedAutomation:{samples:l,levels:y,ramp:I}}};var o=f;let i=J.get(n);if(!i)throw new Error(\"Instrument curve program is unavailable.\");let m=en(i.ir,{...t,automationTracks:i.automationTracks}),u=[],s=m.plan.nodes.map(a=>a.kind===\"gain\"?{...a,level:f(a.level)}:a.kind===\"lp\"||a.kind===\"hp\"||a.kind===\"bp\"?{...a,cutoff:f(a.cutoff)}:a);Ie.postMessage({id:e,voice:{...m,plan:{...m.plan,nodes:s}}},u)}catch(i){Ie.postMessage({id:e,error:i instanceof Error?i.message:\"Invalid Instrument automation.\"})}};})();\n", ms = "\"use strict\";(()=>{var h=Object.freeze({inputBytes:33554432,workingBytes:138412032,seconds:30,concurrentDecodes:2,minRate:8e3,maxRate:96e3});var ae=new Set([\"prototype\",...Object.getOwnPropertyNames(Object.prototype)]);var B=[\"linear\",\"step\",\"quadIn\",\"quadOut\",\"quadInOut\",\"cubicIn\",\"cubicOut\",\"cubicInOut\",\"quartIn\",\"quartOut\",\"quartInOut\",\"quintIn\",\"quintOut\",\"quintInOut\",\"sineIn\",\"sineOut\",\"sineInOut\",\"expoIn\",\"expoOut\",\"expoInOut\",\"circIn\",\"circOut\",\"circInOut\",\"backIn\",\"backOut\",\"backInOut\",\"elasticIn\",\"elasticOut\",\"elasticInOut\",\"bounceIn\",\"bounceOut\",\"bounceInOut\",\"smoothStep\",\"smootherStep\"];var le=2**31-1;var K=[...B,\"bezier\"],pe=new Set(K);var we=2**31-1;var he=1024*1024;var Se=1024*1024;var U=1200;var V=\"bandlimited-v1\",l=32,p=l/2,S=1024,L=(S+1)*l,m=3.141592653589793,G=.6931471805599453,$=Object.freeze({retainedBytes:64*1024**2,entryBytes:24*1024**2,concurrentJobs:2,pitchCents:U});function v(e){return Number.isInteger(e)&&e>=0&&e<=127}function X({rootNote:e,cents:n}){if(!v(e)||!Number.isInteger(n)||Math.abs(n)>$.pitchCents)throw new RangeError(\"Invalid Sample tuning.\")}function Y(e,n){if(X(e),!v(n))return;let t=100*(n-e.rootNote)+e.cents;if(Math.abs(t)>$.pitchCents)return;let a=t/100/12,s=Math.floor(a),o=(a-s)*G,r=1,i=1;for(let u=1;u<=18;u++)i*=o/u,r+=i;return s===-1&&(r*=.5),s===1&&(r*=2),Math.fround(r)}function J(e){let n=new DataView(new ArrayBuffer(4));return n.setFloat32(0,e),n.getUint32(0)}function Q(e,n){if(typeof e.revision!=\"string\"||!e.revision||!Number.isSafeInteger(e.sampleRate)||e.sampleRate<h.minRate||e.sampleRate>h.maxRate||e.channels!==1&&e.channels!==2||!Number.isSafeInteger(e.frames)||e.frames<1||e.frames>h.seconds*e.sampleRate)throw new RangeError(\"Invalid decoded Sample shape.\");if(n.order!==\"forward-decoded\"||!Number.isSafeInteger(n.startFrame)||!Number.isSafeInteger(n.endFrame)||n.startFrame<0||n.endFrame<=n.startFrame||n.endFrame>e.frames)throw new RangeError(\"Invalid Sample trim on the decoded frame grid.\")}function Z(e,n,t){return{startFrame:Math.floor(n*e)-p+1,endFrame:Math.floor((t-1)*e)+p+1}}function ee(e,n,t,a){let s=Math.max(0,n+e.startFrame),o=Math.min(t,n+e.endFrame);return a?{startFrame:t-o,endFrame:t-s}:{startFrame:s,endFrame:o}}function ne(e,n,t,a,s){if(Q(e,n),t!==\"forward\"&&t!==\"reverse\")throw new RangeError(\"Invalid Sample direction.\");let o=Y(a,s);if(o===void 0)return;let r=t===\"forward\"?{startInPlaybackOrder:n.startFrame,endInPlaybackOrder:n.endFrame}:{startInPlaybackOrder:e.frames-n.endFrame,endInPlaybackOrder:e.frames-n.startFrame},i=Math.ceil((n.endFrame-n.startFrame)/o),u=Float32Array.BYTES_PER_ELEMENT*e.channels*i,f=Z(o,0,i),c=ee(f,r.startInPlaybackOrder,e.frames,t===\"reverse\"),E=Float32Array.BYTES_PER_ELEMENT*(c.endFrame-c.startFrame)*e.channels,y=Float32Array.BYTES_PER_ELEMENT*(f.endFrame-f.startFrame),g=Float64Array.BYTES_PER_ELEMENT*L;return{key:JSON.stringify([V,e.revision,e.sampleRate,e.channels,e.frames,r.startInPlaybackOrder,r.endInPlaybackOrder,t,J(o)]),recipe:{source:{...e},forwardTrim:{...n},direction:t,tuning:{...a},note:s},playbackTrim:r,inputWindow:c,step:o,outputFrames:i,outputBytes:u,workingBytes:E+y+g+2*u}}function A(e){let n=e-Math.round(e/(2*m))*2*m;n>m/2&&(n=m-n),n<-m/2&&(n=-m-n);let t=n,a=n;for(let s=1;s<=12;s++)a*=-n*n/(2*s*(2*s+1)),t+=a;return t}var _,C;function te(e){if(e<.5||e>2||Math.fround(e)!==e)throw new RangeError(\"Invalid bandlimited Sample step.\");let n=.92*Math.min(1,1/e),t=_??(_=new Float64Array(L));if(C===n)return t;for(let a=0;a<=S;a++){let s=a*l,o=0;for(let r=0;r<l;r++){let i=r-p+1-a/S,u=m*(n*i),f=.42+.5*A(m*(i/p)+m/2)+.08*A(2*m*(i/p)+m/2),c=n*(u===0?1:A(u)/u)*f;t[s+r]=c,o+=c}for(let r=0;r<l;r++)t[s+r]/=o}return C=n,t}function O(e,n){if(!e?.source||!e.forwardTrim||!e.tuning)throw new RangeError(\"Missing bandlimited Sample recipe.\");let{source:t,forwardTrim:a,direction:s,tuning:o,note:r}=e,i=ne(t,a,s,o,r);if(i===void 0||i.key!==n)throw new RangeError(\"Invalid bandlimited Sample plan key.\");return i}function D(e,n,t){return re(e,n,t,void 0,!0)}function re(e,n,t,a,s){let o=O(n?.recipe,t);if(n.key!==t)throw new RangeError(\"Invalid bandlimited Sample plan key.\");if(n.outputFrames!==o.outputFrames||n.outputBytes!==o.outputBytes||n.workingBytes!==o.workingBytes||n.step!==o.step||n.playbackTrim.startInPlaybackOrder!==o.playbackTrim.startInPlaybackOrder||n.playbackTrim.endInPlaybackOrder!==o.playbackTrim.endInPlaybackOrder||n.inputWindow.startFrame!==o.inputWindow.startFrame||n.inputWindow.endFrame!==o.inputWindow.endFrame)throw new RangeError(\"Inconsistent bandlimited Sample plan.\");let{startFrame:r,endFrame:i}=a??{startFrame:0,endFrame:o.outputFrames};if(!Number.isSafeInteger(r)||!Number.isSafeInteger(i)||r<0||i<r||i>n.outputFrames)throw new RangeError(\"Invalid bandlimited output frame range.\");let{source:u,direction:f}=o.recipe,c=s?o.inputWindow.startFrame:0,E=s?o.inputWindow.endFrame:u.frames;if(!Array.isArray(e)||e.length!==u.channels||e.some(I=>!(I instanceof Float32Array)||I.length!==E-c))throw new RangeError(\"Sample PCM does not match the planned decoded shape.\");if(r===i)return e.map(()=>new Float32Array(0));let{step:y,playbackTrim:g}=o,z=te(y),b=Z(y,r,i),k=new Float32Array(b.endFrame-b.startFrame),x=g.startInPlaybackOrder+b.startFrame,M=Math.max(0,x),F=Math.min(u.frames,g.startInPlaybackOrder+b.endFrame);return e.map(I=>{if(f===\"forward\")k.set(I.subarray(M-c,F-c),M-x);else for(let d=M;d<F;d++)k[d-x]=I[u.frames-1-d-c];let R=new Float32Array(i-r);for(let d=r;d<i;d++){let P=d*y,T=Math.floor(P),q=Math.round((P-T)*S)*l,H=T-p+1-b.startFrame,N=0;for(let w=0;w<l;w++)N+=k[H+w]*z[q+w];R[d-r]=N}return R})}self.onmessage=({data:e})=>{let n=e?.id,t=e?.key,a,s=[];try{if(e.kind!==\"derive\"||!Number.isSafeInteger(n)||n<1||typeof t!=\"string\")throw new Error(\"Invalid Sample Worker request.\");let o=O(e.recipe,t),r=D(e.pcm,o,t);for(let i of r)for(let u=0;u<i.length;u++)if(!Number.isFinite(i[u]))throw new Error(\"Invalid Sample Worker PCM.\");s=r.map(i=>i.buffer),a={kind:\"ready\",id:n,key:t,pcm:r}}catch{a={kind:\"failed\",id:n,key:t}}self.postMessage(a,{transfer:s})};})();\n", hs = 3, gs = 3e3;
-function _s(e) {
+var zs = "\"use strict\";(()=>{var nn=Object.defineProperty;var tn=(e,n,r)=>n in e?nn(e,n,{enumerable:!0,configurable:!0,writable:!0,value:r}):e[n]=r;var Y=(e,n,r)=>tn(e,typeof n!=\"symbol\"?n+\"\":n,r);var rn=new Set([\"prototype\",...Object.getOwnPropertyNames(Object.prototype)]);function Z(e){return typeof e==\"string\"&&/^[A-Za-z_][A-Za-z_0-9]{0,63}$/.test(e)&&!rn.has(e)}var on=1;var F=Object.freeze({state:8,locals:16,stack:32,instructions:256,work:64,loopDepth:2,loopProduct:16}),sn=Object.freeze({voices:24,workPerSample:24*F.work});var an=[\"t\",\"note\",\"vel\",\"sampleRate\"],ae=Object.freeze([{name:\"sin\",arity:1,cost:4,evaluate:Math.sin},{name:\"cos\",arity:1,cost:4,evaluate:Math.cos},{name:\"abs\",arity:1,cost:1,evaluate:Math.abs},{name:\"min\",arity:2,cost:1,evaluate:Math.min},{name:\"max\",arity:2,cost:1,evaluate:Math.max},{name:\"floor\",arity:1,cost:1,evaluate:Math.floor},{name:\"ceil\",arity:1,cost:1,evaluate:Math.ceil},{name:\"sqrt\",arity:1,cost:3,evaluate:Math.sqrt},{name:\"midiToHz\",arity:1,cost:5,evaluate:e=>440*2**((e-69)/12)}]);function M(e){throw new Error(`Invalid raw program. ${e}`)}var C=(e,n,r)=>typeof e==\"number\"&&Number.isInteger(e)&&e>=n&&e<=r;function un(e){let n=e;(!n||typeof n!=\"object\"||n.version!==on||Object.keys(n).some(t=>![\"version\",\"state\",\"locals\",\"instructions\"].includes(t))||!Array.isArray(n.state)||n.state.length>F.state||!C(n.locals,0,F.locals)||!Array.isArray(n.instructions)||!C(n.instructions.length,1,F.instructions))&&M(\"Bad version or limits.\");let r=new Set;for(let t of n.state)(!t||typeof t!=\"object\"||!Z(t.name)||r.has(t.name)||!Number.isFinite(t.initial)||Object.is(t.initial,-0)||Object.keys(t).some(o=>o!==\"name\"&&o!==\"initial\"))&&M(\"Invalid state slot.\"),r.add(t.name);return n}function we(e){let n=un(e),{instructions:r}=n,t=[0],o=[0],i=0,m=0;for(let[u,f]of r.entries()){(!Array.isArray(f)||!C(f[0],0,22))&&M(\"Unknown opcode.\");let[s,a]=f,p=u+1,d=0,l=0,y=1,I=s<=5||s===19||s===20||s===21;switch((f.length!==(I?2:1)||I&&typeof a!=\"number\")&&M(\"Invalid instruction operand.\"),s){case 0:Number.isFinite(a)||M(\"Non-finite literal.\"),Object.is(a,-0)&&M(\"Non-canonical literal.\"),l=1;break;case 1:C(a,0,an.length-1)||M(\"Invalid input slot.\"),l=1;break;case 2:case 4:C(a,0,n.state.length-1)||M(\"Invalid state slot.\"),d=s===4?1:0,l=1-d;break;case 3:case 5:C(a,0,n.locals-1)||M(\"Invalid local slot.\"),d=s===5?1:0,l=1-d;break;case 11:case 12:d=l=1;break;case 21:case 20:C(a,p,r.length-1)||M(\"Jump must target a later instruction.\"),d=s===21?1:0;break;case 19:C(a,0,ae.length-1)||M(\"Unrecognized math operation.\"),d=ae[a].arity,y=ae[a].cost,l=1;break;case 22:d=1;break;default:d=2,l=1}let c=t[u],b=o[u];(c===void 0||b===void 0)&&M(\"Unreachable instruction.\"),(c<d||s===22&&c!==1)&&M(\"Stack underflow or invalid return.\");let h=c-d+l,g=b+y;if(i=Math.max(i,h),m=Math.max(m,g),(i>F.stack||m>F.work)&&M(\"Execution budget exceeded.\"),s===22)continue;let k=w=>{w>=r.length&&M(\"Missing return.\"),t[w]!==void 0&&t[w]!==h&&M(\"Branches have different stack heights.\"),t[w]=h,o[w]=Math.max(o[w]??0,g)};s!==20&&k(p),(s===20||s===21)&&k(a)}return{program:n,maxWork:m,stackSize:i}}var pt=Object.freeze({nodes:64,connections:128,depth:32,expressions:256,params:32,bytes:128*1024}),K=Object.freeze({portableNyquist:44100/2,filterQ:1e3,gain:16,softClipDrive:16}),ke=Object.freeze({nodes:4,workPerSample:128,softClipWork:8,activeNodes:80,scheduledNodes:128}),mn=60,ce=2**-126;function H(e){return e.version<4&&e.nodes[0].kind===\"raw\"}function me(e){return e.kind===\"raw\"||e.kind===\"softClip\"}function Se(e){let n=0,r=0,t=0;for(let o of e)o.kind===\"raw\"?(r++,t+=we(o.program).maxWork):o.kind===\"softClip\"&&(t+=ke.softClipWork),me(o)&&n++;return{count:n,raw:r,work:t}}var ue=class extends Error{constructor(r,t){super(r);Y(this,\"expression\",t)}};function ee(e,n){let r=`Invalid Instrument IR. ${e}`;throw n?new ue(r,n.expression):new Error(r)}function ln(e,n,r){return(!e||typeof e!=\"object\"||Array.isArray(e)||Object.keys(e).some(t=>!n.includes(t)))&&ee(`Invalid ${r}.`),e}function pn(e,n){return(typeof e!=\"number\"||!Number.isFinite(e))&&ee(`Non-finite ${n}.`),Object.is(e,-0)&&ee(`Non-canonical ${n}.`),e}function Me(e,n,r){switch(e){case\"<\":return n<r;case\"<=\":return n<=r;case\">\":return n>r;case\">=\":return n>=r;case\"===\":return n===r;case\"!==\":return n!==r}}function xe(e){let n=ln(e,[\"attack\",\"decay\",\"sustain\",\"release\"],\"ADSR\");for(let[r,t]of[[\"attack\",60],[\"decay\",60],[\"sustain\",1],[\"release\",mn]]){let o=pn(n[r],`ADSR ${r}`);(o<0||o>t)&&ee(`ADSR ${r} must be between 0 and ${t}.`)}}var ve=[\"linear\",\"step\",\"quadIn\",\"quadOut\",\"quadInOut\",\"cubicIn\",\"cubicOut\",\"cubicInOut\",\"quartIn\",\"quartOut\",\"quartInOut\",\"quintIn\",\"quintOut\",\"quintInOut\",\"sineIn\",\"sineOut\",\"sineInOut\",\"expoIn\",\"expoOut\",\"expoInOut\",\"circIn\",\"circOut\",\"circInOut\",\"backIn\",\"backOut\",\"backInOut\",\"elasticIn\",\"elasticOut\",\"elasticInOut\",\"bounceIn\",\"bounceOut\",\"bounceInOut\",\"smoothStep\",\"smootherStep\"];function dn(e){return e}function fn(e){return e*e}function bn(e){return e*(2-e)}function hn(e){return e<.5?2*e*e:-1+(4-2*e)*e}function yn(e){return e*e*e}function gn(e){return 1+--e*e*e}function In(e){return e<.5?4*e*e*e:(e-1)*(2*e-2)*(2*e-2)+1}function wn(e){return e===1?1:1-Math.cos(e*Math.PI/2)}function kn(e){return Math.sin(e*Math.PI/2)}function Sn(e){return e===0||e===.5||e===1?e:(1-Math.cos(Math.PI*e))/2}function Mn(e){return e===0?0:Math.pow(2,10*e-10)}function xn(e){return e===1?1:1-Math.pow(2,-10*e)}function vn(e){return e===0||e===1?e:e<.5?Math.pow(2,20*e-10)/2:(2-Math.pow(2,-20*e+10))/2}function An(e){return e**4}function En(e){return 1-(1-e)**4}function Pn(e){return e<.5?8*e**4:1-(-2*e+2)**4/2}function Rn(e){return e**5}function On(e){return 1-(1-e)**5}function Cn(e){return e<.5?16*e**5:1-(-2*e+2)**5/2}function Nn(e){return 1-Math.sqrt(Math.max(0,1-e**2))}function Tn(e){return Math.sqrt(Math.max(0,1-(e-1)**2))}function _n(e){return e<.5?(1-Math.sqrt(Math.max(0,1-(2*e)**2)))/2:(Math.sqrt(Math.max(0,1-(-2*e+2)**2))+1)/2}function Fn(e){return e===0||e===1?e:2.70158*e**3-1.70158*e**2}function $n(e){return e===0||e===1?e:1+2.70158*(e-1)**3+1.70158*(e-1)**2}function Vn(e){if(e===0||e===1)return e;let n=1.70158*1.525;return e<.5?(2*e)**2*((n+1)*2*e-n)/2:((2*e-2)**2*((n+1)*(2*e-2)+n)+2)/2}function qn(e){return e===0||e===1?e:-(2**(10*e-10))*Math.sin((10*e-10.75)*(2*Math.PI/3))}function Ln(e){return e===0||e===1?e:2**(-10*e)*Math.sin((10*e-.75)*(2*Math.PI/3))+1}function Dn(e){if(e===0||e===1)return e;let n=Math.sin((20*e-11.125)*(2*Math.PI/4.5));return e<.5?-(2**(20*e-10)*n)/2:2**(-20*e+10)*n/2+1}function ne(e){if(e===0||e===1)return e;let n=7.5625,r=2.75;return e<1/r?n*e*e:e<2/r?n*(e-1.5/r)**2+.75:e<2.5/r?n*(e-2.25/r)**2+.9375:n*(e-2.625/r)**2+.984375}function Un(e){return e===0||e===1?e:1-ne(1-e)}function zn(e){return e===0||e===1?e:e<.5?(1-ne(1-2*e))/2:(1+ne(2*e-1))/2}function jn(e){return e*e*(3-2*e)}function Wn(e){return e**3*(e*(e*6-15)+10)}var Bn={linear:dn,quadIn:fn,quadOut:bn,quadInOut:hn,cubicIn:yn,cubicOut:gn,cubicInOut:In,quartIn:An,quartOut:En,quartInOut:Pn,quintIn:Rn,quintOut:On,quintInOut:Cn,sineIn:wn,sineOut:kn,sineInOut:Sn,expoIn:Mn,expoOut:xn,expoInOut:vn,circIn:Nn,circOut:Tn,circInOut:_n,backIn:Fn,backOut:$n,backInOut:Vn,elasticIn:qn,elasticOut:Ln,elasticInOut:Dn,bounceIn:Un,bounceOut:ne,bounceInOut:zn,smoothStep:jn,smootherStep:Wn};function Zn(e,n){let[r=0,t=0,o=1,i=1]=n,m=pe(e),u=m;for(let a=0;a<8;a+=1){let p=le(u,0,r,o,1)-m,d=Kn(u,0,r,o,1);if(Math.abs(p)<1e-5||Math.abs(d)<1e-5)break;u=pe(u-p/d)}let f=0,s=1;for(let a=0;a<12;a+=1){let p=le(u,0,r,o,1);if(Math.abs(p-m)<1e-5)break;p<m?f=u:s=u,u=(f+s)/2}return le(u,0,t,i,1)}function Ae(e,n,r){let t=pe(n);return e===\"step\"?0:e===\"bezier\"?Zn(t,r??[.25,.1,.25,1]):Bn[e]?.(t)??t}function le(e,n,r,t,o){let i=1-e;return i**3*n+3*i**2*e*r+3*i*e**2*t+e**3*o}function Kn(e,n,r,t,o){let i=1-e;return 3*i**2*(r-n)+6*i*e*(t-r)+3*e**2*(o-t)}function pe(e){return Math.max(0,Math.min(1,e))}var gt=2**31-1;var Hn=[...ve,\"bezier\"],It=new Set(Hn);var Gn=[.25,.1,.25,1];function D(e,n,r){let t=1-e;return 3*t*t*e*n+3*t*e*e*r+e*e*e}function te(e,n,r){if(e!==\"bezier\")return Ae(e,n);if(n<=0)return 0;if(n>=1)return 1;let[t,o,i,m]=r??Gn;if(t===o&&i===m)return n;let u=0,f=1,s=n;for(let a=0;a<8;a++){let p=D(s,t,i);if(p===n)return D(s,o,m);p<n?u=s:f=s;let d=1-s,l=3*(d*d*t+2*d*s*(i-t)+s*s*(1-i));if(l<=1e-4)break;let y=(p-n)/l;if(Math.abs(y)<=1e-13)return D(s-y,o,m);let I=s-y;if(I<=u||I>=f)break;s=I}for(let a=0;a<46;a++){let p=(u+f)*.5,d=D(p,t,i);if(d===n)return D(p,o,m);d<n?u=p:f=p}return D((u+f)*.5,o,m)}function U(e,n){let r=0,t=e.length;for(;r<t;){let o=r+t>>>1;e[o].frame<=n?r=o+1:t=o}return r}function re(e,n){if(!e.length)return;let r=U(e,n);if(!r)return e[0].value;let t=e[r-1],o=e[r];if(!o||t.easing===\"step\"||n===t.frame)return t.value;let i=(n-t.frame)/(o.frame-t.frame),m=t.easing===\"linear\"?i:te(t.easing,i,t.bezier);return t.value*(1-m)+o.value*m}function G(e,n){return Math.max(e.min??-1/0,Math.min(e.max??1/0,n??e.default))}var de={names:[],varying:[],nonlinear:[],conditional:[]},Ee=new WeakMap,Pe=new WeakMap,X=e=>[...new Set(e.flat())];function z(e){let n=Ee.get(e);if(n)return n;let r;switch(e.kind){case\"number\":case\"note\":case\"vel\":return de;case\"param\":r={...de,names:[e.name],varying:[e.name]};break;case\"midiToHz\":{let t=z(e.input);r={...t,nonlinear:t.varying};break}case\"compare\":case\"select\":{let t=e.kind===\"compare\"?[e.left,e.right]:[e.condition,e.whenTrue,e.whenFalse],o=X(t.map(i=>z(i).names));r={...de,names:o,conditional:o};break}default:{let t=z(e.left),o=z(e.right),i=X([t.names,o.names]),m=X([t.varying,o.varying]),u=e.kind===\"mul\"&&t.varying.length&&o.varying.length||e.kind===\"div\"&&o.varying.length?m:X([t.nonlinear,o.nonlinear]);r={names:i,varying:m,nonlinear:u,conditional:X([t.conditional,o.conditional])}}}return Ee.set(e,r),r}function oe(e){return z(e).names}function Re(e){let n=Pe.get(e);if(n)return n;let r=new Set,t=new Map,o=new Set,i=new Set;function m(s,a){let{names:p,nonlinear:d,conditional:l}=z(s);for(let y of p)r.add(y);if(a)for(let y of p)t.set(y,a);for(let y of d)i.add(y);for(let y of l)o.add(y)}function u(s,a){m(s.kind===\"value\"?s.value:s.scale,a)}for(let s of e.nodes)switch(s.kind){case\"osc\":s.frequency.kind===\"sweep\"?(m(s.frequency.from,\"Pitch sweep endpoints cannot be animated.\"),m(s.frequency.to,\"Pitch sweep endpoints cannot be animated.\")):m(s.frequency,\"Oscillator pitch cannot be animated.\");break;case\"gain\":u(s.level);break;case\"softClip\":m(s.drive,\"Instrument softClip drive cannot be keyframed.\");break;case\"lp\":case\"hp\":case\"bp\":u(s.cutoff,s.cutoff.kind===\"envelope\"?\"A filter cutoff with ADSR cannot be animated.\":void 0),m(s.q,\"Filter Q cannot be animated.\");break}let f=Object.fromEntries(e.params.map(({name:s})=>{let a=H(e)?\"Raw patches cannot read declared parameters.\":t.get(s)??(o.has(s)?\"Parameters used in select() or a comparison cannot be keyframed.\":i.has(s)?\"An automated control requires a linear expression of its parameters.\":r.has(s)?void 0:\"This parameter does not control the patch.\");return[s,a?{supported:!1,reason:a}:{supported:!0}]}));return Pe.set(e,f),f}function fe(e,n){return .8*(n?Math.min(1,.002*Math.max(20,e)):2e-4)}function Oe(e,n){return e>=0&&e<=n}function Ce(e,n){let r=[0],t=[[0,e.length-1]];for(;t.length;){let[o,i]=t.pop(),m=e[o],u=e[i],f=1,s=0;for(let a=o+1;a<i;a++){let p=e[a],d=ie(m,u,a-o,i-o);if(Oe(p,n.max)&&!Oe(d,n.max)){s=a;break}let l=Math.abs(d-p)/fe(p,n.frequency);l>f&&(s=a,f=l)}s?t.push([s,i],[o,s]):r.push(i)}return r}function ie(e,n,r,t){if(e===n||r===0)return e;if(r===t)return n;let o=r/t;return e*(1-o)+n*o}function Xn(e,n,r){if(e===\"sineInOut\")return Math.PI**2/2;if(e===\"sineIn\"||e===\"sineOut\")return(Math.PI/2)**2;if(e===\"smoothStep\")return 6;if(e===\"smootherStep\")return 15;if(e===\"backInOut\")return 80;if(e===\"backIn\"||e===\"backOut\")return 20;if(e===\"elasticInOut\"&&n>0&&r<1&&(r<=.5||n>=.5)){let t=20*Math.LN2,o=40*Math.PI/4.5;return(t*t+o*o)*2**(r<=.5?20*r-11:9-20*n)}if(e===\"bounceOut\"&&[1/2.75,2/2.75,2.5/2.75].every(t=>r<=t||n>=t))return 15.125}function be(e,n,r){let t=1-e;return 3*t*t*e*n+3*t*e*e*r+e*e*e}function Ne(e,n,r){let t=1-e;return 3*(t*t*n+2*t*e*(r-n)+e*e*(1-r))}function Te(e,n,r,t){if(e===0||e===1)return e;let o=e+(t?1e-14:-1e-14),i=0,m=1;for(let u=0;u<44;u++){let f=(i+m)*.5;be(f,n,r)<o?i=f:m=f}return t?m:i}function _e(e,n,r,t){let o=(n-e)/3,i=be(e,r,t),m=be(n,r,t);return[i,i+o*Ne(e,r,t),m-o*Ne(n,r,t),m]}function Fe(e,n,r,t,o,i,m){let u=n.frame-e.frame,f=(r-e.frame)/u,s=(t-e.frame)/u;if(s-f<1e-8)return!1;let a=n.value-e.value,p=te(e.easing,f,e.bezier),d=te(e.easing,s,e.bezier),l,y,I;if(e.easing===\"bezier\"){let[w,E,R,x]=e.bezier??[.25,.1,.25,1],S=Te(f,w,R,!1),v=Te(s,w,R,!0),P=_e(S,v,w,R),N=_e(S,v,E,x),T=(d-p)/(s-f);I=Math.max(...N.map((Q,L)=>Math.abs(Q-(p+(P[L]-f)*T))))+1e-13*(1+Math.abs(T)),l=Math.min(...N),y=Math.max(...N)}else{let w=Xn(e.easing,f,s);if(w===void 0)return!1;I=w*(s-f)**2/8,l=Math.min(p,d)-I,y=Math.max(p,d)+I}let c=e.value+a*l,b=e.value+a*y,h=Math.min(c,b),g=Math.max(c,b),k=(1+Math.abs(e.value)+Math.abs(n.value))*1e-10;return h-k>=Math.max(0,o.min??-1/0)&&g+k<=Math.min(i,o.max??1/0)&&I*Math.abs(a)+k<=fe(h,m)}var Qn=4*1024*1024,$e=16384,$=new Map,V=new Map,Ve=new WeakMap,he=0,ye=0,Yn=0;function j(e){let n=Ve.get(e);return n===void 0&&Ve.set(e,n=++Yn),n}function qe(e){return e.offsets.byteLength+e.levels.byteLength+(e.outside?.byteLength??0)+128}function Le(e,n,r,t,o,i){let m=e&&$.get(e);if(m)return $.delete(e),$.set(e,m),m;let u;if(i?.())u={offsets:Uint16Array.of(0,r-n),levels:Float64Array.of(t(n),t(r))};else{let s=Float64Array.from({length:r-n+1},(p,d)=>t(n+d)),a=Ce(s,o);u={offsets:Uint16Array.from(a),levels:Float64Array.from(a,p=>s[p]),...s.some(p=>p<0||p>o.max)?{outside:s}:{}}}if(!e)return u;let f=qe(u);for(;he+f>Qn&&$.size;){let[s,a]=$.entries().next().value;he-=qe(a),$.delete(s)}return $.set(e,u),he+=f,u}var De=1024;var et=4096;function ze(e){return new Error(`Instrument automation exceeds the ${e} remaining point budget for one voice. Gain and cutoff curves together may reach the limit around 21 seconds. Shorten the note or automate fewer controls.`)}function je(e,n,r){return r?Math.min(et,De+256*Math.max(0,Math.ceil(e/n)-1)):De}function ge(e){return e.easing!==\"linear\"&&e.easing!==\"step\"}function We(e,n,r){return!!(e&&Object.values(e).some(t=>t.some((o,i)=>ge(o)&&o.frame<r-1&&t[i+1]?.frame>n)))}function Be(e,n,r){if(!n)return;let t=Re(e),o=Object.entries(n).filter(([i])=>{let m=t[i];if(!m)return!1;if(m.supported)return!0;let u=`Instrument parameter \"${i}\" cannot be animated. ${m.reason}`;if(!r)throw new Error(u);return r(u),!1});return o.length===Object.keys(n).length?n:o.length?Object.fromEntries(o):void 0}function Ze(e,n,r,t){for(let o of[r.min,r.max]){if(o===void 0||o<=Math.min(e.value,n.value)||o>=Math.max(e.value,n.value))continue;let i=Math.max(Math.abs(e.value),Math.abs(n.value)),m=(o/i-e.value/i)/(n.value/i-e.value/i),u=e.frame+m*(n.frame-e.frame);t(Math.floor(u)),t(Math.ceil(u))}}function Ke(e,n,r,t,o,i,m,u){let f=oe(e).filter(p=>n[p]);if(!f.length)return;if(f.some(p=>n[p].some((d,l,y)=>ge(d)&&d.frame<o-1&&y[l+1]?.frame>t))){let p=u.cacheKey===void 0?void 0:`${j(n)}:${j(e)}:${u.cacheKey}`;if(u.unitScale===void 0||f.length!==1)return Ue(f,n,r,t,o,i,m,u,p);let d=f[0],l=`${j(n[d])}:${j(r.get(d))}:${u.sampleRate}:${u.max}:${u.frequency}:${u.unitScale}:${t}:${o}`,y=V.get(l);if(y){if(y.length>m)throw ze(m);return V.delete(l),V.set(l,y),y}let I=Ue(f,n,r,t,o,i,m,u,p);for(;ye+I.length>$e&&V.size;){let[c,b]=V.entries().next().value;ye-=b.length,V.delete(c)}return I.length<=$e&&(V.set(l,I),ye+=I.length),I}let s=new Map;function a(p,d=\"ramp\"){if(!(p<t||p>=o)&&((d===\"set\"||!s.has(p))&&s.set(p,d),s.size>m))throw new Error(\"Instrument automation exceeds the event limit for one voice.\")}a(t,\"set\"),a(o-1);for(let p of f){let d=n[p];for(let l=Math.max(0,U(d,t)-1);l<d.length;l++){let y=d[l],I=d[l+1];if(y.frame>=o||(a(y.frame),!I))break;y.easing===\"step\"?(a(I.frame-1),a(I.frame,\"set\")):Ze(y,I,r.get(p),a)}}return[...s].sort(([p],[d])=>p-d).map(([p,d])=>({sample:p,kind:d,level:u.validate(i(p))}))}function Ue(e,n,r,t,o,i,m,u,f){let s=new Map;function a(b,h=\"ramp\"){(!s.has(b)||h===\"set\")&&s.set(b,h)}for(let b of e){let h=n[b],g=Math.max(0,U(h,t)-1);for(let k=g;k<h.length;k++){let w=h[k],E=h[k+1];if(a(w.frame,h[k-1]?.easing===\"step\"?\"set\":\"ramp\"),w.frame>=o||!E)break;w.easing===\"step\"?a(E.frame-1):w.easing===\"linear\"&&Ze(w,E,r.get(b),a)}}let p=[...s.keys()].sort((b,h)=>b-h),d=new Map,l=u.unitScale===void 0||e.length!==1?void 0:{track:n[e[0]],declaration:r.get(e[0]),scale:u.unitScale},y=Math.max(1,Math.min(1024,Math.round(u.sampleRate*512/48e3))),I=0;function c(b,h,g=\"ramp\"){if(b<t||b>=o)return;if((!d.get(b)||g===\"set\")&&d.set(b,{sample:b,level:u.validate(h),kind:b===t?\"set\":g}),d.size>m)throw ze(m)}t<p[0]&&c(t,i(t)),o-1>p[p.length-1]&&c(o-1,i(o-1));for(let b=0;b<p.length;b++){let h=p[b],g=p[b+1];if(h>=o)break;if(c(h,i(h),s.get(h)),g===void 0||g<=t)continue;let k=Math.max(t,h),w=Math.min(o-1,g);if(s.get(g)===\"set\"){c(k,i(k));continue}if(!e.some(S=>{let v=n[S],P=U(v,h);return P>0&&P<v.length&&ge(v[P-1])})){c(k,i(k)),c(w,i(w));continue}let R=h+Math.floor((k-h)/y)*y,x=l?U(l.track,h):0;for(let S=R;S<g&&S<=w;S+=y){let v=Math.min(g,S+y);if((I+=v-S+1)>u.sampleRate*64)throw new Error(\"Instrument automation exceeds the per-voice sample planning budget.\");let P;if(l&&x>0&&x<l.track.length){let A=l.track[x-1],_=l.track[x],W=`unit:${j(l.track)}:${j(l.declaration)}:${u.sampleRate}:${u.max}:${u.frequency}:${S}:${v}`;P=Le(W,S,v,B=>G(l.declaration,re(l.track,B)),u,()=>Fe(A,_,S,v,l.declaration,u.max,u.frequency)),P.outside&&(P=void 0)}let{offsets:N,levels:T,outside:Q}=P??Le(f===void 0?void 0:`${f}:${S}:${v}`,S,v,i,u),L=P?l.scale:1;if(Q)for(let A=Math.max(t,S);A<=Math.min(o-1,v);A++)u.validate(Q[A-S]);for(let A=1;A<N.length;A++){let _=N[A-1],W=N[A],B=Math.max(k-S,_),se=Math.min(w-S,W);B>se||(c(S+B,ie(T[A-1]*L,T[A]*L,B-_,W-_)),c(S+se,ie(T[A-1]*L,T[A]*L,se-_,W-_)))}}}return c(t,d.get(t)?.level??i(t),\"set\"),c(o-1,d.get(o-1)?.level??i(o-1)),[...d.values()].sort((b,h)=>b.sample-h.sample)}function He(e,n,r,t){return n?G(e,re(n,r)):t}var Ge=new WeakMap;function q(e){let n=Ge.get(e);if(n!==void 0)return n;let r=0;return e.kind===\"note\"?r=1:e.kind===\"vel\"?r=2:e.kind===\"midiToHz\"?r=q(e.input):e.kind===\"select\"?r=q(e.condition)|q(e.whenTrue)|q(e.whenFalse):\"left\"in e&&(r=q(e.left)|q(e.right)),Ge.set(e,r),r}function O(e,n,r,t){if(!Number.isFinite(e)||e<n||e>r)throw new Error(`Instrument ${t} must be between ${n} and ${r}.`);return e}function Xe(e){if(!Number.isSafeInteger(e)||e<=0||e>Number.MAX_SAFE_INTEGER/60)throw new Error(\"Invalid Instrument sample rate.\")}function nt(e,n){return xe(e),Xe(n),{attackSamples:Math.round(e.attack*n),decaySamples:Math.round(e.decay*n),sustain:e.sustain,releaseSamples:Math.round(e.release*n)}}function Je(e,n){if(e.oneShot!==void 0)return{releaseSamples:0,oneShotSamples:Math.max(1,Math.round(e.oneShot*n))};if(e.releaseFade!==void 0){let t=Math.max(1,Math.round(e.releaseFade*n));return{releaseSamples:t,releaseFadeSamples:t}}let r=0;for(let t of e.nodes){let o=t.kind===\"gain\"?t.level:t.kind===\"lp\"||t.kind===\"hp\"||t.kind===\"bp\"?t.cutoff:void 0;o?.kind===\"envelope\"&&(r=Math.max(r,o.adsr.release))}return{releaseSamples:Math.round(r*n)}}function Qe(e,n,r,t){if(t.oneShotSamples!==void 0){let m=e+Math.min(t.oneShotSamples,r-e);return{offSample:m,endSample:m,boundaryFade:!0}}let o=Math.min(r,n),i=o+Math.min(r-o,t.releaseSamples);return{offSample:o,endSample:i,boundaryFade:i===r}}function Ye(e,{note:n,velocity:r,sampleRate:t,parameterValues:o,automation:i}){if(!Number.isInteger(n)||!Number.isInteger(r))throw new Error(\"Instrument note and velocity must be MIDI integers.\");O(n,0,127,\"note\"),O(r,0,127,\"velocity\"),Xe(t);let m=t/2,u=r/127,f=new Map(e.params.map(c=>[c.name,G(c,o?.[c.name])])),s=new Map(i?e.params.map(c=>[c.name,c]):[]),a=i&&We(i.tracks,i.start,i.end),p=i?je(i.end-i.start,t,!!a):0,d=0;function l(c,b){let h;switch(c.kind){case\"number\":h=c.value;break;case\"note\":h=n;break;case\"vel\":h=u;break;case\"param\":{let g=f.get(c.name)??NaN;h=b===void 0||!i?g:He(s.get(c.name),i.tracks[c.name],b,g);break}case\"midiToHz\":h=440*2**((l(c.input,b)-69)/12);break;case\"compare\":h=Number(Me(c.operator,l(c.left,b),l(c.right,b)));break;case\"select\":h=l(l(c.condition,b)===0?c.whenFalse:c.whenTrue,b);break;case\"add\":h=l(c.left,b)+l(c.right,b);break;case\"sub\":h=l(c.left,b)-l(c.right,b);break;case\"mul\":h=l(c.left,b)*l(c.right,b);break;case\"div\":h=l(c.left,b)/l(c.right,b);break}if(!Number.isFinite(h))throw new Error(`Instrument ${c.kind} expression produced a non-finite value.`);return h}function y(c,b,h){let g=c.kind===\"value\"?c.value:c.scale,k=g.kind===\"param\"?1:h===\"gain\"&&g.kind===\"mul\"&&(g.left.kind===\"param\"&&g.right.kind===\"vel\"||g.right.kind===\"param\"&&g.left.kind===\"vel\")?u:void 0,w=a?q(g):0,E=a&&i?JSON.stringify([t,b,w&1?n:0,w&2?r:0,oe(g).filter(x=>!i.tracks[x]).map(x=>f.get(x))]):void 0,R=i&&Ke(g,i.tracks,s,i.start,i.end,x=>l(g,x),p-d,{sampleRate:t,max:b,cacheKey:E,unitScale:k,frequency:h===\"filter cutoff\",validate:x=>O(x,0,b,h)});return d+=R?.length??0,{value:R?.[0].level??O(l(g),0,b,h),...c.kind===\"envelope\"?{envelope:nt(c.adsr,t)}:{},...R?{automation:R}:{}}}let I=e.nodes.map(c=>{switch(c.kind){case\"osc\":{let{id:b,wave:h,frequency:g}=c;if(g.kind!==\"sweep\")return{id:b,kind:\"osc\",wave:h,frequency:O(l(g),0,m,\"oscillator frequency\")};let k=Math.min(m,K.portableNyquist),w=O(l(g.from),0,k,\"pitch sweep frequency\"),E=O(l(g.to),0,k,\"pitch sweep frequency\");if(g.curve===\"exponential\"&&(w<ce||E<ce))throw new Error(\"Exponential pitch sweeps require positive frequencies at or above the smallest normal AudioParam value.\");return{id:b,kind:\"osc\",wave:h,frequency:w,sweep:{target:E,samples:Math.max(1,Math.round(g.seconds*t)),curve:g.curve}}}case\"lp\":case\"hp\":case\"bp\":return{...c,cutoff:y(c.cutoff,m,\"filter cutoff\"),q:O(l(c.q),0,K.filterQ,\"filter Q\")};case\"gain\":return{...c,level:y(c.level,K.gain,\"gain\")};case\"softClip\":return{...c,drive:O(l(c.drive),0,K.softClipDrive,\"softClip drive\")};case\"mix\":case\"noise\":return c;case\"raw\":{if(c.oneShot===void 0)return c;let{id:b,kind:h,program:g}=c;return{id:b,kind:h,program:g,oneShotSamples:Math.max(1,Math.round(c.oneShot*t))}}}});return{sampleRate:t,nodes:I,output:e.output,connections:e.connections,...d?{automationEvents:d}:{},...a?{nonlinearAutomation:!0}:{}}}var tt=Object.freeze({eventsPerVisit:32,bytesPerVisit:4096,eventsPerSecond:240,pendingPerPlacement:8,pendingMilliseconds:150,liveVoices:8});var Zt=2**31-1;var Kt=1024*1024;var Ht=1024*1024;var tr=Object.freeze({active:32,retiring:8});var ir=Object.freeze({generation:0,anchor:null});function en(e,n){let{identity:r,startSample:t,offSample:o,hardEndSample:i,note:m,velocity:u}=n;if(![t,o,i].every(I=>Number.isSafeInteger(I)&&I>=0)||t>=o||o>i)throw new Error(\"Invalid Instrument note interval.\");let f=Je(e,n.sampleRate),s=Qe(t,o,i,f),a=Be(e,n.automationTracks,n.onUnsupportedAutomation),p=Ye(e,{...n,automation:a&&{tracks:a,start:t,end:s.endSample}}),d=e.nodes.some(me)?Se(e.nodes):void 0,l=H(e),y=l?d.work:null;return{identity:r,startSample:t,...s,rawWork:y,note:m,velocity:u,...f,plan:p,...d&&!l?{worklets:d}:{}}}var J=new Map,Ie=globalThis;Ie.onmessage=({data:{id:e,programId:n,program:r,input:t}})=>{r&&(J.size===32&&J.delete(J.keys().next().value),J.set(n,r));try{let f=function(a){let{automation:p,...d}=a;if(!p)return a;let l=Float64Array.from(p,c=>c.sample),y=Float64Array.from(p,c=>c.level),I=Uint8Array.from(p,c=>+(c.kind===\"ramp\"));return u.push(l.buffer,y.buffer,I.buffer),{...d,packedAutomation:{samples:l,levels:y,ramp:I}}};var o=f;let i=J.get(n);if(!i)throw new Error(\"Instrument curve program is unavailable.\");let m=en(i.ir,{...t,automationTracks:i.automationTracks}),u=[],s=m.plan.nodes.map(a=>a.kind===\"gain\"?{...a,level:f(a.level)}:a.kind===\"lp\"||a.kind===\"hp\"||a.kind===\"bp\"?{...a,cutoff:f(a.cutoff)}:a);Ie.postMessage({id:e,voice:{...m,plan:{...m.plan,nodes:s}}},u)}catch(i){Ie.postMessage({id:e,error:i instanceof Error?i.message:\"Invalid Instrument automation.\"})}};})();\n", Bs = "\"use strict\";(()=>{var h=Object.freeze({inputBytes:33554432,workingBytes:138412032,seconds:30,concurrentDecodes:2,minRate:8e3,maxRate:96e3});var ae=new Set([\"prototype\",...Object.getOwnPropertyNames(Object.prototype)]);var B=[\"linear\",\"step\",\"quadIn\",\"quadOut\",\"quadInOut\",\"cubicIn\",\"cubicOut\",\"cubicInOut\",\"quartIn\",\"quartOut\",\"quartInOut\",\"quintIn\",\"quintOut\",\"quintInOut\",\"sineIn\",\"sineOut\",\"sineInOut\",\"expoIn\",\"expoOut\",\"expoInOut\",\"circIn\",\"circOut\",\"circInOut\",\"backIn\",\"backOut\",\"backInOut\",\"elasticIn\",\"elasticOut\",\"elasticInOut\",\"bounceIn\",\"bounceOut\",\"bounceInOut\",\"smoothStep\",\"smootherStep\"];var le=2**31-1;var K=[...B,\"bezier\"],pe=new Set(K);var we=2**31-1;var he=1024*1024;var Se=1024*1024;var U=1200;var V=\"bandlimited-v1\",l=32,p=l/2,S=1024,L=(S+1)*l,m=3.141592653589793,G=.6931471805599453,$=Object.freeze({retainedBytes:64*1024**2,entryBytes:24*1024**2,concurrentJobs:2,pitchCents:U});function v(e){return Number.isInteger(e)&&e>=0&&e<=127}function X({rootNote:e,cents:n}){if(!v(e)||!Number.isInteger(n)||Math.abs(n)>$.pitchCents)throw new RangeError(\"Invalid Sample tuning.\")}function Y(e,n){if(X(e),!v(n))return;let t=100*(n-e.rootNote)+e.cents;if(Math.abs(t)>$.pitchCents)return;let a=t/100/12,s=Math.floor(a),o=(a-s)*G,r=1,i=1;for(let u=1;u<=18;u++)i*=o/u,r+=i;return s===-1&&(r*=.5),s===1&&(r*=2),Math.fround(r)}function J(e){let n=new DataView(new ArrayBuffer(4));return n.setFloat32(0,e),n.getUint32(0)}function Q(e,n){if(typeof e.revision!=\"string\"||!e.revision||!Number.isSafeInteger(e.sampleRate)||e.sampleRate<h.minRate||e.sampleRate>h.maxRate||e.channels!==1&&e.channels!==2||!Number.isSafeInteger(e.frames)||e.frames<1||e.frames>h.seconds*e.sampleRate)throw new RangeError(\"Invalid decoded Sample shape.\");if(n.order!==\"forward-decoded\"||!Number.isSafeInteger(n.startFrame)||!Number.isSafeInteger(n.endFrame)||n.startFrame<0||n.endFrame<=n.startFrame||n.endFrame>e.frames)throw new RangeError(\"Invalid Sample trim on the decoded frame grid.\")}function Z(e,n,t){return{startFrame:Math.floor(n*e)-p+1,endFrame:Math.floor((t-1)*e)+p+1}}function ee(e,n,t,a){let s=Math.max(0,n+e.startFrame),o=Math.min(t,n+e.endFrame);return a?{startFrame:t-o,endFrame:t-s}:{startFrame:s,endFrame:o}}function ne(e,n,t,a,s){if(Q(e,n),t!==\"forward\"&&t!==\"reverse\")throw new RangeError(\"Invalid Sample direction.\");let o=Y(a,s);if(o===void 0)return;let r=t===\"forward\"?{startInPlaybackOrder:n.startFrame,endInPlaybackOrder:n.endFrame}:{startInPlaybackOrder:e.frames-n.endFrame,endInPlaybackOrder:e.frames-n.startFrame},i=Math.ceil((n.endFrame-n.startFrame)/o),u=Float32Array.BYTES_PER_ELEMENT*e.channels*i,f=Z(o,0,i),c=ee(f,r.startInPlaybackOrder,e.frames,t===\"reverse\"),E=Float32Array.BYTES_PER_ELEMENT*(c.endFrame-c.startFrame)*e.channels,y=Float32Array.BYTES_PER_ELEMENT*(f.endFrame-f.startFrame),g=Float64Array.BYTES_PER_ELEMENT*L;return{key:JSON.stringify([V,e.revision,e.sampleRate,e.channels,e.frames,r.startInPlaybackOrder,r.endInPlaybackOrder,t,J(o)]),recipe:{source:{...e},forwardTrim:{...n},direction:t,tuning:{...a},note:s},playbackTrim:r,inputWindow:c,step:o,outputFrames:i,outputBytes:u,workingBytes:E+y+g+2*u}}function A(e){let n=e-Math.round(e/(2*m))*2*m;n>m/2&&(n=m-n),n<-m/2&&(n=-m-n);let t=n,a=n;for(let s=1;s<=12;s++)a*=-n*n/(2*s*(2*s+1)),t+=a;return t}var _,C;function te(e){if(e<.5||e>2||Math.fround(e)!==e)throw new RangeError(\"Invalid bandlimited Sample step.\");let n=.92*Math.min(1,1/e),t=_??(_=new Float64Array(L));if(C===n)return t;for(let a=0;a<=S;a++){let s=a*l,o=0;for(let r=0;r<l;r++){let i=r-p+1-a/S,u=m*(n*i),f=.42+.5*A(m*(i/p)+m/2)+.08*A(2*m*(i/p)+m/2),c=n*(u===0?1:A(u)/u)*f;t[s+r]=c,o+=c}for(let r=0;r<l;r++)t[s+r]/=o}return C=n,t}function O(e,n){if(!e?.source||!e.forwardTrim||!e.tuning)throw new RangeError(\"Missing bandlimited Sample recipe.\");let{source:t,forwardTrim:a,direction:s,tuning:o,note:r}=e,i=ne(t,a,s,o,r);if(i===void 0||i.key!==n)throw new RangeError(\"Invalid bandlimited Sample plan key.\");return i}function D(e,n,t){return re(e,n,t,void 0,!0)}function re(e,n,t,a,s){let o=O(n?.recipe,t);if(n.key!==t)throw new RangeError(\"Invalid bandlimited Sample plan key.\");if(n.outputFrames!==o.outputFrames||n.outputBytes!==o.outputBytes||n.workingBytes!==o.workingBytes||n.step!==o.step||n.playbackTrim.startInPlaybackOrder!==o.playbackTrim.startInPlaybackOrder||n.playbackTrim.endInPlaybackOrder!==o.playbackTrim.endInPlaybackOrder||n.inputWindow.startFrame!==o.inputWindow.startFrame||n.inputWindow.endFrame!==o.inputWindow.endFrame)throw new RangeError(\"Inconsistent bandlimited Sample plan.\");let{startFrame:r,endFrame:i}=a??{startFrame:0,endFrame:o.outputFrames};if(!Number.isSafeInteger(r)||!Number.isSafeInteger(i)||r<0||i<r||i>n.outputFrames)throw new RangeError(\"Invalid bandlimited output frame range.\");let{source:u,direction:f}=o.recipe,c=s?o.inputWindow.startFrame:0,E=s?o.inputWindow.endFrame:u.frames;if(!Array.isArray(e)||e.length!==u.channels||e.some(I=>!(I instanceof Float32Array)||I.length!==E-c))throw new RangeError(\"Sample PCM does not match the planned decoded shape.\");if(r===i)return e.map(()=>new Float32Array(0));let{step:y,playbackTrim:g}=o,z=te(y),b=Z(y,r,i),k=new Float32Array(b.endFrame-b.startFrame),x=g.startInPlaybackOrder+b.startFrame,M=Math.max(0,x),F=Math.min(u.frames,g.startInPlaybackOrder+b.endFrame);return e.map(I=>{if(f===\"forward\")k.set(I.subarray(M-c,F-c),M-x);else for(let d=M;d<F;d++)k[d-x]=I[u.frames-1-d-c];let R=new Float32Array(i-r);for(let d=r;d<i;d++){let P=d*y,T=Math.floor(P),q=Math.round((P-T)*S)*l,H=T-p+1-b.startFrame,N=0;for(let w=0;w<l;w++)N+=k[H+w]*z[q+w];R[d-r]=N}return R})}self.onmessage=({data:e})=>{let n=e?.id,t=e?.key,a,s=[];try{if(e.kind!==\"derive\"||!Number.isSafeInteger(n)||n<1||typeof t!=\"string\")throw new Error(\"Invalid Sample Worker request.\");let o=O(e.recipe,t),r=D(e.pcm,o,t);for(let i of r)for(let u=0;u<i.length;u++)if(!Number.isFinite(i[u]))throw new Error(\"Invalid Sample Worker PCM.\");s=r.map(i=>i.buffer),a={kind:\"ready\",id:n,key:t,pcm:r}}catch{a={kind:\"failed\",id:n,key:t}}self.postMessage(a,{transfer:s})};})();\n", Vs = 3, Hs = 3e3;
+function Us(e) {
 	return e.aborted ? Promise.resolve(void 0) : new Promise((t) => {
 		let n = (n) => {
 			clearTimeout(i), e.removeEventListener("abort", r), t(n);
-		}, r = () => n(), i = setTimeout(r, gs);
-		e.addEventListener("abort", r, { once: !0 }), import("./playerMusicFallbackAssets-oI7z4aYF.js").then((e) => n(e.compilerHtml), r);
+		}, r = () => n(), i = setTimeout(r, Hs);
+		e.addEventListener("abort", r, { once: !0 }), import("./playerMusicFallbackAssets-B6ud9Xlc.js").then((e) => n(e.compilerHtml), r);
 	});
 }
-function vs(e) {
+function Ws(e) {
 	return new URL(e, import.meta.url).href;
 }
-function ys(e, t) {
-	let n = vs(t);
+function Gs(e, t) {
+	let n = Ws(t);
 	return e && e !== n ? [e, n] : [n];
 }
-function bs(e, t, n, r) {
+function Ks(e, t, n, r) {
 	let i = new AbortController(), a = 0, o = 0, s, c, l;
 	async function u(n) {
 		if (i.signal.aborted) return;
@@ -9567,15 +9879,15 @@ function bs(e, t, n, r) {
 		}
 	}
 	async function d() {
-		for (let e of ys(r, "music-compiler.html")) {
+		for (let e of Gs(r, "music-compiler.html")) {
 			let t = await u({ source: { url: e } });
 			if (t || i.signal.aborted) return t;
 		}
-		let e = await _s(i.signal);
+		let e = await Us(i.signal);
 		return e ? u({ source: { srcdoc: e } }) : void 0;
 	}
 	async function f() {
-		return c || (!l && o < hs && (o++, l = d().catch(() => void 0).finally(() => {
+		return c || (!l && o < Vs && (o++, l = d().catch(() => void 0).finally(() => {
 			l = void 0;
 		})), l);
 	}
@@ -9596,41 +9908,41 @@ function bs(e, t, n, r) {
 		}
 	};
 }
-function xs(e) {
-	return bs(es, {
+function qs(e) {
+	return Ks(Es, {
 		instrumentId: "macroflush-compiler-probe",
 		projectGeneration: 0,
 		source: "return voice(() => osc('sine', 440));"
-	}, (e) => Ri(e, e === "cancelled" ? "Instrument compilation was cancelled." : "Player Instrument compiler is unavailable."), e);
+	}, (e) => Vi(e, e === "cancelled" ? "Instrument compilation was cancelled." : "Player Instrument compiler is unavailable."), e);
 }
-function Ss(e) {
-	return bs(ns, {
+function Js(e) {
+	return Ks(Os, {
 		effectId: "macroflush-effect-probe",
 		projectGeneration: 0,
 		source: "return effect(({ input }) => input);"
-	}, (e) => Yo(e, e === "cancelled" ? "Effect compilation was cancelled." : "Player Effect compiler is unavailable."), e);
+	}, (e) => vs(e, e === "cancelled" ? "Effect compilation was cancelled." : "Player Effect compiler is unavailable."), e);
 }
-function Cs() {
+function Ys() {
 	let e = new URL(import.meta.url).origin;
-	if (e !== "null" && e === location.origin) return Pt();
-	let t = URL.createObjectURL(new Blob([ms], { type: "text/javascript" }));
+	if (e !== "null" && e === location.origin) return Ft();
+	let t = URL.createObjectURL(new Blob([Bs], { type: "text/javascript" }));
 	try {
 		return new Worker(t);
 	} finally {
 		URL.revokeObjectURL(t);
 	}
 }
-function ws({ compilerUrl: e, clock: t = "follower", onClockMismatch: n = () => {}, interpolationIds: r, effects: i = !1 }) {
-	let a = 48e3, o = xs(e), s = new AbortController(), c = r?.size ? Wt({ spawn: Cs }) : void 0, l = new URL(import.meta.url).origin === location.origin ? void 0 : ps, u = Io({
+function Xs({ compilerUrl: e, clock: t = "follower", onClockMismatch: n = () => {}, interpolationIds: r, effects: i = !1 }) {
+	let a = 48e3, o = qs(e), s = new AbortController(), c = r?.size ? Gt({ spawn: Ys }) : void 0, l = new URL(import.meta.url).origin === location.origin ? void 0 : zs, u = Yo({
 		compiler: o,
-		...i && { effectCompiler: Ss(e) },
+		...i && { effectCompiler: Js(e) },
 		preferredSampleRate: a,
 		masterGain: !0,
 		...c && r && {
 			samplePreparationScope: c,
 			editorSampleInterpolation: { enabledInstrumentIds: r }
 		},
-		loadWorklet: (e) => fs(e, s.signal),
+		loadWorklet: (e) => Rs(e, s.signal),
 		...l && { createPlanningWorker() {
 			let e = URL.createObjectURL(new Blob([l], { type: "text/javascript" }));
 			try {
@@ -9647,12 +9959,12 @@ function ws({ compilerUrl: e, clock: t = "follower", onClockMismatch: n = () => 
 				return new AudioContext();
 			}
 		}
-	}), d = cs(u, t, n, c ? u : void 0), f = () => d.setVisible(document.visibilityState !== "hidden");
+	}), d = Ps(u, t, n, c ? u : void 0), f = () => d.setVisible(document.visibilityState !== "hidden");
 	return document.addEventListener("visibilitychange", f), f(), {
 		...d,
 		setRoot(e, t, n, r, i) {
 			d.setRoot({
-				...fn(e, t, n, r, null),
+				...pn(e, t, n, r, null),
 				sampleSources: c && i ? {
 					...i,
 					cacheScope: String(t)
@@ -9681,4 +9993,4 @@ function ws({ compilerUrl: e, clock: t = "follower", onClockMismatch: n = () => 
 	};
 }
 //#endregion
-export { ws as createPlayerMusicEngine };
+export { Xs as createPlayerMusicEngine };
