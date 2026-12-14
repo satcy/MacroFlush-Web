@@ -28,7 +28,7 @@ export const musicEffectsLesson = {
     },
     {
       title: "LeadにDelayを追加する",
-      text: "開始用をEditorで開きます。Leadのインサートだけが空で、EffectアセットはProjectにあります。TimelineでLeadのレイヤー名を選び、Inspectorの **Inserts** を開きます。**Select Effect** で **Delay** を選んで **Add** を押します。\n\n表のDelayの値を入れ、各欄をEnterで確定します。108 BPMでは1拍が約0.556秒で、0.417秒はその4分の3にあたる付点8分音符です。`feedback` は反復の戻り量、`mix` は加工音の割合です。Leadの **S**（Solo）をオンにしてPlayし、Delayのオン/オフボタンで加工前後を聴き比べます。",
+      text: "開始用をEditorで開きます。Leadのインサートだけが空で、EffectアセットはProjectにあります。TimelineでLeadのレイヤー名を選び、Inspectorの **Inserts** を開きます（0.4.19以降は最初から開いています）。**Select Effect** で **Delay** を選んで **Add** を押します。\n\n表のDelayの値を入れ、各欄をEnterで確定します。108 BPMでは1拍が約0.556秒で、0.417秒はその4分の3にあたる付点8分音符です。`feedback` は反復の戻り量、`mix` は加工音の割合です。Leadの **S**（Solo）をオンにしてPlayし、Delayのオン/オフボタンで加工前後を聴き比べます。",
       table: delayTable
     },
     {
@@ -65,7 +65,7 @@ export const musicEffectsLessonEnglish = {
     },
     {
       title: "Add Delay to the Lead",
-      text: "Open the starter in the Editor. The Lead starts with an empty insert chain, and the Effect assets are in Project. On the Timeline, select the Lead layer by its name and expand **Inserts** in the Inspector. Choose **Delay** under **Select Effect**, then press **Add**.\n\nEnter the Delay values from the table and press Enter to commit each field. At 108 BPM, one beat is about 0.556 s. The 0.417 s delay is three quarters of a beat, or a dotted eighth note. `feedback` controls how much of the signal repeats, and `mix` sets the processed share. Turn on the Lead layer’s **S** (Solo) button, press Play and toggle the Delay on/off button to compare the dry and processed sounds.",
+      text: "Open the starter in the Editor. The Lead starts with an empty insert chain, and the Effect assets are in Project. On the Timeline, select the Lead layer by its name and expand **Inserts** in the Inspector (since 0.4.19 it is open by default). Choose **Delay** under **Select Effect**, then press **Add**.\n\nEnter the Delay values from the table and press Enter to commit each field. At 108 BPM, one beat is about 0.556 s. The 0.417 s delay is three quarters of a beat, or a dotted eighth note. `feedback` controls how much of the signal repeats, and `mix` sets the processed share. Turn on the Lead layer’s **S** (Solo) button, press Play and toggle the Delay on/off button to compare the dry and processed sounds.",
       table: delayTable
     },
     {

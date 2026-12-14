@@ -555,6 +555,110 @@
     return typeof expr === "number" ? expr : "param" in expr ? params.get(expr.param) : applyEffectMath(expr.operator, evaluateEffectControl(expr.left, params), evaluateEffectControl(expr.right, params));
   }
 
+  // src/music/effectAutomation.ts
+  function cursor({ samples, values, step }, ramp) {
+    const incoming = new Float64Array(samples.length);
+    incoming[0] = values[0];
+    function level(i, at) {
+      const elapsed = at - samples[i];
+      const target = step[i] || i + 1 === samples.length ? values[i] : values[i] + (values[i + 1] - values[i]) * (elapsed / (samples[i + 1] - samples[i]));
+      return i && step[i - 1] && elapsed < ramp ? incoming[i] + (target - incoming[i]) * (elapsed / ramp) : target;
+    }
+    for (let i = 1; i < samples.length; i++) incoming[i] = level(i - 1, samples[i]);
+    let index2 = -1;
+    return {
+      value: values[0],
+      reset() {
+        index2 = -1;
+      },
+      advance(at) {
+        if (index2 < 0 || at < samples[index2]) {
+          let lo = 0, hi = samples.length;
+          while (lo + 1 < hi) {
+            const mid = lo + hi >>> 1;
+            if (samples[mid] <= at) lo = mid;
+            else hi = mid;
+          }
+          index2 = lo;
+        }
+        while (index2 + 1 < samples.length && samples[index2 + 1] <= at) index2++;
+        this.value = at < samples[0] ? values[0] : level(index2, at);
+      }
+    };
+  }
+  function createEffectAutomation(ir, plan, sampleRate2, ramp, base, previous) {
+    if (plan.sampleRate !== sampleRate2 || !Array.isArray(plan.tracks) || plan.tracks.length > 16) throw new Error("Invalid Effect automation plan.");
+    const tracks = /* @__PURE__ */ new Map();
+    let total = 0;
+    for (const track of plan.tracks) {
+      const { name, samples, values, step } = track;
+      const param = ir.params.find((p) => p.name === name);
+      if (!param || tracks.has(name) || !(samples instanceof Float64Array) || !(values instanceof Float64Array) || !(step instanceof Uint8Array) || !samples.length || samples.length > 4096 || (total += samples.length) > 8192 || samples.length !== values.length || samples.length !== step.length) throw new Error("Invalid Effect track.");
+      const { min, max, integer: integer2 } = paramBounds(param);
+      for (let i = 0; i < samples.length; i++) {
+        if (!Number.isSafeInteger(samples[i]) || samples[i] < 0 || i && samples[i] <= samples[i - 1] || step[i] > 1 || !Number.isFinite(values[i]) || values[i] < min || values[i] > max || integer2 && !Number.isInteger(values[i])) throw new Error("Invalid Effect key for " + name);
+      }
+      tracks.set(name, cursor(track, ramp));
+    }
+    const all = [...tracks.values()];
+    const used = /* @__PURE__ */ new Set();
+    const manual = /* @__PURE__ */ new Map();
+    const controls = ir.nodes.map((node) => node.controls.map((expr, slot) => {
+      let dynamic = false;
+      function bind(e) {
+        if (typeof e === "number") return () => e;
+        if ("param" in e) {
+          const track = tracks.get(e.param);
+          if (track) {
+            if (!(node.kind === "gain" || node.kind === "softClip" || node.kind === "tremolo" && slot === 1)) {
+              throw new Error(e.param + " cannot be automated because it controls " + node.kind + "[" + slot + "].");
+            }
+            used.add(e.param);
+            dynamic = true;
+            return () => track.value;
+          }
+          const value = base.get(e.param);
+          const state = manual.get(e.param) ?? previous?.get(e.param) ?? { value, target: value, delta: 0, remaining: 0 };
+          manual.set(e.param, state);
+          return () => state.value;
+        }
+        const a = bind(e.left), b = bind(e.right);
+        return () => applyEffectMath(e.operator, a(), b());
+      }
+      const read = bind(expr);
+      return dynamic ? read : void 0;
+    }));
+    if (used.size !== tracks.size) throw new Error("Unused Effect automation parameter.");
+    const siblings = [...manual.values()];
+    return {
+      controls,
+      manual,
+      set(values) {
+        for (const [name, state] of manual) {
+          const target = values.get(name);
+          if (target === state.target) continue;
+          state.target = target;
+          state.delta = (target - state.value) / ramp;
+          state.remaining = ramp;
+        }
+      },
+      reset() {
+        for (const track of all) track.reset();
+        for (const state of siblings) {
+          state.value = state.target;
+          state.remaining = 0;
+        }
+      },
+      advance(at) {
+        for (let i = 0; i < all.length; i++) all[i].advance(at);
+        for (let i = 0; i < siblings.length; i++) {
+          const state = siblings[i];
+          if (state.remaining) state.value = --state.remaining ? state.value + state.delta : state.target;
+        }
+      }
+    };
+  }
+
   // src/music/granularDsp.ts
   var TAU = 2 * Math.PI;
   var PAN_SALT = 2654435769;
@@ -786,6 +890,17 @@
     const modDelay = ir.budget.modDelaySeconds;
     const resets = [];
     const updates = [];
+    let offset = options.automationOffset ?? 0;
+    if (!Number.isSafeInteger(offset) || offset < 0) throw new Error("Invalid Effect automation offset.");
+    let manual = params;
+    const pendingManual = /* @__PURE__ */ new Map();
+    function manualState(name, target) {
+      const start = pendingManual.get(name);
+      const remaining = start ? Math.max(0, rampFrames - (sample - start.at)) : 0;
+      const delta = start ? (target - start.from) / rampFrames : 0;
+      return { value: target - remaining * delta, target, delta, remaining };
+    }
+    let automation = options.automation && createEffectAutomation(ir, options.automation, sampleRate2, rampFrames, params);
     const kernels = ir.nodes.slice(1).map((node, index2) => createKernel(node, index2 + 1));
     const output = ir.output;
     function processSample(inputLeft, inputRight) {
@@ -796,6 +911,10 @@
         left[0] = inputLeft;
         right[0] = inputRight;
         const frame = options.compositionStep === void 0 || options.compositionStep === 1 ? sample : positionOrigin + Math.floor((sample - positionOrigin) * options.compositionStep);
+        if (automation) {
+          const speed = options.compositionStep ?? 1;
+          automation.advance(offset && speed !== 1 ? positionOrigin + Math.floor((offset + (sample - positionOrigin)) * speed) - Math.floor(offset * speed) : frame);
+        }
         for (let index2 = 0; index2 < kernels.length; index2++) {
           kernels[index2](frame);
           if (failed || !safeSample(left[index2 + 1]) || !safeSample(right[index2 + 1])) {
@@ -829,13 +948,15 @@
           };
         case "gain":
           return () => {
-            const [gain] = parameters.step();
+            const level = parameters.step()[0];
+            const gain = automation?.controls[id]?.[0]?.() ?? level;
             left[id] = left[input] * gain;
             right[id] = right[input] * gain;
           };
         case "softClip":
           return () => {
-            const [drive] = parameters.step();
+            const level = parameters.step()[0];
+            const drive = automation?.controls[id]?.[0]?.() ?? level;
             left[id] = softClipSample(left[input], drive);
             right[id] = softClipSample(right[input], drive);
           };
@@ -887,7 +1008,8 @@
           const lfo = createLfo(sampleRate2);
           resets.push(lfo.reset);
           return (frame) => {
-            const [frequency2, b] = parameters.step();
+            const [frequency2, depth] = parameters.step();
+            const b = automation?.controls[id]?.[1]?.() ?? depth;
             const gain = 1 - b * (0.5 - 0.5 * Math.cos(TAU2 * lfo.step(frame, frequency2)));
             left[id] = left[input] * gain;
             right[id] = right[input] * gain;
@@ -1025,17 +1147,39 @@
       }
     }
     return {
+      // Prepared off the sample loop. Bind atomically, preserving delay/filter history.
+      setAutomation(plan) {
+        if (!options.live) throw new Error("Effect controls are fixed.");
+        if (plan === void 0) {
+          automation = void 0;
+          return;
+        }
+        const previous = new Map(automation?.manual);
+        for (const [name, target] of manual) {
+          if (!previous.has(name) && pendingManual.has(name)) previous.set(name, manualState(name, target));
+        }
+        automation = createEffectAutomation(ir, plan, sampleRate2, rampFrames, manual, previous);
+      },
       setValues(values) {
         if (!options.live) throw new Error("Effect controls are fixed.");
         const resolved = resolveEffectParameters(ir.params, values);
+        for (const [name, target] of resolved) {
+          const prior = manual.get(name);
+          if (target !== prior) pendingManual.set(name, { from: manualState(name, prior).value, at: sample });
+        }
+        manual = resolved;
+        automation?.set(resolved);
         for (const apply of updates) apply(resolved);
       },
-      reset(startSample, fade = false, elapsed = 0) {
+      reset(startSample, fade = false, elapsed = 0, automationOffset = 0) {
         if (!Number.isSafeInteger(startSample) || startSample < 0 || !Number.isSafeInteger(elapsed) || elapsed < 0 || !Number.isSafeInteger(startSample + elapsed)) throw new Error("Invalid Effect starting sample.");
+        offset = automationOffset;
         positionOrigin = startSample;
         sample = startSample + elapsed;
         fadeDelayIn = fade;
         outLeft = outRight = 0;
+        pendingManual.clear();
+        automation?.reset();
         for (const clear of resets) clear();
       },
       processSample,
@@ -1077,6 +1221,8 @@
             ir: processorOptions.ir,
             startSample: processorOptions.startSample,
             sampleRate,
+            automation: processorOptions.automation,
+            automationOffset: processorOptions.automationOffset,
             values: processorOptions.values,
             fallback: true,
             live: processorOptions.live,
@@ -1089,9 +1235,10 @@
       if (this.dsp && processorOptions?.live) {
         const { startFrame, startSample, fadeDelayIn } = processorOptions;
         if (startFrame !== void 0 && Number.isSafeInteger(startFrame) && startFrame >= 0) {
-          this.startup = { at: startFrame, startSample, fade: fadeDelayIn === true };
+          this.startup = { at: startFrame, startSample, offset: processorOptions.automationOffset ?? 0, fade: fadeDelayIn === true };
         }
         const dsp = this.dsp;
+        let generation = 0;
         this.port.onmessage = ({ data }) => {
           if (this.stopped) return;
           if (data?.type === "dispose") {
@@ -1099,6 +1246,13 @@
             this.port.onmessage = null;
           } else if (data?.type === "reset" && Number.isSafeInteger(data.at) && data.at >= 0 && Number.isSafeInteger(data.startSample) && data.startSample >= 0) {
             this.reset = { at: data.at, startSample: data.startSample };
+          } else if (data?.type === "automation" && Number.isSafeInteger(data.generation) && data.generation > generation) {
+            generation = data.generation;
+            try {
+              dsp.setAutomation(data.plan);
+            } catch {
+              this.port.postMessage({ code: "effect-invalid-automation" });
+            }
           } else if (data?.type === "values") {
             try {
               dsp.setValues(data.values);
@@ -1133,10 +1287,10 @@
         }
         if (gate[index2 * gateStep] > 0) {
           if (this.startup) {
-            const { at, startSample, fade } = this.startup;
+            const { at, startSample, fade, offset } = this.startup;
             this.startup = void 0;
             const elapsed = currentFrame + index2 - at;
-            if (elapsed > 0) dsp.reset(startSample, fade, elapsed);
+            if (elapsed > 0) dsp.reset(startSample, fade, elapsed, offset);
           }
           dsp.processSample(inputLeft?.[index2] ?? 0, inputRight?.[index2] ?? 0);
           if (dsp.failed) {

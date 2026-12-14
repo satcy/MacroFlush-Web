@@ -23,6 +23,37 @@ const item = (kind, scope, ja, en) => ({ kind, scope, ja, en });
 
 export const releases = [
   {
+    version: "0.4.19",
+    headline: {
+      ja: "Mixerビューとレベルメーター、保存できるMusic Gain、エフェクトのオートメーションの再生が加わりました。",
+      en: "A Mixer view with level meters, a saved Music Gain, and playback of effect-parameter automation were added."
+    },
+    items: [
+      item("new", "editors",
+        "下部ドックの **Mixer** タブが加わりました。表示中のMusic Layer（最大8）と **Music Out** のストリップに、左右のレベルメーター（サンプルピークとRMS、−60〜0 dBFS。0 dBFSは解除するまで保持）、M/S、縦のGainフェーダー、Panノブ、エフェクトのインサートの有効数が並びます。メーターは表示専用で、音もプロジェクトも変えません。Music Outはlimiterのあとで測り、Audio Clipと動画は別の経路なので載りません。スライダー・フェーダー・ノブの見た目も新しくなりました（操作は同じです）。",
+        "A **Mixer** tab was added to the bottom dock. The strips for the visible Music Layers (up to eight) and for **Music Out** show left/right level meters (sample peak and RMS, −60 to 0 dBFS, with 0 dBFS held until cleared), M/S, a vertical Gain fader, a Pan knob and the number of enabled effect inserts. The meters are display-only and change neither the sound nor the project. Music Out is measured after the limiter, and Audio Clips and video play through a separate path, so they are not metered. Sliders, faders and knobs also look new (they work the same)."),
+      item("new", "editors",
+        "Music Outのフェーダーで、Compositionの **Music Gain**（0〜1倍）を保存できます。Musicの合算を、limiterの**前**で小さくするので、大きなプロジェクトをlimiterの天井より下へ引き下げられます（増幅はありません）。Audio Clipと動画には効きません。Editor・公開Player・動画の書き出しで同じように鳴ります。1以外の値があるあいだだけV14で保存します。",
+        "The Music Out fader saves the Composition's **Music Gain** (0 to 1 times). It lowers the sum of the Music **before** the limiter, so a loud project can be pulled below the limiter ceiling (there is no boost). Audio Clips and video are not affected. The Editor, the public Player and a movie export sound the same. The project is saved as V14 only while a value other than 1 exists."),
+      item("new", "app",
+        "MCPに `set_music_gain({ gain, compositionId? })` が加わり、`get_project_state` の `music.composition.musicMasterGain` で値を読めます。",
+        "The MCP gains `set_music_gain({ gain, compositionId? })`, and `get_project_state` reports the value as `music.composition.musicMasterGain`."),
+      item("improved", "editors",
+        "Music LayerのInspectorで、**Inserts** が最初から開くようになり（インサートが0件でも）、余白が詰まりました。GainとPanのスライダーとエフェクトのノブは残り、それぞれの横に、VisualのInspectorと同じ動きの数値欄（クリックで入力、ドラッグでscrub）が並びます。1回のドラッグは1回のUndo、Escで復元できます。",
+        "In the Music Layer Inspector, **Inserts** now opens by default (even with no inserts) and the spacing is tighter. The Gain and Pan sliders and the effect knobs stay, and each has a number field beside it that behaves like the Visual Inspector's (click to type, drag to scrub). One drag is one Undo step, and Esc restores."),
+      item("new", "editors",
+        "エフェクトのパラメータが、`gain` のlevel・`softClip` のdrive・`tremolo` のdepth・外側の乾湿のgainに、オートメーションのキー（StepまたはLinear）を持てるようになりました。ライブのWorklet・公開Player・書き出しが、同じDSPでサンプルごとに評価します。キーがあるときだけV13で保存します。ただし、キーを作るUIとMCPはまだなく、手で編集したプロジェクトファイルでしか使えません。",
+        "Effect parameters can now carry automation keys (Step or Linear) for the level of `gain`, the drive of `softClip`, the depth of `tremolo` and the outer dry/wet gain. The live Worklet, the public Player and an export evaluate them per sample with the same DSP. The project is saved as V13 only while keys exist. There is no UI or MCP for creating the keys yet, so they work only in a hand-edited project file."),
+      item("changed", "editors",
+        "**0.4.18以前のEditorと公開Playerは、V13とV14を拒否します**（使うときだけその版で保存し、使わないプロジェクトは0.4.18と同じです）。公開Playerは0.4.19でV13とV14を再生します。",
+        "**Editors and public Players of 0.4.18 or earlier refuse V13 and V14** (a project is saved in that version only while it uses them, and one that does not is written as in 0.4.18). The public Player of 0.4.19 plays V13 and V14.")
+    ],
+    notes: {
+      ja: "実際の出力デバイス、Electron、Windows、Intel Mac、Safariは確認しておらず、0.4.19のビルドはパッケージ化も起動もしていません（開発版のEditorと隔離したChromeで確認）。メーターのバスが昇格するときや文書を切り替えるときの実時間の連続性、MIDI入力とMixerの組み合わせも未確認です。エフェクトのオートメーションの編集UIとMCP、フィルターの周波数とfeedbackのオートメーション、Music Gainの1を超える増幅とオートメーション、Audio Clipと動画のメーター、true peakとLUFSは、この版にはありません。",
+      en: "A physical output device, Electron, Windows, an Intel Mac and Safari were not exercised, and the 0.4.19 build was neither packaged nor launched (the development Editor and isolated Chrome were used). Real-time continuity when the meter bus is promoted or the document switches, and MIDI input combined with the Mixer, were not checked either. An editing UI and MCP for effect automation, automation of filter frequency and feedback, Music Gain above 1 or automated, meters for Audio Clips and video, and true peak and LUFS are not in this version."
+    }
+  },
+  {
     version: "0.4.18",
     headline: {
       ja: "エフェクトに granular と modDelay（コーラス・フランジャー）が加わり、エフェクトの図から数値を編集できるようになりました。",
@@ -42,8 +73,8 @@ export const releases = [
         "エフェクトのインサートの電源ボタンは、有効のとき青、オフのときグレーで、ツールチップは Disable effect / Enable effect になりました。保存される値は従来どおりバイパスのフラグで、Undoも変わりません。",
         "An effect insert's power button is now blue when enabled and gray when off, with the tooltip Disable effect / Enable effect. The stored value is still the bypass flag, and Undo is unchanged."),
       item("changed", "editors",
-        "プロジェクト形式はV12のままです。**0.4.18より前のビルドは、`granular` と `modDelay` を「未知のメソッド」と報告します**。プロジェクトは開けますが、そのインサートのライブ再生は診断つきでドライになり、それを含む動画書き出しは失敗します。既存の部品とそのプリセットの音は変わりません。公開Playerも同様で、`music-raw-worklet.js` は約57 KBになります。",
-        "The project format stays V12. **Builds before 0.4.18 report `granular` and `modDelay` as unknown methods.** The project still opens, but live playback of that insert goes dry with a diagnostic and a movie export that includes it fails. The sound of the existing parts and their presets is unchanged. The public Player behaves the same way, and `music-raw-worklet.js` grows to about 57 KB.")
+        "プロジェクト形式はV12のままです。**0.4.18より前のビルドは、`granular` と `modDelay` を「未知のメソッド」と報告します**。プロジェクトは開けますが、そのインサートのライブ再生は診断つきでドライになり、それを含む動画書き出しは失敗します。既存の部品とそのプリセットの音は変わりません。公開Playerも同様で、`music-raw-worklet.js` は約62 KBになります。",
+        "The project format stays V12. **Builds before 0.4.18 report `granular` and `modDelay` as unknown methods.** The project still opens, but live playback of that insert goes dry with a diagnostic and a movie export that includes it fails. The sound of the existing parts and their presets is unchanged. The public Player behaves the same way, and `music-raw-worklet.js` grows to about 62 KB.")
     ],
     notes: {
       ja: "本体の作者が granular のプリセットを4つの素材で聴き、Texture・Shimmer・Low・Fine・Wide を採用しました（Octave Up は「まあまあ」で残しています）。modDelay のプリセットも問題ありませんでした。1人の試聴で、測定ではありません。実際の出力デバイス、Intel Mac、SafariとWindowsは確認しておらず、0.4.18のビルドはパッケージ化も起動もしていません。ピッチシフト、エフェクトのパラメータのオートメーション、図からの params({...}) の宣言の編集は、この版にはありません。192 kHzでは作業量の予算が固定なので、バイトの予算が許す構成（例: 16 msの modDelay を64段）が、128サンプルの量子を超えることがあります。",
