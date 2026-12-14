@@ -23,6 +23,37 @@ const item = (kind, scope, ja, en) => ({ kind, scope, ja, en });
 
 export const releases = [
   {
+    version: "0.4.20",
+    headline: {
+      ja: "エフェクトのパラメータのオートメーションを、画面とMCPで編集できるようになりました。",
+      en: "Effect-parameter automation can now be edited on screen and over MCP."
+    },
+    items: [
+      item("new", "editors",
+        "エフェクトのパラメータのオートメーションのキーを、画面で作れるようになりました。音楽のInspectorで、自動化できるパラメータ（`gain` のlevel、`softClip` のdrive、`tremolo` のdepth、外側の乾湿のgain）の横の **Key** の白抜きの菱形が、現在のフレームにキーを追加し、塗りつぶしの菱形がそのキーを開きます（フレーム・値・Step/Linearの更新、削除）。エフェクトを差し替えるときは、消えるキーの数を先に確認でき、Cancelが初期選択です。",
+        "You can now create effect-parameter automation keys on screen. In the Music Inspector, the hollow diamond of **Key** beside an automatable parameter (the level of `gain`, the drive of `softClip`, the depth of `tremolo` and the outer dry/wet gain) adds a key at the current frame, and the filled diamond opens it (update or delete its frame, value and Step/Linear). Replacing an effect first shows how many keys will disappear, with Cancel as the default."),
+      item("new", "editors",
+        "キーのあるパラメータは、Music Layerの行のレーンになり、Curveでも編集できます。キーのドラッグと補間の変更は再生を続けたまま音に届きます（Stepは12 msの遷移を保つので、大きな変化を速くドラッグするとクリックが出ることがあります）。選択やウィンドウ幅の変更では、すべてのキーが収まるように自動で合わせます。",
+        "A keyed parameter becomes a lane on the Music Layer's row and can also be edited in Curve. Dragging a key and changing an interpolation reach the sound while playback continues (a Step keeps its 12 ms transition, so dragging a large change quickly can click). Selecting a target or resizing the window fits every key automatically."),
+      item("new", "app",
+        "MCPに `get_effect_insert_automation`（キーを範囲で読む）と `edit_effect_insert_automation`（キーの追加・移動・削除・補間の変更・トラックの消去を、1回のUndoの原子的なバッチで適用）が加わりました。`set_layer_inserts` は、同じIDと同じエフェクトのインサートのキーを保持し、キーが消える場合は `confirmRemoveTracks: true` が必要です。",
+        "The MCP gains `get_effect_insert_automation` (read keys over a range) and `edit_effect_insert_automation` (add, move or delete keys, change an interpolation or clear a track as one atomic batch in a single Undo step). `set_layer_inserts` keeps the keys of an insert with the same ID and the same effect, and needs `confirmRemoveTracks: true` when keys would disappear."),
+      item("improved", "editors",
+        "エフェクトのインサートの警告が、常に見えていた行から、エフェクト名の横の三角のアイコンになりました。クリックすると詳細のダイアログが開き、未使用の値はそこから消せます（1回のUndo）。",
+        "An effect insert's warning moved from an always-visible row to a triangle icon beside the effect name. It opens a details dialog, where unused values can be cleared (one Undo step)."),
+      item("fixed", "editors",
+        "同じエフェクトのプレビューを続けて要求すると「Effect compilation was cancelled」が残る問題と、書き出し中もEffectを選べるように見える問題、Curveの値のドラッグが宣言の範囲に収まらない問題を直しました。",
+        "Fixed a leftover “Effect compilation was cancelled” after repeated preview requests for the same effect, the Effect select looking usable during an export, and a Curve value drag that was not clamped to the declared range."),
+      item("changed", "editors",
+        "プロジェクト形式は変わりません。キーつきで保存したプロジェクトはV13で、すべてのキーを消すとV12に戻ります。0.4.19より前のビルドはV13を拒否します。公開Playerは0.4.19と同一です。",
+        "The project format does not change. A project saved with keys is V13, and deleting every key returns it to V12. Builds before 0.4.19 refuse V13. The public Player is identical to 0.4.19.")
+    ],
+    notes: {
+      ja: "実際の出力デバイス、Electron、Windows、Intel Mac、Safari、公式のSDK以外のMCPクライアントは確認しておらず、0.4.20のビルドはパッケージ化も起動もしていません。select欄にフォーカスがあるあいだはCmd+Zが無視されます（フォーカスをKeyのコントロールへ移してください）。フィルターの周波数・delayとmodDelayのfeedback・granularのmixのオートメーション、Bezierなどの補間、Music Gainのオートメーションは、この版にはありません。",
+      en: "A physical output device, Electron, Windows, an Intel Mac, Safari and MCP clients other than the official SDK were not exercised, and the 0.4.20 build was neither packaged nor launched. While a select has focus, Cmd+Z is ignored (move focus to the Key control). Automation of filter frequency, of the delay and modDelay feedback and of the granular mix, Bezier and other interpolations, and automation of Music Gain are not in this version."
+    }
+  },
+  {
     version: "0.4.19",
     headline: {
       ja: "Mixerビューとレベルメーター、保存できるMusic Gain、エフェクトのオートメーションの再生が加わりました。",
